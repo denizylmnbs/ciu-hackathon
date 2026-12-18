@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EcoCampus · Tur 3 · Başla</title>
+<link rel="stylesheet" href="assets/font/nunito-sans.css">
+<style>
+  :root { --p: #087950; --d: #06583f; --pale: #e3f6eb; --t: #162f27; --m: #5b6b65; --b: #e1e9e3; --bg: #f6f8f5; --info: #1f5f9e; --info-bg: #e5f1ff; --warn: #8a5300; --warn-bg: #fff4d6; --err: #b83333; --err-bg: #fdecec; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Nunito Sans", system-ui, sans-serif; color: var(--t); background: var(--bg); font-size: 15px; line-height: 1.45; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 20px 80px; display: flex; flex-direction: column; gap: 28px; }
+  header { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  header img { width: 64px; height: 64px; }
+  h1 { font-size: 30px; margin: 0; font-weight: 900; letter-spacing: -0.8px; color: var(--d); }
+  h2 { font-size: 21px; margin: 0 0 12px; font-weight: 900; display: flex; align-items: center; gap: 10px; }
+  h2 img { width: 34px; height: 34px; }
+  h3 { font-size: 16px; margin: 0 0 8px; font-weight: 900; }
+  p { margin: 0; }
+  .sub { color: var(--m); font-weight: 700; }
+  a { color: var(--p); font-weight: 800; }
+  .card { background: #fff; border: 1px solid var(--b); border-radius: 22px; padding: 18px; }
+  .hero { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; align-items: stretch; }
+  .big { display: flex; align-items: center; justify-content: center; gap: 10px; background: var(--p); color: #fff; text-decoration: none; border-radius: 16px; min-height: 64px; font-size: 20px; font-weight: 900; padding: 10px 20px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .chips a { background: var(--pale); color: var(--d); text-decoration: none; border-radius: 99px; padding: 8px 14px; font-size: 14px; min-height: 40px; display: inline-flex; align-items: center; }
+  .banner { border-radius: 14px; padding: 12px 14px; font-weight: 700; }
+  .banner.warn { background: var(--warn-bg); color: var(--warn); } .banner.info { background: var(--info-bg); color: var(--info); }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .map h3 { display: flex; justify-content: space-between; align-items: center; }
+  .map ol { margin: 0; padding-left: 20px; } .map li { margin: 4px 0; }
+  .role { font-size: 12px; font-weight: 900; border-radius: 99px; padding: 3px 10px; background: var(--info-bg); color: var(--info); }
+  .flow { display: grid; grid-template-columns: 120px 1fr auto; gap: 10px; padding: 10px 0; border-top: 1px solid var(--b); align-items: start; }
+  .flow:first-of-type { border-top: 0; }
+  .pri { font-weight: 900; font-size: 12px; border-radius: 8px; padding: 3px 8px; display: inline-block; }
+  .pri.p0 { background: var(--err-bg); color: var(--err); } .pri.p1 { background: var(--warn-bg); color: var(--warn); } .pri.p2 { background: var(--pale); color: var(--d); }
+  .shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+  .shots a { text-decoration: none; color: var(--t); font-size: 13px; font-weight: 800; display: flex; flex-direction: column; gap: 6px; }
+  .shots img { width: 100%; border-radius: 16px; border: 1px solid var(--b); background: #fff; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--b); vertical-align: top; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: .3px; color: var(--m); }
+  .ok { color: var(--d); font-weight: 900; } .no { color: var(--err); font-weight: 900; }
+  .assets { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .asset { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; font-size: 13px; }
+  .asset img { width: 72px; height: 72px; object-fit: contain; }
+  .docs { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+  .docs a { display: block; background: #fff; border: 1px solid var(--b); border-radius: 16px; padding: 14px; text-decoration: none; color: var(--t); }
+  .docs a b { color: var(--p); display: block; font-size: 16px; }
+  details summary { cursor: pointer; font-weight: 900; min-height: 40px; display: flex; align-items: center; }
+  @media (max-width: 800px) { .hero, .grid3 { grid-template-columns: 1fr; } .flow { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><img src="assets/gorseller/logo.png" alt=""><div><h1>EcoCampus · Tur 3</h1><p class="sub">Canlı test sonrası teslim · tasarım: Ali · bu klasör yalnız tasarım çıktısıdır, uygulama kodu değildir</p></div></header>
+
+  <section class="hero">
+    <div class="card" style="display:flex;flex-direction:column;gap:12px">
+      <a class="big" href="prototip.html">▶ Tıklanabilir prototipi aç</a>
+      <p>Solda telefon (ürün ekranları), sağda turuncu kesik çerçeveli <b>prova paneli</b> açılır. Hesap, saat, ağ ve kamera kontrolleri yalnız bu paneldedir; ürün ekranlarının parçası değildir. İnternet gerekmez, hiçbir sunucuya bağlanmaz.</p>
+      <div class="chips">
+        <a href="prototip.html#oturum=A">Öğrenci A</a><a href="prototip.html#oturum=B">Öğrenci B</a><a href="prototip.html#oturum=ORG">Organizatör</a><a href="prototip.html#oturum=S1">Görevli 1</a><a href="prototip.html#oturum=S2">Görevli 2</a><a href="prototip.html#cikis=1">Giriş ekranı</a><a href="prototip.html#oturum=A&genislik=360&buyuk=1">360 px + büyük yazı</a>
+      </div>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;gap:10px">
+      <h3>Bilmen gerekenler</h3>
+      <div class="banner warn">Tüm adlar, puanlar, kodlar ve QR'lar <b>örnektir</b>. QR'lar "ÖRNEK · İŞLEVSİZ" damgalıdır ve okutulamaz.</div>
+      <div class="banner info">Sözleşme: Deniz'in ilettiği API v1 kopyası. Repodaki <code>docs/API.md</code> hâlâ v0. Belirsizlikler <a href="DENIZ-NOTU.md">DENIZ-NOTU.md</a>'de.</div>
+      <div class="banner warn"><b>Saha testi yapılmadı.</b> Aşağıdaki kontrol sonuçları tarayıcıda prototip üzerinde yapılan simülasyondur.</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Ekran haritası</h2>
+    <div class="grid3 map">
+      <div class="card"><h3>Öğrenci <span class="role">mevcut kimlik korunur</span></h3><ol>
+        <li><a href="prototip.html#oturum=A">Ana sayfa</a>: çan, bakiye/seviye, haftalık kart, seri/jackpot, Dorm Wars</li>
+        <li><a href="prototip.html#oturum=A&ekran=bildirimler">Bildirimler</a> → detay alt sayfası → QR tara</li>
+        <li><a href="prototip.html#oturum=A&ekran=tara">QR Tara</a>: izin → vizör → sonuç (8 tür)</li>
+        <li><a href="prototip.html#oturum=A&ekran=odul">Ödüller</a> → onay → fiş alındı</li>
+        <li><a href="prototip.html#oturum=A&ekran=fislerim">Fişlerim</a> → <a href="prototip.html#oturum=A&ekran=fis&id=v2">fiş (aktif)</a> → kullanıldı</li>
+        <li><a href="prototip.html#oturum=A&ekran=siralama">Haftalık sıralama</a> (Genel / Fakültem) → <a href="prototip.html#oturum=A&ekran=profil&id=10000000-0000-4000-8000-000000000015">kişi profili</a></li>
+        <li><a href="prototip.html#oturum=A&ekran=dorm">Dorm Wars</a> · <a href="prototip.html#oturum=B&ekran=dorm">yurt seç (B)</a> → geri alınamaz onay</li>
+        <li><a href="prototip.html#oturum=A&ekran=hesabim">Hesabım</a> → çıkış onayı</li>
+      </ol></div>
+      <div class="card"><h3>Organizatör <span class="role">ana eylem: etkinlik</span></h3><ol>
+        <li><a href="prototip.html#oturum=ORG">Etkinliklerim</a>: devam eden / yaklaşan / sona eren, boş durum</li>
+        <li><a href="prototip.html#oturum=ORG&ekran=orgCreate">Etkinlik oluştur</a>: tür, salt okunur puan, Kıbrıs gün/saat</li>
+        <li><a href="prototip.html#oturum=ORG&ekran=orgDetail&id=30000000-0000-4000-8000-000000000002">Etkinlik detayı</a>: QR · <a href="prototip.html#oturum=ORG&ekran=orgDetail&id=30000000-0000-4000-8000-000000000001">geri sayım</a> · <a href="prototip.html#oturum=ORG&ekran=orgDetail&id=30000000-0000-4000-8000-000000000003">kapalı</a></li>
+        <li><a href="prototip.html#oturum=ORG&ekran=staffScan">Fiş onayı denemesi → erişim yok</a></li>
+        <li>Hesabım → çıkış</li>
+      </ol></div>
+      <div class="card"><h3>Görevli <span class="role">ana eylem: fiş tara</span></h3><ol>
+        <li><a href="prototip.html#oturum=S1">Fiş kontrolü</a></li>
+        <li><a href="prototip.html#oturum=S1&ekran=staffScan">Kamera</a> → önizleme (ödül, tür, durum)</li>
+        <li>Onayla / İptal → sonuç: onaylandı, iptal, az önce kullanıldı, geçersiz, yetkisiz, ağ</li>
+        <li>Hesabım → çıkış</li>
+      </ol>
+      <h3 style="margin-top:14px">Ortak</h3><ol><li><a href="prototip.html#cikis=1">Giriş</a> (rol seçimi yok) → "Yetkin kontrol ediliyor…" → role göre ana ekran</li><li>Oturum süresi doldu · Erişim yok · Çıkış</li></ol></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Akışlar ve prova sırası</h2>
+    <p class="sub" style="margin-bottom:8px">Her akışta geri, iptal ve hata sonrası toparlanma var. Prova panelindeki düğme adları <i>eğik</i> yazıldı.</p>
+    <div id="flows"></div>
+  </section>
+
+  <section>
+    <h2>Kritik ekran önizlemeleri</h2>
+    <div class="shots" id="shots"></div>
+  </section>
+
+  <section class="card">
+    <h2>Prototip kontrol sonuçları</h2>
+    <p id="ksum" class="sub"></p>
+    <details style="margin-top:8px"><summary>Tüm kontrolleri göster</summary><table><thead><tr><th>Grup</th><th>Kontrol</th><th>Sonuç</th><th>Not</th></tr></thead><tbody id="ktable"></tbody></table></details>
+    <p class="sub" style="margin-top:10px">Yeniden çalıştırmak için: <code>node design/tur3/kontrol/kontrol.js</code> (Playwright gerekir). Bu kontroller gerçek cihazda yapılmadı.</p>
+  </section>
+
+  <section class="card">
+    <h2><img src="assets/gorseller/kupa.png" alt="">Gönderilen görseller nerede</h2>
+    <div class="assets">
+      <div class="asset"><img src="assets/gorseller/logo.png" alt=""><b>Logo</b>Üst çubuk, giriş, organizatör boş durumu</div>
+      <div class="asset"><img src="assets/gorseller/kupa.png" alt=""><b>Kupa</b>Haftalık yarış başlığı, geçen haftanın birincisi, Topluluk</div>
+      <div class="asset"><img src="assets/gorseller/madalya-1.png" alt=""><b>Madalya 1</b>Gerçek rank 1 (eşitse hepsine)</div>
+      <div class="asset"><img src="assets/gorseller/madalya-2.png" alt=""><b>Madalya 2</b>Gerçek rank 2</div>
+      <div class="asset"><img src="assets/gorseller/madalya-3.png" alt=""><b>Madalya 3</b>Gerçek rank 3</div>
+      <div class="asset"><img src="assets/gorseller/fis.png" alt=""><b>Fiş</b>Fiş alındı, Fişlerim boş, görevli ana ekranı</div>
+      <div class="asset"><img src="assets/gorseller/kahve.png" alt=""><b>Kahve</b>Kahve fişi ödülü</div>
+      <div class="asset"><img src="assets/gorseller/rozet-bronze.png" alt=""><b>Tohum</b>Bronz seviye</div>
+      <div class="asset"><img src="assets/gorseller/rozet-silver.png" alt=""><b>Gri filiz</b>Gümüş seviye</div>
+      <div class="asset"><img src="assets/gorseller/rozet-gold.png" alt=""><b>Altın bitki</b>Altın seviye</div>
+      <div class="asset"><img src="assets/gorseller/rozet-platinum.png" alt=""><b>Defne</b>Platin seviye</div>
+      <div class="asset"><img src="assets/gorseller/rozet-diamond.png" alt=""><b>Mavi elmas</b>Elmas seviye</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Belgeler</h2>
+    <div class="docs">
+      <a href="ALP-UYGULAMA-NOTLARI.md"><b>Alp · uygulama notları</b>Tema, bileşenler, ekran bazında API alanları ve dokunma davranışı, düzeltilecek 5 yer</a>
+      <a href="DENIZ-NOTU.md"><b>Deniz · veri notu</b>v1 belirsizlikleri, migration durumu, test verisi isteği</a>
+      <a href="TEST-FORMU.html"><b>Test formu</b>Doldurulabilir, CSV indirilebilir, yazdırılabilir</a>
+      <a href="KULLANILABILIRLIK-TESTI.md"><b>Kullanılabilirlik testi</b>İki telefon provası düzeni, simüle / saha ayrımı</a>
+      <a href="kontrol/sonuc.md"><b>Kontrol sonucu</b>Otomatik prototip kontrolü</a>
+      <a href="README.md"><b>README</b>Klasör içeriği ve Tur 2 ile ilişki</a>
+    </div>
+  </section>
+</div>
+<script src="kontrol/sonuc.js"></script>
+<script>
+  const P = (h) => "prototip.html#" + h;
+  const FLOWS = [
+    ["p0", "P0 · Eşit 14.", "Sıralamada iki aynı görünen 'Ada' (14., sonra 16.). İkincisine dokun → Pil teslimi profili; geri → satır sarı yanıp söner, konum korunur. Birincisi → Ağaç dikimi. Panel: <i>Diğer puanlar değişsin</i> → Yenile: satır kaybı yok.", P("oturum=A&ekran=siralama")],
+    ["p1", "P1 · Roller", "Giriş ekranında rol yok. Hesap değiştir: Öğrenci → Ana sayfa, Organizatör → Etkinliklerim, Görevli → Fiş kontrolü. Panel: <i>Organizatörle fiş tarama aç</i> → erişim yok. <i>Sonraki istekte oturum dolsun</i> → oturum penceresi.", P("cikis=1")],
+    ["p1", "P1 · Etkinlik", "Organizatör: Etkinlik oluştur → tür seçmeden gönder (uyarı) → ters saat (uyarı) → doğru saat → QR detayı. Panel: <i>Öğrenci A</i> → QR Tara → <i>Kampüs temizliği</i> iki kez; <i>Öğrenci B</i> bir kez; <i>Organizatör</i> → Yenile: QR açık, sayaç +2.", P("oturum=ORG")],
+    ["p1", "P1 · Tarama", "QR Tara → izin ver / reddet → Ayarları aç. Panelden: devam eden (başarı, ×3, seri), aynı QR (zaten katıldın), yaklaşan, biten, geçersiz, günlük sınır, plastik şişe iki kez (bekleme). <i>Uygulamayı yeniden aç</i> → 'Kullanıldı' korunur.", P("oturum=A&ekran=tara")],
+    ["p1", "P1 · Fiş", "Ödüller: Kahve (tükendi), Haftalık paket (puan eksik), Çamaşırhane al → fişi göster. <i>Görevli 1</i> → Fiş tara → fişi seç → İptal (fiş aktif) → tekrar → Onayla. <i>Öğrenci A</i> fiş ekranı birkaç saniyede 'Kullanıldı'.", P("oturum=A&ekran=odul")],
+    ["p1", "P1 · Eşzamanlı onay", "<i>Görevli 1</i> ve <i>Görevli 2</i> aynı 32 karakterli fişi tarar (ikisi önizlemede). Görevli 2 onaylar, Görevli 1 onaylar → 'Bu fiş az önce kullanıldı · Ödülü verme'. Ağ <i>Kesik</i> iken onay → belirsizlik mesajı.", P("oturum=S1")],
+    ["p1", "P1 · Bildirim", "A: çan 3. Ağaç dikimi (yaklaşan) aç → yalnız zaman, rozet 2. <i>Öğrenci B</i> rozet değişmedi. <i>Ağaç dikimini başlat</i> → aynı satır yeniden okunmamış, ana ekranda tek uyarı → aç → QR tara → okut → satır listeden çıkar. B: <i>Okuma sırasında aşama değişsin</i> → Kapak toplama aç → 'Etkinlik durumu değişti'. <i>Rozet testi: 120</i> → 99+.", P("oturum=A&ekran=bildirimler")],
+    ["p2", "P2 · Haftalık", "Ana sayfa kartı: ilk 3 madalya + kendi satırım + Tümünü gör. Panel: <i>İki birinci</i> (altın, altın, bronz), <i>Az kişi</i>. Sıralama: Genel/Fakültem, fark, geri sayım. B fakültesiz → genel liste.", P("oturum=A")],
+    ["p2", "P2 · Dorm Wars", "Alasya 200/10=20 ortalamayla Girne 300/20=15'in önünde. 15,04 / 15,00 / 14,96 iki ondalıkla ayrışır. Bellapais üyesiz: yarış dışı. B ile yurt seç → geri alınamaz onayı → kilitli.", P("oturum=A&ekran=dorm")],
+    ["p2", "P2 · Hafta dönüşü", "Panel: <i>Haftayı bitir</i> → liste boş 'Yeni hafta başladı', geçen haftanın birincisi gösterilir, bakiye aynı. <i>Eşit iki lider</i> / <i>Kazanan yok</i> varyantları.", P("oturum=A")],
+  ];
+  document.getElementById("flows").innerHTML = FLOWS.map(([p, t, d, l]) => `<div class="flow"><div><span class="pri ${p}">${p.toUpperCase()}</span><br><b>${t.split(" · ")[1]}</b></div><div>${d}</div><div><a href="${l}">Dene →</a></div></div>`).join("");
+  const SHOTS = [["01-ogrenci-ana-ekran", "Öğrenci ana ekranı"], ["02-siralama-esit-14", "Eşit 14. sıra"], ["03-profil-ada-ikinci", "Doğru Ada profili"], ["04-bildirim-merkezi", "Bildirim merkezi"], ["05-bildirim-basladi", "Etkinlik başladı"], ["06-bildirim-durum-degisti", "Durum değişti"], ["06-tarama-basari", "Tarama başarı"], ["07-tarama-zaten-katildin", "Zaten katıldın"], ["08-organizator-etkinlikler", "Etkinliklerim"], ["09-organizator-qr", "Etkinlik QR"], ["10-organizator-form-hata", "Form hatası"], ["11-fis-aktif-32-karakter", "Aktif fiş (32 kr.)"], ["12-gorevli-onizleme", "Görevli önizleme"], ["13-fis-kullanildi-baska-cihaz", "Başka cihazda onay"], ["14-gorevli-eszamanli-ikinci-onay", "Eşzamanlı ikinci onay"], ["15-dorm-wars", "Dorm Wars"], ["16-yeni-hafta-esit-kazananlar", "Yeni hafta, eşit kazanan"], ["17-ana-ekran-360-buyuk-yazi", "360 px + büyük yazı"]];
+  document.getElementById("shots").innerHTML = SHOTS.map(([f, t]) => `<a href="onizleme/${f}.png"><img src="onizleme/${f}.png" alt="${t} önizlemesi" loading="lazy">${t}</a>`).join("");
+  const K = window.KONTROL;
+  if (K) {
+    document.getElementById("ksum").innerHTML = `<span class="${K.kaldi ? "no" : "ok"}">${K.gecti}/${K.toplam} geçti</span> · ${new Date(K.tarih).toLocaleString("tr-TR", { timeZone: "Asia/Nicosia" })} · Chromium, 360/390/430 px, normal ve %130 yazı`;
+    document.getElementById("ktable").innerHTML = K.sonuc.map((r) => `<tr><td>${r.group}</td><td>${r.name}</td><td class="${r.ok ? "ok" : "no"}">${r.ok ? "Geçti" : "Kaldı"}</td><td>${r.detail.replace(/</g, "&lt;")}</td></tr>`).join("");
+  } else document.getElementById("ksum").textContent = "Kontrol henüz çalıştırılmadı.";
+</script>
+</body>
+</html>

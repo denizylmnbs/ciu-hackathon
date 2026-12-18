@@ -1,5 +1,11 @@
 # Tur 2 · Canlı test sonrası tasarım paketi
 
+> **Tur 3 ile geçersiz kalanlar (API v1'e göre).** Güncel paket: `design/tur3/BASLA.html`.
+> - Görevli önizlemesinde **fiş sahibinin adı ve fiş kodu gösterilmez**; yalnız ödül adı, tür ve durum.
+> - `DENIZ-NOTLARI.md`'deki uç adı önerileri ve `requestId` önerisi geçersiz; v1 uçları kullanılır.
+> - Öğrencinin kendi fişini "kullanıldı" işaretlemesi kaldırıldı (`/vouchers/:id/use` → 410).
+> - Diğer görsel kararlar (renk, yazı, boşluk, durum dili) Tur 3'te sürüyor.
+
 Sahip: Ali (tasarım ve kullanılabilirlik testi) · Dal: `design` · Uygulama koduna dokunulmadı.
 
 | Dosya | Ne işe yarar |
