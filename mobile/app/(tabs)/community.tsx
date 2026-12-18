@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ApiError } from "../../src/api/client";
 import { uuid } from "expo";
 import { useState } from "react";
 import { Text, View } from "react-native";
@@ -32,6 +33,7 @@ export default function Community() {
   const client = useQueryClient();
   const [selection, setSelection] = useState<{ id: string; name: string } | null>(null);
   const [amounts, setAmounts] = useState<Record<string, string>>({});
+  const me = useQuery({ queryKey: ["me"], queryFn: api.me });
   const query = useQuery({ queryKey: ["community"], queryFn: api.community });
   const [requests] = useState(() => new Map<string, string>());
   const action = useMutation({
@@ -44,6 +46,12 @@ export default function Community() {
       const result = await api.contribute(input.goalId, input.amount, requestId);
       requests.delete(key);
       return result;
+    },
+    onError: (e) => {
+      if (e instanceof ApiError && e.error === "dorm_locked") {
+        void client.invalidateQueries({ queryKey: ["community"] });
+        void client.invalidateQueries({ queryKey: ["competition"] });
+      }
     },
     onSuccess: (_, input) => {
       if (input.kind === "contribute") {
@@ -72,7 +80,15 @@ export default function Community() {
           </View>
         )}
       </Heading>
-      {action.isError && <Failure error={action.error} />}
+      {action.isError && (
+        <Failure
+          error={
+            action.error instanceof ApiError && action.error.error === "dorm_locked"
+              ? new Error("Daha önce yurt seçtin. Seçimini değiştiremezsin.")
+              : action.error
+          }
+        />
+      )}
       {action.isSuccess && (
         <Text accessibilityRole="alert" style={{ color: colors.primary }}>
           İşlem tamamlandı.
@@ -95,7 +111,7 @@ export default function Community() {
                 standings={data.standings}
                 ownDorm={data.ownDorm}
                 disabled={action.isPending}
-                onSelect={setSelection}
+                onSelect={me.data?.user.role === "student" ? setSelection : undefined}
               />
             )}
           </View>
@@ -176,7 +192,7 @@ export default function Community() {
         <Sheet title={selection.name} close={() => setSelection(null)}>
           <Label>Yurt seçimini sonradan değiştiremezsin.</Label>
           <Button
-            title={selection.name + " yurdunu seç"}
+            title={selection.name + " seçimini onayla"}
             disabled={action.isPending}
             onPress={() => {
               action.mutate({ kind: "dorm", id: selection.id });

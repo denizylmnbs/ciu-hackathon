@@ -5,6 +5,7 @@ import { CameraView, useCameraPermissions } from "expo-camera";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useRef, useState } from "react";
 import { AppState, Linking, ScrollView, Text, View } from "react-native";
+import { ApiError } from "../api/client";
 import { api } from "../api/endpoints";
 import {
   Button,
@@ -21,8 +22,22 @@ import {
 import { USE_MOCKS } from "../config";
 import { colors, spacing } from "../theme";
 
+const messages: Record<string, string> = {
+  already_scanned: "Bu etkinliğe zaten katıldın. Tekrar puan alamazsın.",
+  invalid_qr: "Bu QR kodu geçersiz.",
+  event_not_started: "Etkinlik henüz başlamadı.",
+  event_expired: "Etkinlik sona erdi.",
+  cooldown: "Biraz bekledikten sonra tekrar okutabilirsin.",
+  daily_limit: "Bugünkü tarama sınırına ulaştın.",
+  already_used: "Bu fişi başka bir görevli daha önce onayladı.",
+  not_found: "Fiş bulunamadı.",
+  forbidden: "Bu işlem için yetkin yok.",
+};
+function feedback(e: unknown) {
+  return e instanceof ApiError ? (messages[e.error] ?? e.message) : (e as Error).message;
+}
 export function Scanner({ staff = false }: { staff?: boolean }) {
-  const [preview, setPreview] = useState<{ title: string; code: string }>();
+  const [preview, setPreview] = useState<{ title: string; type: string; code: string }>();
   const me = useQuery({ queryKey: ["me"], queryFn: api.me });
   const participation = useQuery({
     queryKey: ["participation"],
@@ -42,6 +57,7 @@ export function Scanner({ staff = false }: { staff?: boolean }) {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const locked = useRef(false);
+  const opening = useRef(false);
   const client = useQueryClient();
 
   function clearResult() {
@@ -53,9 +69,13 @@ export function Scanner({ staff = false }: { staff?: boolean }) {
   }
   useFocusEffect(
     useCallback(() => {
-      if (!error.includes("kamera izni")) return;
       const listener = AppState.addEventListener("change", (state) => {
-        if (state === "active")
+        if (state === "background") {
+          cameraReady.current = false;
+          setTorch(false);
+          setCameraOpen(false);
+        }
+        if (state === "active" && error.includes("kamera izni"))
           void getPermission()
             .then((p) => {
               if (p.granted) setError("");
@@ -86,11 +106,11 @@ export function Scanner({ staff = false }: { staff?: boolean }) {
     setPending(true);
     setError("");
     try {
-      const result = await api.confirm(preview.code);
-      if (active.current && result.status === "used") setMessage("Fiş kullanımı onaylandı.");
+      await api.confirmWithCheck(preview.code);
+      if (active.current) setMessage("Fiş kullanımı onaylandı.");
       await client.invalidateQueries({ queryKey: ["vouchers"] });
     } catch (cause) {
-      if (active.current) setError((cause as Error).message + " Durumu kontrol etmek için tekrar tara.");
+      if (active.current) setError(feedback(cause));
     } finally {
       setPreview(undefined);
       locked.current = false;
@@ -99,6 +119,8 @@ export function Scanner({ staff = false }: { staff?: boolean }) {
   }
 
   const openCamera = async () => {
+    if (opening.current || locked.current) return;
+    opening.current = true;
     setError("");
     try {
       const permission = await getPermission();
@@ -107,12 +129,14 @@ export function Scanner({ staff = false }: { staff?: boolean }) {
         setError("QR okutmak için kamera izni gerekli. İzni telefon ayarlarından açabilirsin.");
         return;
       }
-      if (!active.current) return;
+      if (!active.current || locked.current || AppState.currentState === "background") return;
       cameraReady.current = true;
       setMessage("");
       setCameraOpen(true);
     } catch {
       setError("Kamera açılamadı. Tekrar dene.");
+    } finally {
+      opening.current = false;
     }
   };
 
@@ -129,7 +153,8 @@ export function Scanner({ staff = false }: { staff?: boolean }) {
       if (staff) {
         const result = await api.preview(data.trim());
         if (result.status !== "active") throw new Error("Bu fiş zaten kullanıldı.");
-        if (active.current) setPreview({ title: result.reward.title, code: data.trim() });
+        if (active.current)
+          setPreview({ title: result.reward.title, type: result.reward.type, code: data.trim() });
         return;
       }
       const result = await api.scan(data);
@@ -144,12 +169,16 @@ export function Scanner({ staff = false }: { staff?: boolean }) {
         client.invalidateQueries({ queryKey: ["community"] }),
         client.invalidateQueries({ queryKey: ["leaderboard"] }),
         client.invalidateQueries({ queryKey: ["competition"] }),
+        client.invalidateQueries({ queryKey: ["notifications"] }),
         client.invalidateQueries({ queryKey: ["publicProfile"] }),
         client.invalidateQueries({ queryKey: ["participation"] }),
       ]);
     } catch (cause) {
-      if (active.current) setError((cause as Error).message);
-      if (!staff) void client.invalidateQueries({ queryKey: ["participation"] });
+      if (active.current) setError(feedback(cause));
+      if (!staff) {
+        void client.invalidateQueries({ queryKey: ["participation"] });
+        void client.invalidateQueries({ queryKey: ["notifications"] });
+      }
     } finally {
       locked.current = false;
       setPending(false);
@@ -199,6 +228,9 @@ export function Scanner({ staff = false }: { staff?: boolean }) {
               {award.activity.title}
             </Label>
             <Card>
+              <Label>Taban puan · {award.activity.points}</Label>
+              {award.multiplier != null && <Label>Çarpan · {award.multiplier}×</Label>}
+              {award.bonus != null && <Label>Seri bonusu · {award.bonus} EcoPoint</Label>}
               <Label weight="heavy">Yeni bakiyen · {award.newBalance} EcoPoint</Label>
             </Card>
             {award.used && (
@@ -244,15 +276,15 @@ export function Scanner({ staff = false }: { staff?: boolean }) {
           <Label size={22} weight="black">
             {preview.title}
           </Label>
-          <Label>Fiş kodu · {preview.code}</Label>
+          <Label>Ödül türü · {preview.type === "camasirhane" ? "Çamaşırhane" : preview.type}</Label>
           <Text>Ödülü kontrol et. Onayladığında fiş tüketilecek.</Text>
           <Button
-            title={pending ? "Onaylanıyor…" : "Kullanımı onayla"}
+            title={pending ? "Onaylanıyor…" : "Onayla"}
             disabled={pending}
             onPress={() => void confirm()}
           />
           <Button
-            title="Vazgeç"
+            title="İptal"
             variant="ghost"
             disabled={pending}
             onPress={() => {

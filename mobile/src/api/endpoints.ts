@@ -1,6 +1,8 @@
 import type { Scope } from "./preview";
 import type {
   Me,
+  Inbox,
+  Phase,
   Competition,
   PublicProfile,
   CampusEvent,
@@ -10,7 +12,7 @@ import type {
 } from "./types";
 import { USE_MOCKS } from "../config";
 import { createMockApi } from "../mocks/api";
-import { request } from "./client";
+import { ApiError, request } from "./client";
 import type {
   Contribution,
   Dorm,
@@ -55,7 +57,7 @@ export const api = {
     if (USE_MOCKS) return (await demo.leaderboard(scope)).rows;
     return request<LeaderboardItem[]>(
       "GET",
-      scope === "faculty" ? "/leaderboard?scope=faculty" : "/leaderboard",
+      scope === "faculty" ? "/leaderboard?scope=faculty" : "/leaderboard?scope=global",
     );
   },
   competition(scope: Scope): Promise<Competition> {
@@ -68,6 +70,17 @@ export const api = {
   },
   events(): Promise<CampusEvent[]> {
     return USE_MOCKS ? demo.events() : request("GET", "/events");
+  },
+  event(id: string): Promise<CampusEvent> {
+    return USE_MOCKS ? demo.event(id) : request("GET", "/events/" + encodeURIComponent(id));
+  },
+  notifications(): Promise<Inbox> {
+    return USE_MOCKS ? demo.notifications() : request("GET", "/me/notifications");
+  },
+  readNotification(id: string, phase: Phase): Promise<{ read: true }> {
+    return USE_MOCKS
+      ? demo.readNotification(id, phase)
+      : request("PUT", "/me/notifications/" + encodeURIComponent(id) + "/read", { phase });
   },
   participation(): Promise<Participation[]> {
     return USE_MOCKS ? demo.participation() : request("GET", "/me/events");
@@ -84,7 +97,7 @@ export const api = {
     const result = USE_MOCKS
       ? await demo.confirm(code)
       : await request<{ status: "used" }>("POST", "/vouchers/confirm", { code });
-    if (result.status !== "used") throw new Error("Fiş durumu doğrulanamadı.");
+    if (result.status !== "used") throw new ApiError("invalid_response", "Fiş durumu doğrulanamadı.");
     return result;
   },
   activities(): Promise<Activity[]> {
@@ -109,7 +122,8 @@ export const api = {
   reports: () => request<RepairReport[]>("GET", "/reports"),
   report: (body: { location: string; description: string }) =>
     request<RepairReport>("POST", "/reports", body),
-  chooseDorm: (dormId: string) => request<{ dormId: string }>("PUT", "/me/dorm", { dormId }),
+  chooseDorm: (dormId: string) =>
+    USE_MOCKS ? demo.chooseDorm(dormId) : request<{ dormId: string }>("PUT", "/me/dorm", { dormId }),
   async community() {
     if (USE_MOCKS) {
       const data = await demo.demoCommunity();
@@ -117,8 +131,10 @@ export const api = {
         balance: data.balance,
         ownDorm: data.ownDorm,
         goals: data.goals.map((g) => ({ ...g, raised: g.collected })),
-        lotteries: [{ ...data.lottery, id: "demo", status: "open", won: false }],
-        standings: demo.dorms(),
+        lotteries: [
+          { ...data.lottery, id: "90000000-0000-4000-8000-000000000005", status: "open", won: false },
+        ],
+        standings: data.standings,
       };
     }
     const [{ balance }, { dorm }, goals, lotteries, standings] = await Promise.all([
@@ -171,5 +187,19 @@ export const api = {
   },
   vouchers(): Promise<Voucher[]> {
     return USE_MOCKS ? demo.vouchers() : request("GET", "/vouchers");
+  },
+  async confirmWithCheck(code: string) {
+    try {
+      await api.confirm(code);
+    } catch (e) {
+      if (!(e instanceof ApiError && e.uncertain)) throw e;
+      // A second staff member could have confirmed. Never infer who delivered the reward.
+      const check = await api.preview(code);
+      throw new Error(
+        check.status === "used"
+          ? "Fiş kullanılmış görünüyor. Teslimi diğer görevliyle kontrol et."
+          : "Fiş hâlâ aktif. Onay doğrulanamadı. Yeniden tara.",
+      );
+    }
   },
 };

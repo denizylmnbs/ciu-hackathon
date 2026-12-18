@@ -40,6 +40,7 @@ export function Label({
   color = c.text,
   style,
   lines,
+  fit,
 }: {
   children: ReactNode;
   size?: number;
@@ -47,9 +48,14 @@ export function Label({
   color?: string;
   style?: TextStyle;
   lines?: number;
+  fit?: boolean;
 }) {
   return (
-    <Text numberOfLines={lines} style={[{ fontFamily: fonts[weight], color, fontSize: size }, style]}>
+    <Text
+      adjustsFontSizeToFit={fit}
+      numberOfLines={lines}
+      style={[{ fontFamily: fonts[weight], color, fontSize: size }, style]}
+    >
       {children}
     </Text>
   );
@@ -111,6 +117,7 @@ export function Tap({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [style, { opacity: disabled ? 0.55 : pressed ? 0.7 : 1 }]}
@@ -242,7 +249,7 @@ export function Sheet({
               <Label weight="heavy" size={22} style={{ flex: 1 }}>
                 {title}
               </Label>
-              <Tap label="Kapat" onPress={close} style={{ padding: 10 }}>
+              <Tap label="Kapat" onPress={close} style={{ padding: 11 }}>
                 <Icon name="close" color={c.muted} />
               </Tap>
             </View>

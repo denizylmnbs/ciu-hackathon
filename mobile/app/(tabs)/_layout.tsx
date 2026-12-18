@@ -1,12 +1,24 @@
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../../src/api/endpoints";
-import { allows } from "../../src/api/preview";
+import { allows, supportsV1 } from "../../src/api/preview";
 import { router, Slot, usePathname } from "expo-router";
-import { View } from "react-native";
+import { View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useAuth } from "../../src/auth/AuthContext";
 import { Logo } from "../../src/components/Art";
-import { between, Icon, Label, row, Tap, useWide } from "../../src/components/ui";
+import { NotificationBell } from "../../src/components/Notifications";
+import {
+  Button,
+  Loading,
+  Failure,
+  Page,
+  between,
+  Icon,
+  Label,
+  row,
+  Tap,
+  useWide,
+} from "../../src/components/ui";
 import { colors as c } from "../../src/theme";
 
 const tabs = [
@@ -18,10 +30,26 @@ const tabs = [
 ];
 
 export default function TabsLayout() {
-  const me = useQuery({ queryKey: ["me"], queryFn: api.me });
+  const me = useQuery({ queryKey: ["me"], queryFn: api.me, staleTime: 0, refetchOnMount: "always" });
+
+  const { signOut, user } = useAuth();
+  const dimensions = useWindowDimensions();
   const path = usePathname();
   const wide = useWide();
-  const { user } = useAuth();
+
+  if (me.error || (me.data && (!supportsV1(me.data) || me.data.user.id !== user?.id)))
+    return (
+      <Page narrow>
+        <Failure
+          error={me.error ?? new Error("Hesap rolü doğrulanamadı. Sunucunun v1 sürümünü kontrol et.")}
+        />
+        <Button title="Çıkış yap" onPress={() => void signOut()} />
+      </Page>
+    );
+  if (!me.data) return <Loading />;
+  const student = allows(me.data, "student");
+  const small = dimensions.width < 380 || dimensions.fontScale > 1.2;
+  const wrapTabs = dimensions.width < 350 || dimensions.fontScale > 1.35;
   const initials = user?.name
     .trim()
     .split(/\s+/)
@@ -50,7 +78,16 @@ export default function TabsLayout() {
                 borderRadius: 14,
                 backgroundColor: qr ? c.primary : active ? c.pale : "transparent",
               }
-            : { flex: 1, minWidth: 0, alignItems: "center", gap: 4, justifyContent: "flex-end", paddingBottom: 7 }
+            : {
+                flexGrow: 1,
+                flexShrink: 1,
+                flexBasis: wrapTabs ? (student ? "33%" : "50%") : 0,
+                minWidth: 0,
+                alignItems: "center",
+                gap: 4,
+                justifyContent: "flex-end",
+                paddingBottom: 7,
+              }
         }
       >
         <View
@@ -59,8 +96,8 @@ export default function TabsLayout() {
               ? {
                   backgroundColor: c.primary,
                   borderRadius: 20,
-                  padding: 14,
-                  marginTop: -20,
+                  padding: wrapTabs ? 5 : 14,
+                  marginTop: wrapTabs ? 0 : -20,
                   borderWidth: 4,
                   borderColor: c.card,
                 }
@@ -73,7 +110,14 @@ export default function TabsLayout() {
             size={wide ? 21 : qr ? 26 : 24}
           />
         </View>
-        <Label lines={1} style={{ maxWidth: "100%" }} color={wide && qr ? "white" : color} weight="heavy" size={wide ? 15 : 11}>
+        <Label
+          fit
+          lines={wide ? 1 : 2}
+          style={{ maxWidth: "100%", textAlign: "center", flexShrink: 1 }}
+          color={wide && qr ? "white" : color}
+          weight="heavy"
+          size={wide ? 15 : 11}
+        >
           {name}
         </Label>
       </Tap>
@@ -89,42 +133,51 @@ export default function TabsLayout() {
             maxWidth: 1192,
             alignSelf: "center",
             paddingHorizontal: wide ? 36 : 18,
-            height: wide ? 82 : 63,
+            minHeight: wide ? 82 : 63,
           }}
         >
-          <Tap onPress={() => router.navigate("/")} style={{ ...row, gap: 6 }}>
+          <Tap label="Ana sayfa" onPress={() => router.navigate("/")} style={{ ...row, gap: 6 }}>
             <Logo size={wide ? 39 : 32} />
-            <Label weight="black" size={wide ? 25 : 22} color={c.dark} style={{ letterSpacing: -1 }}>
-              EcoCampus
-            </Label>
+            {!small && (
+              <Label weight="black" size={wide ? 25 : 22} color={c.dark} style={{ letterSpacing: -1 }}>
+                EcoCampus
+              </Label>
+            )}
           </Tap>
-          {wide && <View style={{ ...row, gap: 3 }}>{tabs.filter((t) => t[0] !== "/scan").map(tab)}</View>}
-          <View style={{ ...row, gap: wide ? 19 : 12 }}>
+          {wide && (
+            <View style={{ ...row, gap: 3 }}>
+              {tabs.filter((t) => t[0] !== "/scan" && (student || t[0] !== "/rewards")).map(tab)}
+            </View>
+          )}
+          <View style={{ ...row, gap: wide ? 15 : 6 }}>
             {wide && tab(tabs[2])}
-            <Tap label="Fişlerim" onPress={() => router.navigate("/vouchers")} style={{ padding: 5 }}>
-              <Icon name="ticket-confirmation-outline" size={25} color={c.text} />
-            </Tap>
+            {student && <NotificationBell key={me.data.user.publicId} userId={me.data.user.publicId} />}
+            {student && (
+              <Tap label="Fişlerim" onPress={() => router.navigate("/vouchers")} style={{ padding: 10 }}>
+                <Icon name="ticket-confirmation-outline" size={25} color={c.text} />
+              </Tap>
+            )}
             <Tap
               label="Profil"
               onPress={() => router.navigate("/profile")}
               style={{
                 backgroundColor: "#fde5bb",
                 borderRadius: 24,
-                width: 40,
-                height: 40,
+                width: 44,
+                height: 44,
                 alignItems: "center",
                 justifyContent: "center",
               }}
             >
               <Label weight="heavy" color="#83531d">
-                {initials}
+                {initials || "•"}
               </Label>
             </Tap>
           </View>
         </View>
       </View>
       <View style={{ flex: 1, backgroundColor: c.bg }}>
-        <Slot />
+        <Slot key={me.data.user.role} />
       </View>
       {!wide && (
         <View
@@ -132,12 +185,13 @@ export default function TabsLayout() {
             ...between,
             gap: 0,
             alignItems: "stretch",
+            flexWrap: wrapTabs ? "wrap" : "nowrap",
             paddingTop: 9,
             borderTopWidth: 1,
             borderColor: c.border,
           }}
         >
-          {tabs.map(tab)}
+          {tabs.filter((t) => student || t[0] !== "/rewards").map(tab)}
         </View>
       )}
     </SafeAreaView>

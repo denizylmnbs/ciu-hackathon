@@ -34,7 +34,12 @@ export function VoucherQr({ code, event = false }: { code: string; event?: boole
       }}
     >
       {USE_MOCKS && <Text style={{ color: colors.warn, backgroundColor: colors.warnBg }}>DEMO</Text>}
-      <View style={{ width, height: width, backgroundColor: "#fff" }}>
+      <View
+        accessible
+        accessibilityRole="image"
+        accessibilityLabel={event ? "Etkinlik QR kodu" : "Aktif fişin QR kodu"}
+        style={{ width, height: width, backgroundColor: "#fff" }}
+      >
         {qr.darkRuns.map(({ row, start, length }) => (
           <View
             key={`${row}:${start}`}

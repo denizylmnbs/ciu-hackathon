@@ -1,12 +1,19 @@
+import { ApiError } from "../api/client";
+import type { Dorm, Inbox, Phase } from "../api/types";
 import type { Access, Scope } from "../api/preview";
 import { ranked, weekEnd } from "./week";
 import type { Activity, HistoryItem, Voucher, Me, Competition, CampusEvent } from "../api/types";
 import { demoQrs, demoTasks, mockHistory, mockLeaderboard, mockRewards, mockUser } from "./data";
-import { createDemoCommunity } from "./community";
+import { createGoals, createDemoCommunity } from "./community";
 import { campusDay, createDemoProgress } from "./progress";
 
 export function createMockApi(now = Date.now) {
+  const seedTime = now();
+  const seedWeek = weekEnd(seedTime);
+  let accountSerial = 100;
+  const uuid = (group: number, n: number) => group + "0000000-0000-4000-8000-" + String(n).padStart(12, "0");
   const activities = new Map(Object.entries(demoQrs));
+  const goals = createGoals();
   const rewards = mockRewards.map((reward) => ({ ...reward }));
   const events = new Map<
     string,
@@ -24,21 +31,38 @@ export function createMockApi(now = Date.now) {
   const roles = new Map<string, Access>([
     ["organizer@example.test", "organizer"],
     ["staff@example.test", "staff"],
+    ["staff2@example.test", "staff"],
+    ["organizer2@example.test", "organizer"],
   ]);
 
   function account(email: string, name: string) {
-    const id: string = "u" + (accounts.size + 1);
+    const serial = [
+      "demo@campus.edu",
+      "organizer@example.test",
+      "staff@example.test",
+      "staff2@example.test",
+      "organizer2@example.test",
+      "a@example.test",
+      "b@example.test",
+    ].indexOf(email);
+    const n: number = serial < 0 ? ++accountSerial : serial + 1;
+    const id = uuid(4, n);
     const result = {
       user: { id, email, name },
-      publicId: "student-" + id,
+      publicId: uuid(5, n),
+      dorm: null as string | null,
+      read: new Set<string>(),
       access: roles.get(email),
-      history: [...mockHistory],
+      history: mockHistory(now()),
       vouchers: [] as Voucher[],
       scanned: new Map<string, number>(),
       progress: createDemoProgress([...activities.values()]),
       submissions: new Map<string, { note: string; status: "pending" | "approved" }>(),
       verified: [] as { title: string; time: number; points: number }[],
-      community: createDemoCommunity({ balance, debit: (amount, reason) => addMovement(-amount, reason) }),
+      community: createDemoCommunity(
+        { balance, debit: (amount, reason) => addMovement(-amount, reason) },
+        goals,
+      ),
     };
     return result;
   }
@@ -49,22 +73,21 @@ export function createMockApi(now = Date.now) {
     return result;
   }
   let current = select(mockUser.email);
-  function requireAccess(role: Access) {
-    if (current.access !== role) throw new Error("Bu işlem için yetkin yok.");
+  function requireAccess(role: Access | "student") {
+    if ((current.access ?? "student") !== role)
+      throw new ApiError("forbidden", "Bu işlem için yetkin yok.", 403);
   }
   function weekly(a = current, end = weekEnd(now())) {
     return a.verified.reduce((sum, v) => sum + (weekEnd(v.time) === end ? v.points : 0), 0);
   }
-  function students(scope: Scope) {
-    const end = weekEnd(now());
+  function students(scope: Scope, end = weekEnd(now())) {
     return ranked([
       ...mockLeaderboard
         .filter((r) => scope === "campus" || r.faculty)
         .map(({ name, publicId, points }) => ({
           name,
           publicId,
-          points,
-          badge: publicId === "p-a" ? "Geçen haftanın lideri" : undefined,
+          points: end === seedWeek ? points : 0,
         })),
       ...[...accounts.values()]
         .filter((a) => !a.access)
@@ -72,7 +95,6 @@ export function createMockApi(now = Date.now) {
           publicId: a.publicId,
           name: a.user.name,
           points: weekly(a, end),
-          badge: undefined,
         })),
     ]);
   }
@@ -91,33 +113,64 @@ export function createMockApi(now = Date.now) {
   function activeVoucher(code: string, confirming = false) {
     requireAccess("staff");
     const voucher = issued.get(code);
-    if (!voucher) throw new Error("Fiş bulunamadı.");
-    if (current.vouchers.includes(voucher)) throw new Error("Kendi fişini onaylayamazsın.");
-    if (confirming && voucher.status !== "active") throw new Error("Bu fiş zaten kullanıldı.");
+    if (!voucher) throw new ApiError("not_found", "Fiş bulunamadı.", 404);
+    if (current.vouchers.includes(voucher))
+      throw new ApiError("forbidden", "Kendi fişini onaylayamazsın.", 403);
+    if (confirming && voucher.status !== "active")
+      throw new ApiError("already_used", "Bu fiş zaten kullanıldı.", 409);
     return voucher;
   }
 
-  function dorms() {
-    const total = [...accounts.values()].reduce((sum, a) => sum + weekly(a), 0);
-    const rows = current.community.snapshot(total).standings;
-    return ranked(rows.map((d) => ({ ...d, points: d.pointsPerResident }))).map((d) => ({
-      id: d.id,
-      name: d.name,
-      students: d.residents,
-      points: Math.round(d.points * d.residents),
-      average: d.points,
-      gap: d.gap,
-      rank: d.rank,
+  function dorms(end = weekEnd(now())): Dorm[] {
+    const rows = [
+      { id: uuid(6, 1), name: "Kuzey Yurdu", students: 10, points: 200 },
+      { id: uuid(6, 2), name: "Güney Yurdu", students: 20, points: 300 },
+      { id: uuid(6, 3), name: "Merkez Yurdu", students: 0, points: 0 },
+    ].map((d) => {
+      const members = [...accounts.values()].filter((a) => a.dorm === d.id);
+      const students = d.students + members.length;
+      const total = members.reduce((sum, a) => sum + weekly(a, end), end === seedWeek ? d.points : 0);
+      return { ...d, students, total, points: students ? total / students : 0 };
+    });
+    const active = ranked(rows.filter((d) => d.students)).map(({ total, points, ...d }) => ({
+      ...d,
+      average: points,
+      points: total,
     }));
+    return [
+      ...active,
+      ...rows
+        .filter((d) => !d.students)
+        .map(({ total, ...d }) => ({ ...d, average: null, rank: null, gap: null })),
+    ];
   }
-
+  function inbox(): Inbox {
+    requireAccess("student");
+    const time = now();
+    const items: Inbox["items"] = [];
+    for (const [qr, e] of events) {
+      if (e.end <= time || e.participants.has(current.user.id)) continue;
+      const phase = time < e.start ? "upcoming" : "started";
+      const { title, startsAt, endsAt } = eventRow(qr);
+      items.push({
+        eventId: e.id,
+        title,
+        startsAt,
+        endsAt,
+        phase,
+        read: current.read.has(e.id + phase),
+        message: phase === "started" ? "Etkinlik başladı." : "Yeni etkinlik duyuruldu.",
+      });
+    }
+    return { items, unreadCount: items.filter((i) => !i.read).length };
+  }
   function balance(): number {
     return current.history.reduce((total, item) => total + item.delta, 0);
   }
 
   function addMovement(delta: number, reason: string, time = now()) {
     const item: HistoryItem = {
-      id: `demo-movement-${current.history.length + 1}`,
+      id: uuid(7, current.history.length + 1),
       delta,
       reason,
       createdAt: new Date(time).toISOString(),
@@ -131,7 +184,13 @@ export function createMockApi(now = Date.now) {
     current.verified.unshift({ title: activity.title, time, points: activityPoints + bonus });
     addMovement(activityPoints, activity.title, time);
     if (bonus) addMovement(bonus, "Eco Streak bonusu", time);
-    return { activity, awarded: activityPoints + bonus, newBalance: balance() };
+    return {
+      activity,
+      bonus,
+      multiplier: (activityPoints === activity.points ? 1 : 3) as 1 | 3,
+      awarded: activityPoints + bonus,
+      newBalance: balance(),
+    };
   }
 
   return {
@@ -140,7 +199,8 @@ export function createMockApi(now = Date.now) {
       return { token: "mock-token", user: current.user };
     },
     async register(email: string, name: string) {
-      if (roles.has(email.trim().toLowerCase())) throw new Error("Bu hesap zaten kayıtlı.");
+      if (roles.has(email.trim().toLowerCase()) || accounts.has(email.trim().toLowerCase()))
+        throw new ApiError("email_taken", "Bu hesap zaten kayıtlı.", 409);
       current = select(email, name);
       return { token: "mock-token", user: current.user };
     },
@@ -161,29 +221,47 @@ export function createMockApi(now = Date.now) {
         endsAt: new Date(weekEnd(now())).toISOString(),
       };
     },
+    async chooseDorm(dormId: string) {
+      requireAccess("student");
+      if (current.dorm) throw new ApiError("dorm_locked", "Yurdunu daha önce seçtin.", 409);
+      if (!dorms().some((d) => d.id === dormId)) throw new ApiError("not_found", "Yurt bulunamadı.", 404);
+      current.dorm = dormId;
+      return { dormId };
+    },
     async competition(scope: Scope): Promise<Competition> {
       const rows = students(scope);
-      const dorm = dorms().find((d) => d.id === "north") ?? null;
+      const dorm = dorms().find((d) => d.id === current.dorm) ?? null;
+      // Eight days before next Monday always falls in the previous campus week.
+      const previous = weekEnd(weekEnd(now()) - 8 * 86400000);
+      const people = students(scope, previous)
+        .filter((p) => p.rank === 1 && p.points > 0)
+        .map((p) => p.publicId);
+      const winners = dorms(previous)
+        .filter((d) => d.rank === 1 && d.points > 0)
+        .map((d) => d.id);
       return {
         weekEndsAt: new Date(weekEnd(now())).toISOString(),
         top: rows.slice(0, 3),
         me: rows.find((r) => r.publicId === current.publicId) ?? null,
         dorm,
-        contribution: weekly(),
-        previousWinners: { people: ["p-a"], dorms: ["north"] },
+        contribution: dorm ? weekly() : 0,
+        previousWinners:
+          previous < seedWeek
+            ? { people: mockLeaderboard.slice(0, 2).map((r) => r.publicId), dorms: [uuid(6, 1), uuid(6, 2)] }
+            : { people, dorms: winners },
       };
     },
     dorms,
     async profile(publicId: string) {
       const row = students("campus").find((r) => r.publicId === publicId);
-      if (!row) throw new Error("Profil bulunamadı.");
+      if (!row) throw new ApiError("not_found", "Profil bulunamadı.", 404);
       const a = [...accounts.values()].find((v) => v.publicId === publicId);
       const recent = a
         ? a.verified.slice(0, 5)
         : [
             {
-              title: publicId === "p-n" ? "Ağaç dikimi" : "Geri dönüşüm",
-              time: now() - 3600000,
+              title: publicId === mockLeaderboard[13].publicId ? "Ağaç dikimi" : "Geri dönüşüm",
+              time: seedTime - 3600000,
             },
           ];
       return {
@@ -198,9 +276,9 @@ export function createMockApi(now = Date.now) {
     async createEvent(code: string, start: number, end: number) {
       requireAccess("organizer");
       const activity = [...activities.values()].find((a) => a.code === code);
-      if (!activity) throw new Error("Aktivite seç.");
+      if (!activity) throw new ApiError("invalid_input", "Aktivite seç.", 400);
       if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start || end <= now())
-        throw new Error("Geçerli bir başlangıç ve daha ileri bir bitiş gir.");
+        throw new ApiError("invalid_input", "Geçerli bir başlangıç ve daha ileri bir bitiş gir.", 400);
       const serial = String(events.size + 1).padStart(12, "0");
       const id = "10000000-0000-4000-8000-" + serial;
       const qr = "EVT-20000000-0000-4000-8000-" + serial;
@@ -214,7 +292,25 @@ export function createMockApi(now = Date.now) {
         .reverse()
         .map(([qr]) => eventRow(qr));
     },
+    async event(id: string) {
+      requireAccess("organizer");
+      const row = [...events].find(([, e]) => e.id === id && e.owner === current.user.id);
+      if (!row) throw new ApiError("not_found", "Etkinlik bulunamadı.", 404);
+      return eventRow(row[0]);
+    },
+    async notifications() {
+      return inbox();
+    },
+    async readNotification(id: string, phase: Phase) {
+      const item = inbox().items.find((i) => i.eventId === id);
+      if (!item) throw new ApiError("not_found", "Etkinlik artık görünmüyor.", 404);
+      if (item.phase !== phase)
+        throw new ApiError("phase_changed", "Etkinlik başladı. Yeni bildirimi açabilirsin.", 409);
+      current.read.add(id + phase);
+      return { read: true as const };
+    },
     async participation() {
+      requireAccess("student");
       return [...events]
         .filter(([, e]) => e.participants.has(current.user.id))
         .map(([, e]) => ({ eventId: e.id, used: true as const }));
@@ -228,33 +324,37 @@ export function createMockApi(now = Date.now) {
       return { status: "used" as const };
     },
     async activities() {
-      return [...activities.values()];
+      return [...activities.values()].map((a) => ({ ...a, verification: "qr" as const }));
     },
     async scan(qr: string) {
-      if (current.access) throw new Error("Yalnız öğrenciler puan kazanabilir.");
+      if (current.access) throw new ApiError("forbidden", "Yalnız öğrenciler puan kazanabilir.", 403);
       const code = qr.trim();
       const event = events.get(code);
       if (event) {
         const time = now();
-        if (time < event.start) throw new Error("Etkinlik henüz başlamadı.");
-        if (time >= event.end) throw new Error("Etkinliğin süresi doldu.");
-        if (event.participants.has(current.user.id)) throw new Error("Bu etkinlikten zaten puan aldın.");
+        if (time < event.start) throw new ApiError("event_not_started", "Etkinlik henüz başlamadı.", 409);
+        if (time >= event.end) throw new ApiError("event_expired", "Etkinliğin süresi doldu.", 409);
+        if (event.participants.has(current.user.id))
+          throw new ApiError("already_scanned", "Bu etkinlikten zaten puan aldın.", 409);
         event.participants.add(current.user.id);
         return { ...awardActivity(event.activity, time), eventId: event.id, used: true as const };
       }
       const activity = activities.get(code);
-      if (!activity) throw new Error("Bu QR kodu demo kataloğunda yok.");
+      if (!activity) throw new ApiError("invalid_qr", "Bu QR kodu demo kataloğunda yok.", 404);
       const time = now();
       const day = campusDay(time);
-      if (current.scanned.get(code) === day) throw new Error("Bu demo QR kodunu bugün zaten okuttun.");
+      if (current.scanned.get(code) === day)
+        throw new ApiError("daily_limit", "Bu demo QR kodunu bugün zaten okuttun.", 409);
 
       current.scanned.set(code, day);
       return awardActivity(activity, time);
     },
     async demoCommunity() {
       return {
-        ...current.community.snapshot(weekly()),
-        contribution: weekly(),
+        ...current.community.snapshot(),
+        ownDorm: current.dorm,
+        standings: dorms(),
+        contribution: current.dorm ? weekly() : 0,
         endsAt: new Date(weekEnd(now())).toISOString(),
       };
     },
@@ -278,16 +378,19 @@ export function createMockApi(now = Date.now) {
     },
     async submitDemoTask(code: string, detail: string) {
       const task = demoTasks.find((entry) => entry.code === code);
-      if (!task) throw new Error("Aktivite bulunamadı.");
-      if (current.submissions.has(code)) throw new Error("Bu demo aktivite zaten gönderildi.");
+      if (!task) throw new ApiError("not_found", "Aktivite bulunamadı.", 404);
+      if (current.submissions.has(code))
+        throw new ApiError("invalid_input", "Bu demo aktivite zaten gönderildi.", 400);
       const note = detail.trim();
-      if (!note || note.length > 200) throw new Error("1–200 karakterlik bir açıklama gir.");
+      if (!note || note.length > 200)
+        throw new ApiError("invalid_input", "1–200 karakterlik bir açıklama gir.", 400);
       current.submissions.set(code, { note, status: "pending" });
     },
     async approveDemoTask(code: string) {
       const task = demoTasks.find((entry) => entry.code === code);
       const submission = current.submissions.get(code);
-      if (!task || submission?.status !== "pending") throw new Error("Onay bekleyen aktivite bulunamadı.");
+      if (!task || submission?.status !== "pending")
+        throw new ApiError("not_found", "Onay bekleyen aktivite bulunamadı.", 404);
       submission.status = "approved";
       const { awarded, newBalance } = awardActivity(task, now());
       return { awarded, newBalance };
@@ -296,15 +399,16 @@ export function createMockApi(now = Date.now) {
       return rewards.map((reward) => ({ ...reward }));
     },
     async redeem(id: string) {
+      requireAccess("student");
       const reward = rewards.find((entry) => entry.id === id);
-      if (!reward) throw new Error("Fiş bulunamadı.");
-      if (reward.stock <= 0) throw new Error("Bu fişin stoğu tükendi.");
-      if (balance() < reward.cost) throw new Error("Yetersiz EcoPoint.");
+      if (!reward) throw new ApiError("not_found", "Fiş bulunamadı.", 404);
+      if (reward.stock <= 0) throw new ApiError("out_of_stock", "Bu fişin stoğu tükendi.", 409);
+      if (balance() < reward.cost) throw new ApiError("insufficient", "Yetersiz EcoPoint.", 402);
 
       reward.stock -= 1;
       const serial = issued.size + 1;
       const voucher = {
-        id: `demo-voucher-${serial}`,
+        id: uuid(8, serial),
         reward: { ...reward },
         code: serial.toString(16).padStart(32, "0"),
         status: "active" as const,
@@ -315,6 +419,7 @@ export function createMockApi(now = Date.now) {
       return { voucher: { id: voucher.id, code: voucher.code }, newBalance };
     },
     async vouchers() {
+      if (current.access) return [];
       return current.vouchers.map((voucher) => ({ ...voucher }));
     },
   };

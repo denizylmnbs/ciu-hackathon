@@ -10,7 +10,7 @@ import { colors, spacing } from "../../src/theme";
 
 export default function Profile() {
   const { user, signOut } = useAuth();
-  const me = useQuery({ queryKey: ["me"], queryFn: api.me });
+  const me = useQuery({ queryKey: ["me"], queryFn: api.me, refetchOnMount: "always" });
   const progress = useQuery({ queryKey: ["progress"], queryFn: api.progress, refetchInterval: 60_000 });
 
   return (
@@ -18,6 +18,9 @@ export default function Profile() {
       <Card>
         <Text style={{ fontWeight: "700", fontSize: 18 }}>{user?.name}</Text>
         <Text style={{ color: colors.muted }}>{user?.email}</Text>
+        {me.data && (
+          <Text>{{ student: "Öğrenci", organizer: "Organizatör", staff: "Görevli" }[me.data.user.role]}</Text>
+        )}
       </Card>
       {me.error && <Failure error={me.error} />}
       {!me.error && allows(me.data, "organizer") && (

@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClient, focusManager, QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useFonts } from "expo-font";
@@ -11,7 +11,19 @@ import { AuthProvider, useAuth } from "../src/auth/AuthContext";
 import { Loading } from "../src/components/ui";
 import { fonts } from "../src/theme";
 
-const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, staleTime: 15000 } } });
+import { AppState } from "react-native";
+import { useEffect } from "react";
+const queryClient = new QueryClient({
+  defaultOptions: {
+    mutations: { retry: false },
+    queries: {
+      refetchOnWindowFocus: false,
+      retry: (count, error) =>
+        count < 1 && !("status" in error && Number(error.status) >= 400 && Number(error.status) < 500),
+      staleTime: 15000,
+    },
+  },
+});
 function Gate() {
   const { user, loading } = useAuth();
   const [ready, error] = useFonts({
@@ -34,6 +46,15 @@ function Gate() {
   );
 }
 export default function RootLayout() {
+  useEffect(() => {
+    const update = (state: string) => {
+      focusManager.setFocused(state === "active");
+      if (state === "active")
+        void queryClient.invalidateQueries({ predicate: (q) => q.queryKey[0] !== "notifications" });
+    };
+    const sub = AppState.addEventListener("change", update);
+    return () => sub.remove();
+  }, []);
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>

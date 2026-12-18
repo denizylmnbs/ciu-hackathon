@@ -25,11 +25,11 @@ test("QR puanından sonra fiş alınır, bakiye, geçmiş ve stok güncellenir",
 
 test("yetersiz puan veya geçersiz fiş bakiyeyi ve stoğu değiştirmez", async () => {
   const demo = createMockApi();
-  await demo.redeem("r1");
+  await demo.redeem((await demo.rewards())[0].id);
   const rewards = await demo.rewards();
   const history = await demo.history();
 
-  await assert.rejects(demo.redeem("r1"), /Yetersiz/);
+  await assert.rejects(demo.redeem((await demo.rewards())[0].id), /Yetersiz/);
   await assert.rejects(demo.redeem("bilinmeyen"), /bulunamadı/);
   await assert.rejects(demo.confirm("bilinmeyen"), /yetkin/);
   assert.deepEqual(await demo.rewards(), rewards);

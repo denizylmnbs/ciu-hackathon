@@ -17,8 +17,10 @@ export function weekEnd(time: number) {
   return localDay(monday - 3 * 3600000) === monday ? monday - 3 * 3600000 : monday - 2 * 3600000;
 }
 
-export function ranked<T extends { points: number }>(rows: T[]) {
-  const sorted = [...rows].sort((a, b) => b.points - a.points);
+export function ranked<T extends { points: number; publicId?: string; id?: string }>(rows: T[]) {
+  const sorted = [...rows].sort(
+    (a, b) => b.points - a.points || (a.publicId ?? a.id ?? "").localeCompare(b.publicId ?? b.id ?? ""),
+  );
   let rank = 0;
   return sorted.map((r, i) => {
     if (sorted[i - 1]?.points !== r.points) rank = i + 1;
