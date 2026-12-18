@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EcoCampus · tanıtım videosu · görsel taslak</title>
+<link rel="stylesheet" href="../assets/font/nunito-sans.css">
+<style>
+  :root { --p: #087950; --d: #06583f; --pale: #e3f6eb; --t: #162f27; --m: #5b6b65; --b: #e1e9e3; --bg: #f6f8f5; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Nunito Sans", system-ui, sans-serif; color: var(--t); background: var(--bg); line-height: 1.45; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 24px 20px 80px; display: flex; flex-direction: column; gap: 22px; }
+  header { display: flex; gap: 14px; align-items: center; }
+  header img { width: 56px; height: 56px; }
+  h1 { margin: 0; font-size: 28px; font-weight: 900; color: var(--d); letter-spacing: -.6px; }
+  .sub { color: var(--m); font-weight: 700; }
+  .bar { display: flex; height: 34px; border-radius: 10px; overflow: hidden; border: 1px solid var(--b); background: #fff; }
+  .bar a { display: grid; place-items: center; font-size: 12px; font-weight: 900; color: var(--d); text-decoration: none; border-right: 1px solid var(--b); }
+  .bar a:nth-child(odd) { background: var(--pale); }
+  .note { background: #fff4d6; color: #8a5300; border-radius: 14px; padding: 10px 14px; font-weight: 700; }
+  .scene { display: grid; grid-template-columns: 560px 1fr; gap: 20px; background: #fff; border: 1px solid var(--b); border-radius: 22px; padding: 16px; }
+  .frame { aspect-ratio: 16 / 9; border-radius: 14px; position: relative; overflow: hidden; background: linear-gradient(135deg, #f6f8f5, #e3f6eb); }
+  .frame.dark { background: radial-gradient(circle at 50% 45%, #0a8a5b, #06583f 70%); }
+  .ph { position: absolute; bottom: -6%; height: 96%; border-radius: 14px; border: 4px solid #18241f; box-shadow: 0 10px 30px #0b2a2033; background: #fff; overflow: hidden; }
+  .ph img { height: 100%; display: block; }
+  .tag { position: absolute; background: #fff; color: var(--d); font-weight: 900; font-size: 13px; border-radius: 99px; padding: 4px 10px; box-shadow: 0 4px 14px #0b2a2022; white-space: nowrap; }
+  .tag.g { background: var(--p); color: #fff; }
+  .big { position: absolute; font-weight: 900; color: var(--d); letter-spacing: -1px; }
+  .ico { position: absolute; object-fit: contain; }
+  .meta { display: flex; flex-direction: column; gap: 8px; }
+  .meta h2 { margin: 0; font-size: 20px; font-weight: 900; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+  .meta h2 span { font-size: 13px; color: var(--m); font-weight: 800; }
+  .vo { background: var(--pale); border-radius: 12px; padding: 10px 12px; font-weight: 800; color: var(--d); }
+  .vo small { display: block; color: var(--m); font-weight: 700; margin-top: 4px; }
+  ol { margin: 0; padding-left: 20px; } li { margin: 2px 0; }
+  .heart { font-size: 12px; font-weight: 900; background: #fdecec; color: #b83333; border-radius: 8px; padding: 2px 8px; }
+  @media (max-width: 960px) { .scene { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><img src="../assets/gorseller/logo.png" alt=""><div><h1>Tanıtım videosu · görsel taslak</h1><div class="sub">16:9 · ~80 sn · İngilizce ses · 8 sahne · ayrıntılı metin: SENARYO.md</div></div></header>
+  <div class="note">Bu bir taslaktır: kareler sahnenin ana anını kabaca gösterir, son video değildir. Clueso'da henüz proje açılmadı.</div>
+  <div class="bar" id="bar"></div>
+  <div id="scenes" style="display:flex;flex-direction:column;gap:18px"></div>
+</div>
+<script>
+  const I = "../assets/gorseller/", O = "../onizleme/";
+  const phone = (img, left, h = 96, rot = 0) => `<div class="ph" style="left:${left}%;height:${h}%;transform:rotate(${rot}deg)"><img src="${O}${img}.png" alt=""></div>`;
+  const tag = (t, l, tp, g) => `<span class="tag ${g ? "g" : ""}" style="left:${l}%;top:${tp}%">${t}</span>`;
+  const ico = (f, l, tp, w) => `<img class="ico" src="${I}${f}.png" alt="" style="left:${l}%;top:${tp}%;width:${w}%">`;
+  const S = [
+    { id: "S1", t: "Görünmeyen iyilikler", s: 0, e: 7, frame: `<div style="position:absolute;inset:0;display:flex;gap:4%;align-items:center;justify-content:center">${["🌱 Tree planting", "🔋 Battery drop-off", "🧴 Bottle return"].map((x, i) => `<div style="background:#fff;border-radius:14px;padding:14px 16px;font-weight:900;box-shadow:0 6px 20px #0b2a2018;${i ? "filter:grayscale(1);opacity:.55" : ""}">${x}</div>`).join("")}</div>`,
+      vo: "Every day, students do small things for the planet. Nobody sees them. Nobody counts them.", tr: "Her gün öğrenciler gezegen için küçük şeyler yapıyor. Kimse görmüyor, kimse saymıyor.",
+      steps: ["Üç kart sırayla düşer", "Her kart konunca griye solar", "Kartlar sola akar → kesme"] },
+    { id: "S2", t: "EcoCampus", s: 7, e: 13, dark: true, frame: `${ico("logo", 41, 14, 18)}<div class="big" style="left:0;right:0;top:56%;text-align:center;color:#fff;font-size:44px">EcoCampus</div><div style="position:absolute;left:0;right:0;top:76%;text-align:center;color:#dcfbe9;font-weight:900;font-size:20px;letter-spacing:2px">Scan · Earn · Redeem</div>`,
+      vo: "EcoCampus turns those moments into points you can actually spend.", tr: "EcoCampus bu anları gerçekten harcayabileceğin puanlara çevirir.",
+      steps: ["Gri kartlar yeşile döner, yaprağa toplanır", "Logo → 0,25 sn sonra yazı", "Scan · Earn · Redeem tek tek"] },
+    { id: "S3", t: "Okut ve kazan", s: 13, e: 26, heart: true, frame: `${phone("06-tarama-basari", 8)}${phone("09-organizator-qr", 60, 90, 4)}${tag("Organizer", 66, 6)}${tag("+130 EcoPoint", 36, 18, true)}${tag("Jackpot ×3", 38, 36)}${tag("Streak +40", 38, 52)}${tag("23 → 24 joined", 63, 78)}`,
+      vo: "At a campus event, the organizer shows a single QR code. Every student scans it once — and the points land instantly, with jackpot days and streak bonuses on top.", tr: "Organizatör tek QR gösterir. Her öğrenci bir kez okutur; puan hemen gelir, üstüne jackpot ve seri bonusu.",
+      steps: ["Sağda organizatör QR'ı", "Öğrenci telefonu alttan yükselir, tarama çizgisi", "Sonuç ekranı: +130", "Base / Jackpot / Streak etiketleri sırayla", "Katılımcı 23 → 24"] },
+    { id: "S4", t: "Harca", s: 26, e: 39, frame: `${ico("reward-meal", 6, 10, 11)}${ico("reward-laundry", 6, 40, 11)}${ico("kahve", 6, 68, 11)}${phone("11-fis-aktif-32-karakter", 22)}${phone("12-gorevli-onizleme", 50, 88, 3)}${phone("13-fis-kullanildi-baska-cihaz", 76, 80, -2)}${tag("Staff confirms", 52, 6, true)}${tag("Used ✓", 80, 14)}`,
+      vo: "Points buy real things: a meal, a laundry cycle, a coffee. Show your voucher, staff scan and confirm, and it's done. No cash, no paperwork.", tr: "Puanlar yemek, çamaşır, kahve alır. Fişi göster, görevli onaylar, iş biter.",
+      steps: ["Ödül kartları sağdan dizilir", "Çamaşırhane kartı → aktif fiş", "Görevli önizleme, onay dokunuşu", "Öğrencide QR kaybolur → Kullanıldı"] },
+    { id: "S5", t: "Haftalık yarış", s: 39, e: 52, frame: `${ico("kupa", 4, 6, 9)}<div class="big" style="left:14%;top:9%;font-size:26px">Weekly</div>${phone("02-siralama-esit-14", 10, 80)}${ico("madalya-1", 44, 24, 8)}${ico("madalya-2", 44, 44, 8)}${ico("madalya-3", 44, 64, 8)}${tag("30 pts to #8", 56, 50, true)}${tag("New week in 2d 9h", 68, 8)}`,
+      vo: "Every Monday, a new week begins. Climb the leaderboard, see exactly how far you are from the next spot, and discover what others are doing.", tr: "Her pazartesi yeni hafta. Sıralamada yüksel, bir üst sıraya ne kaldığını gör, başkalarını keşfet.",
+      steps: ["Kupa yukarı süzülür, başlığa oturur", "Haftalık kart → tam sıralama kaydırması", "Madalyalar sağdan uçup ilk üçe", "Sen satırı parlar, fark etiketi"] },
+    { id: "S6", t: "Dorm Wars", s: 52, e: 63, frame: `${phone("15-dorm-wars", 6)}<div style="position:absolute;left:44%;top:18%;width:24%;background:#fff;border-radius:14px;padding:12px;box-shadow:0 8px 24px #0b2a2020;border:2px solid #087950"><b>Alasya</b><div class="sub" style="font-size:12px">10 residents · 200 pts</div><div style="font-size:34px;font-weight:900;color:#087950">20.0</div></div><div style="position:absolute;left:71%;top:30%;width:24%;background:#fff;border-radius:14px;padding:12px;box-shadow:0 8px 24px #0b2a2020;opacity:.8"><b>Girne</b><div class="sub" style="font-size:12px">20 residents · 300 pts</div><div style="font-size:34px;font-weight:900;color:#5b6b65">15.0</div></div>${ico("madalya-1", 61, 8, 7)}`,
+      vo: "In Dorm Wars, dorms compete on points per resident — so a small dorm with committed students can beat a big one.", tr: "Yurtlar kişi başı puanla yarışır; küçük ama kararlı bir yurt büyüğü geçebilir.",
+      steps: ["Telefon sola, Dorm Wars ekranı", "İki yurt kartı: önce toplam puan", "Bölme → 20.0 ve 15.0", "Alasya öne geçer, 1. madalya"] },
+    { id: "S7", t: "Herkes için", s: 63, e: 73, frame: `${phone("01-ogrenci-ana-ekran", 12, 88, -5)}${phone("08-organizator-etkinlikler", 39, 94, 0)}${phone("12-gorevli-onizleme", 66, 88, 5)}${tag("Students", 14, 6, true)}${tag("Organizers", 42, 3, true)}${tag("Staff", 72, 6, true)}`,
+      vo: "Students earn. Organizers launch events in seconds. Staff verify vouchers with a single tap.", tr: "Öğrenci kazanır, organizatör etkinlik açar, görevli tek dokunuşla onaylar.",
+      steps: ["Üç telefon yelpaze gibi açılır", "Her biri kendi kelimesinde öne çıkar"] },
+    { id: "S8", t: "Kapanış", s: 73, e: 80, frame: `${["bronze", "silver", "gold", "platinum", "diamond"].map((r, i) => ico("rozet-" + r, 20 + i * 12.5, 12, 9)).join("")}${ico("logo", 44, 38, 12)}<div class="big" style="left:0;right:0;top:66%;text-align:center;font-size:30px">Make sustainability a habit.</div><div style="position:absolute;left:0;right:0;top:86%;text-align:center;font-weight:800;color:#5b6b65;font-size:13px">CIU Hackathon 2026</div>`,
+      vo: "EcoCampus. Make sustainability a habit.", tr: "EcoCampus. Sürdürülebilirliği alışkanlık yap.",
+      steps: ["Beş seviye rozeti sırayla yükselir", "Rozetler logoya dönüşür", "Kapanış cümlesi, 1,5 sn sabit"] },
+  ];
+  const total = 80;
+  document.getElementById("bar").innerHTML = S.map((x) => `<a href="#${x.id}" style="width:${(100 * (x.e - x.s)) / total}%">${x.id}</a>`).join("");
+  const fmt = (t) => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
+  document.getElementById("scenes").innerHTML = S.map((x) => `<section class="scene" id="${x.id}">
+    <div class="frame ${x.dark ? "dark" : ""}">${x.frame}</div>
+    <div class="meta"><h2>${x.id} · ${x.t} <span>${fmt(x.s)}–${fmt(x.e)} · ${x.e - x.s} sn</span>${x.heart ? '<span class="heart">videonun kalbi</span>' : ""}</h2>
+      <div class="vo">“${x.vo}”<small>${x.tr}</small></div>
+      <ol>${x.steps.map((s) => `<li>${s}</li>`).join("")}</ol></div></section>`).join("");
+</script>
+</body>
+</html>
