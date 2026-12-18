@@ -1,5 +1,5 @@
 import type { HistoryItem, Voucher } from "../api/types";
-import { demoQrs, mockHistory, mockLeaderboard, mockRewards, mockUser } from "./data";
+import { demoQrs, demoTasks, mockHistory, mockLeaderboard, mockRewards, mockUser } from "./data";
 
 export function createMockApi(now = Date.now) {
   const activities = new Map(Object.entries(demoQrs));
@@ -7,6 +7,7 @@ export function createMockApi(now = Date.now) {
   const rewards = mockRewards.map((reward) => ({ ...reward }));
   const vouchers: Voucher[] = [];
   const scanned = new Set<string>();
+  const submissions = new Map<string, { note: string; status: "pending" | "approved" }>();
   let user = mockUser;
 
   function balance() {
@@ -54,6 +55,30 @@ export function createMockApi(now = Date.now) {
       scanned.add(code);
       const newBalance = addMovement(activity.points, activity.title);
       return { awarded: activity.points, newBalance, activity };
+    },
+    async demoActivities() {
+      return {
+        qrCodes: Object.fromEntries([...activities].map(([qr, activity]) => [activity.code, qr])),
+        tasks: demoTasks.map((task) => {
+          const submission = submissions.get(task.code);
+          return { ...task, status: submission?.status ?? "available", submittedNote: submission?.note };
+        }),
+      };
+    },
+    async submitDemoTask(code: string, detail: string) {
+      const task = demoTasks.find((entry) => entry.code === code);
+      if (!task) throw new Error("Aktivite bulunamadı.");
+      if (submissions.has(code)) throw new Error("Bu demo aktivite zaten gönderildi.");
+      const note = detail.trim();
+      if (!note || note.length > 200) throw new Error("1–200 karakterlik bir açıklama gir.");
+      submissions.set(code, { note, status: "pending" });
+    },
+    async approveDemoTask(code: string) {
+      const task = demoTasks.find((entry) => entry.code === code);
+      const submission = submissions.get(code);
+      if (!task || submission?.status !== "pending") throw new Error("Onay bekleyen aktivite bulunamadı.");
+      submission.status = "approved";
+      return { awarded: task.points, newBalance: addMovement(task.points, task.title) };
     },
     async rewards() {
       return rewards.map((reward) => ({ ...reward }));

@@ -7,6 +7,11 @@ import type {
 
 const demo = createMockApi();
 
+function demoOnly() {
+  if (!USE_MOCKS) throw new Error("Bu işlem yalnızca demo modunda kullanılabilir.");
+  return demo;
+}
+
 export const api = {
   login(email: string, password: string): Promise<AuthResult> {
     if (USE_MOCKS) return demo.login(email);
@@ -31,6 +36,15 @@ export const api = {
   scan(qr: string): Promise<ScanResult> {
     if (USE_MOCKS) return demo.scan(qr);
     return request("POST", "/activities/scan", { qr });
+  },
+  demoActivities() {
+    return demoOnly().demoActivities();
+  },
+  submitDemoTask(code: string, detail: string) {
+    return demoOnly().submitDemoTask(code, detail);
+  },
+  approveDemoTask(code: string) {
+    return demoOnly().approveDemoTask(code);
   },
   rewards(): Promise<Reward[]> {
     return USE_MOCKS ? demo.rewards() : request("GET", "/rewards");

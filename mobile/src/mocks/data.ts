@@ -9,7 +9,18 @@ export const mockHistory: HistoryItem[] = [
 export const demoQrs = {
   "ECO-RECYCLE-001": { code: "recycle", title: "Plastik şişe teslimi", points: 20 },
   "ECO-CLEANUP-001": { code: "cleanup", title: "Saatlik çöp toplama", points: 30 },
+  "ECO-CAN-001": { code: "can", title: "İçecek kutusu teslimi", points: 15 },
+  "ECO-CAPS-001": { code: "caps", title: "Şişe kapağı teslimi", points: 10 },
+  "ECO-BATTERY-001": { code: "battery", title: "Kullanılmış pil teslimi", points: 25 },
+  "ECO-TREE-001": { code: "tree", title: "Ağaç dikme etkinliği", points: 50 },
 } satisfies Record<string, Activity>;
+
+export const demoTasks = [
+  { code: "last-seat", title: "Last Seat Hero", points: 10, prompt: "Aktif odadaki son boş masanın oda ve masa numarasını yaz." },
+  { code: "small-room", title: "Gruba uygun çalışma odası", points: 10, prompt: "Grup büyüklüğünü ve seçilen odayı yaz." },
+  { code: "swap", title: "Eşya ödünç veya takas", points: 15, prompt: "Ödünç verilen veya takas edilen eşyayı kısaca belirt." },
+  { code: "repair", title: "Yurt arıza bildirimi", points: 15, prompt: "Arızanın türünü ve ortak alan konumunu belirt." },
+];
 
 export const mockRewards: Reward[] = [
   { id: "r1", title: "Yemek fişi", type: "yemek", cost: 100, stock: 10 },
