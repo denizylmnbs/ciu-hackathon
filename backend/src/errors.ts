@@ -26,6 +26,12 @@ const DB_ERRORS: Record<string, ApiError> = {
   insufficient: new ApiError(402, "insufficient", "EcoPoint bakiyen yetersiz."),
   out_of_stock: new ApiError(409, "out_of_stock", "Bu fişin stoğu tükendi."),
   not_found: new ApiError(404, "not_found", "Kayıt bulunamadı."),
+  forbidden: new ApiError(403, "forbidden", "Bu işlem için yetkin yok."),
+  event_not_started: new ApiError(409, "event_not_started", "Etkinlik henüz başlamadı."),
+  event_expired: new ApiError(409, "event_expired", "Etkinliğin süresi doldu."),
+  already_scanned: new ApiError(409, "already_scanned", "Bu etkinlikten zaten puan aldın."),
+  phase_changed: new ApiError(409, "phase_changed", "Etkinlik durumu değişti. Listeyi yenile."),
+  already_used: new ApiError(409, "already_used", "Bu fiş zaten kullanılmış. Ödülü verme."),
 };
 
 /** supabase-js `{ error }` -> ApiError. Bilinmeyen hata 500. */

@@ -18,7 +18,25 @@ export const taskImages: Partial<Record<string, ImageSourcePropType>> = {
 export const rewardImages: Partial<Record<string, ImageSourcePropType>> = {
   yemek: require("../../assets/illustrations/reward-meal.png"),
   camasirhane: require("../../assets/illustrations/reward-laundry.png"),
+  kafe: require("../../assets/illustrations/reward-coffee.png"),
 };
 
-export const goldImage: ImageSourcePropType = require("../../assets/illustrations/level-gold.png");
+// Tur 3 görselleri (design/tur3/assets/gorseller). Madalya rank değerine göre seçilir, satır sırasına göre değil.
+export const logoImage: ImageSourcePropType = require("../../assets/illustrations/logo.png");
+export const trophyImage: ImageSourcePropType = require("../../assets/illustrations/trophy.png");
+export const voucherImage: ImageSourcePropType = require("../../assets/illustrations/voucher.png");
+export const medalImages: ImageSourcePropType[] = [
+  require("../../assets/illustrations/medal-1.png"),
+  require("../../assets/illustrations/medal-2.png"),
+  require("../../assets/illustrations/medal-3.png"),
+];
+// Bronz tohum, gümüş filiz, altın bitki, platin defne, elmas.
+export const levelImages: Record<string, ImageSourcePropType> = {
+  Bronze: require("../../assets/illustrations/badge-bronze.png"),
+  Silver: require("../../assets/illustrations/badge-silver.png"),
+  Gold: require("../../assets/illustrations/badge-gold.png"),
+  Platinum: require("../../assets/illustrations/badge-platinum.png"),
+  Diamond: require("../../assets/illustrations/badge-diamond.png"),
+};
+
 export const jackpotImage: ImageSourcePropType = require("../../assets/illustrations/jackpot-gift.png");

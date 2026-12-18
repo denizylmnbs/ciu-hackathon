@@ -18,6 +18,7 @@ import {
   View,
   ViewStyle,
 } from "react-native";
+import { translate, translateNode, useLang } from "../i18n";
 import { colors as c, fonts, radius, spacing, tints } from "../theme";
 
 export const useWide = () => useWindowDimensions().width >= 1000;
@@ -40,6 +41,7 @@ export function Label({
   color = c.text,
   style,
   lines,
+  fit,
 }: {
   children: ReactNode;
   size?: number;
@@ -47,10 +49,16 @@ export function Label({
   color?: string;
   style?: TextStyle;
   lines?: number;
+  fit?: boolean;
 }) {
+  useLang();
   return (
-    <Text numberOfLines={lines} style={[{ fontFamily: fonts[weight], color, fontSize: size }, style]}>
-      {children}
+    <Text
+      adjustsFontSizeToFit={fit}
+      numberOfLines={lines}
+      style={[{ fontFamily: fonts[weight], color, fontSize: size }, style]}
+    >
+      {translateNode(children)}
     </Text>
   );
 }
@@ -107,10 +115,12 @@ export function Tap({
   disabled?: boolean;
   label?: string;
 }) {
+  useLang();
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={translate(label)}
+      accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [style, { opacity: disabled ? 0.55 : pressed ? 0.7 : 1 }]}
@@ -144,10 +154,11 @@ export function Button({
         backgroundColor: ghost ? c.pale : c.primary,
         borderRadius: radius.md,
         padding: 14,
+        minHeight: 52,
       }}
     >
       {icon && <Icon name={icon} color={color} />}
-      <Label weight="heavy" size={16} color={color}>
+      <Label weight="heavy" size={16} color={color} style={{ flexShrink: 1 }}>
         {title}
       </Label>
     </Tap>
@@ -155,7 +166,7 @@ export function Button({
 }
 export function Action({ title, onPress }: { title: string; onPress: () => void }) {
   return (
-    <Tap onPress={onPress} style={{ ...row, gap: 2, paddingVertical: 8 }}>
+    <Tap onPress={onPress} style={{ ...row, gap: 2, paddingVertical: 8, minHeight: 44 }}>
       <Label color={c.primary} weight="heavy" size={14}>
         {title}
       </Label>
@@ -202,7 +213,8 @@ export function Heading({ title, children }: { title: string; children?: ReactNo
     <View style={between}>
       <Label
         size={wide ? 32 : compact ? 21 : 25}
-        style={{ letterSpacing: -0.8, flexShrink: 1 }}
+        lines={2}
+        style={{ letterSpacing: -0.8, flexShrink: 1, minWidth: 0 }}
         weight="black"
       >
         {title}
@@ -211,7 +223,17 @@ export function Heading({ title, children }: { title: string; children?: ReactNo
     </View>
   );
 }
-export function Sheet({ title, close, children }: { title: string; close: () => void; children: ReactNode }) {
+export function Sheet({
+  title,
+  close,
+  children,
+  scrollRef,
+}: {
+  scrollRef?: React.Ref<React.ComponentRef<typeof ScrollView>>;
+  title: string;
+  close: () => void;
+  children: ReactNode;
+}) {
   return (
     <Modal transparent animationType="fade" onRequestClose={close}>
       <View
@@ -225,12 +247,12 @@ export function Sheet({ title, close, children }: { title: string; close: () => 
       >
         <Pressable style={StyleSheet.absoluteFill} onPress={close} />
         <View style={{ ...panel, width: "100%", maxWidth: 450, maxHeight: "90%", padding: 22 }}>
-          <ScrollView contentContainerStyle={{ gap: 16 }}>
+          <ScrollView ref={scrollRef} contentContainerStyle={{ gap: 16 }}>
             <View style={between}>
               <Label weight="heavy" size={22} style={{ flex: 1 }}>
                 {title}
               </Label>
-              <Tap label="Kapat" onPress={close} style={{ padding: 6 }}>
+              <Tap label="Kapat" onPress={close} style={{ padding: 11 }}>
                 <Icon name="close" color={c.muted} />
               </Tap>
             </View>
@@ -241,9 +263,10 @@ export function Sheet({ title, close, children }: { title: string; close: () => 
     </Modal>
   );
 }
-export const Input = (p: TextInputProps) => (
-  <TextInput
-    accessibilityLabel={p.placeholder}
+export const Input = (p: TextInputProps) => <TranslatedInput {...p} />;
+function TranslatedInput(p: TextInputProps) {
+  useLang();
+  return <TextInput
     placeholderTextColor={c.muted}
     style={{
       backgroundColor: c.card,
@@ -251,13 +274,16 @@ export const Input = (p: TextInputProps) => (
       borderColor: c.border,
       borderRadius: radius.md,
       padding: 15,
+      minHeight: 52,
       color: c.text,
       fontSize: 16,
       fontFamily: fonts.regular,
     }}
     {...p}
-  />
-);
+    placeholder={translate(p.placeholder)}
+    accessibilityLabel={translate(p.accessibilityLabel ?? p.placeholder)}
+  />;
+}
 export const Loading = () => <ActivityIndicator color={c.primary} size="large" style={{ marginTop: 40 }} />;
 export const ErrorText = ({ msg }: { msg: string }) => <Label color={c.danger}>{msg}</Label>;
 export const Empty = ({ text }: { text: string }) => (
@@ -271,6 +297,49 @@ export function Failure({ error }: { error: Error }) {
     <View style={{ ...panel, gap: 16, margin: 16 }}>
       <ErrorText msg={error.message} />
       <Button title="Tekrar dene" onPress={() => qc.invalidateQueries()} />
+    </View>
+  );
+}
+
+const notices = {
+  ok: [c.primary, c.pale, "check-circle"],
+  warn: [c.warn, c.warnBg, "alert-outline"],
+  info: [c.info, c.infoBg, "information-outline"],
+  used: [c.used, c.usedBg, "check-circle-outline"],
+  err: [c.danger, c.dangerBg, "alert-circle-outline"],
+};
+export function StatusBanner({
+  kind,
+  title,
+  text,
+}: {
+  kind: keyof typeof notices;
+  title: string;
+  text?: string;
+}) {
+  const [ink, backgroundColor, icon] = notices[kind];
+  return (
+    <View accessibilityRole="alert" style={{ ...row, backgroundColor, borderRadius: radius.md, padding: 14 }}>
+      <Icon name={icon} color={ink} />
+      <View style={{ flex: 1, gap: 3 }}>
+        <Label weight="heavy" color={ink}>
+          {title}
+        </Label>
+        {!!text && (
+          <Label size={13} color={ink}>
+            {text}
+          </Label>
+        )}
+      </View>
+    </View>
+  );
+}
+export function Skeleton() {
+  return (
+    <View accessibilityLabel={translate("Yükleniyor")} style={{ gap: 12, padding: 12 }}>
+      <View style={{ backgroundColor: c.usedBg, height: 36, borderRadius: 12 }} />
+      <View style={{ backgroundColor: c.usedBg, height: 36, borderRadius: 12 }} />
+      <View style={{ backgroundColor: c.usedBg, height: 36, borderRadius: 12 }} />
     </View>
   );
 }

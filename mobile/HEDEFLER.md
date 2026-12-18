@@ -40,7 +40,7 @@ Mobil uygulama `docs/API.md` sözleşmesini izler. Puan hesabını, tekrar önle
 
 ### 0.3 — Fişler ve API bağlantısı
 
-- Fiş alımı sonrası bakiye, geçmiş, stok ve fişler yenileniyor. Aktif fişin QR kodu gösteriliyor ve fiş kullanıldı olarak işaretlenebiliyor.
+- Fiş alımı sonrası bakiye, geçmiş, stok ve fişler yenileniyor. Aktif fişin QR kodu gösteriliyor ve yalnız görevli onayıyla kapanıyor.
 - Gerçek mod `EXPO_PUBLIC_API_URL` ile seçiliyor. Demo ve gerçek oturum anahtarları ayrı. API'nin süresi dolmuş oturum yanıtı girişe döndürüyor.
 - `npm test` 6/6, TypeScript ve Android/iOS Expo export başarılı. QR matrisi bağımsız çözücüyle doğrulandı. Geçici HTTP sunucusu yöntem, adres, gövde, Bearer ve hata davranışını doğruladı.
 - Deniz'in ulaşılabilir demo API adresi ve fiziksel telefon testi bekleniyor.
@@ -62,3 +62,10 @@ Mobil uygulama `docs/API.md` sözleşmesini izler. Puan hesabını, tekrar önle
 - Eco Sponsor demo katkısı bakiyeden düşülüyor, hedefi aşan katkılar reddediliyor. Eco Lottery demo katılımı 20 puan ve kullanıcı başına tek giriş. Dorm Wars örnek yurt verilerini öğrenci başına doğrulanmış puana göre sıralıyor. Gerçek kipte bu demo işlemleri kapalı.
 - Temiz `npm ci`, `npm test` 13/13, `npx tsc --noEmit` ve Android/iOS Expo export başarılı. Mobil ekranların kullandığı API üzerinden kayıt → QR → fiş → topluluk akışı; ayrıca gerçek HTTP sözleşmesi ve fiş QR'ının çözülebilirliği test edildi.
 - Ekibe kalanlar: Ali'nin görsel teslimi, Deniz'in canlı API adresiyle fiziksel telefon provası ve demo kurallarının canlı sürüm için onayı. Push ve PR Alp'in onayını bekliyor.
+
+### Canlı test sonrası v1 · 18 Aralık 2026
+
+- Kaynak olarak Alp'in ilettiği Deniz v1 eki kullanıldı. Bu dalda docs/API.md v0. Eski öğrenci fiş tüketimi geçersiz. Organizatör ve görevli ekranları için /me rolü zorunlu. Bildirim merkezi öğrenci çanında, arıza başvuruları Görevler ekranında.
+- Yerel mock ve HTTP testleri 28/28 geçti. TypeScript temiz. Lint komutu bulunmuyor. Expo web mock paketiyle Chrome'da 360 px görünümde iki Ece'nin profilleri, filtre, etkinlik, bildirimden taramaya geçiş, tekrar tarama, puan sonrası profil eşleşmesi, boş yurt seçimi, fiş alımı, görevli iptali ve onayı denendi. Aynı anahtar uyarısı görülmedi. 320 px ve büyütülmüş web metninde alt menü iki sıra.
+- Yapılandırılmış sunucuda oturumsuz GET kontrolünde /health 200, /me 401, /events, /me/events, /me/notifications ve /competition?scope=global 404 döndü. Veritabanı ve migration durumu doğrulanmadı.
+- Deniz ile v1 dağıtımı ve previousWinners dolu dizilerinin biçimi doğrulanmalı. Ali ile küçük ekranda iki satırlı menü, gerçek kamera ve erişilebilirlik provası bekliyor. Fiziksel cihaz senaryoları README.md içinde.

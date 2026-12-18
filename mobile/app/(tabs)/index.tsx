@@ -1,16 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
-import { router } from "expo-router";
+import { Redirect, router } from "expo-router";
 import { View } from "react-native";
 import { api } from "../../src/api/endpoints";
+import { allows } from "../../src/api/preview";
 import { Coin } from "../../src/components/Art";
-import { Board } from "../../src/components/Board";
+import { DormBoard, Leaderboard } from "../../src/components/Board";
 import { Balance, Jackpot, Streak } from "../../src/components/Highlights";
 import { taskImages } from "../../src/components/illustrations";
 import {
   Action,
   between,
   Empty,
-  ErrorText,
   Failure,
   Heading,
   Icon,
@@ -25,7 +25,15 @@ import {
 } from "../../src/components/ui";
 import { colors as c } from "../../src/theme";
 
+// Organizers and staff have no wallet or streak: their home is their own tool.
 export default function Home() {
+  const me = useQuery({ queryKey: ["me"], queryFn: api.me });
+  if (allows(me.data, "organizer")) return <Redirect href="/events" />;
+  if (allows(me.data, "staff")) return <Redirect href="/verify" />;
+  return <StudentHome />;
+}
+
+function StudentHome() {
   const wide = useWide();
   const me = useQuery({ queryKey: ["me"], queryFn: api.me });
   const progress = useQuery({ queryKey: ["progress"], queryFn: api.progress, refetchInterval: 60_000 });
@@ -33,35 +41,24 @@ export default function Home() {
   const community = useQuery({ queryKey: ["community"], queryFn: api.community });
   const suggestions = activities.data
     ?.filter((task) => task.code !== progress.data?.jackpot?.code)
-    .slice(0, 3);
-  const dorms = community.data?.standings.flatMap((dorm) =>
-    dorm.rank === null || dorm.average === null
-      ? []
-      : [
-          {
-            rank: dorm.rank,
-            name: dorm.name,
-            points: dorm.average,
-            mine: community.data?.ownDorm === dorm.id,
-          },
-        ],
-  );
-
+    .slice(0, wide ? 6 : 3);
   if (me.error) return <Failure error={me.error} />;
   if (me.isPending) return <Loading />;
 
+  const first = me.data.user.name.trim().split(/\s+/)[0];
   return (
     <Page>
-      <Heading title={`Merhaba, ${me.data.user.name.trim().split(/\s+/)[0]}!`}>
+      <Heading title={`Merhaba, ${first.length > 15 ? first.slice(0, 14) + "…" : first}!`}>
         <Action title={wide ? "Puan geçmişi" : "Geçmiş"} onPress={() => router.navigate("/history")} />
       </Heading>
       <View style={{ flexDirection: wide ? "row" : "column", gap: wide ? 24 : 14 }}>
-        <View style={wide ? { flex: 1.45 } : undefined}>
+        <View style={{ flex: wide ? 1.45 : undefined, gap: 16 }}>
           <Balance balance={me.data.balance} progress={progress.data} />
+          <Leaderboard compact />
         </View>
         <View style={{ flex: wide ? 1 : undefined, gap: 14 }}>
           {progress.isLoading && <Loading />}
-          {progress.error && <ErrorText msg={progress.error.message} />}
+          {progress.error && <Failure error={progress.error} />}
           {progress.data && <Streak days={progress.data.streak} award={progress.data.streakAward} />}
           {progress.data?.jackpot && <Jackpot title={progress.data.jackpot.title} />}
         </View>
@@ -75,7 +72,7 @@ export default function Home() {
             <Action title="Tümünü gör" onPress={() => router.navigate("/activities")} />
           </View>
           {activities.isLoading && <Loading />}
-          {activities.error && <ErrorText msg={activities.error.message} />}
+          {activities.error && <Failure error={activities.error} />}
           {suggestions?.length === 0 && <Empty text="Şu an uygun görev yok." />}
           {!!suggestions?.length && (
             <View style={{ ...panel, paddingVertical: 1 }}>
@@ -104,23 +101,23 @@ export default function Home() {
             </View>
           )}
         </View>
-        <View style={{ flex: wide ? 1 : undefined, gap: 11 }}>
-          <View style={between}>
-            <View style={row}>
-              <Icon name="trophy" color="#ecaa21" size={25} />
-              <Label size={21} weight="black">
-                Dorm Wars
-              </Label>
+        <View style={{ flex: wide ? 1 : undefined, gap: 18 }}>
+          <View style={{ gap: 10 }}>
+            <View style={between}>
+              <View style={row}>
+                <Icon name="office-building" size={23} />
+                <Label size={19} weight="black">
+                  Dorm Wars
+                </Label>
+              </View>
+              <Action title="Topluluk" onPress={() => router.navigate("/community")} />
             </View>
-            <Action title="Sıralama" onPress={() => router.navigate("/community")} />
+            {community.isLoading && <Loading />}
+            {community.error && <Failure error={community.error} />}
+            {community.data && (
+              <DormBoard standings={community.data.standings} ownDorm={community.data.ownDorm} />
+            )}
           </View>
-          {community.isLoading && <Loading />}
-          {community.error && <ErrorText msg={community.error.message} />}
-          {dorms?.length ? (
-            <Board rows={dorms} dorms />
-          ) : (
-            community.isSuccess && <Empty text="Sıralama henüz oluşmadı." />
-          )}
         </View>
       </View>
     </Page>

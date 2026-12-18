@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { View } from "react-native";
 import { api } from "../../src/api/endpoints";
+import { locale } from "../../src/i18n";
 import {
   Action,
   Empty,
@@ -40,7 +41,7 @@ export default function History() {
               <View style={{ flex: 1, gap: 3 }}>
                 <Label weight="heavy">{h.reason}</Label>
                 <Label color={c.muted} size={13}>
-                  {new Date(h.createdAt).toLocaleString("tr-TR", {
+                  {new Date(h.createdAt).toLocaleString(locale(), {
                     day: "numeric",
                     month: "long",
                     hour: "2-digit",

@@ -9,7 +9,7 @@ test("mobil uygulama gerçek API kipinde sözleşmedeki yolları ve Bearer oturu
     [200, { token: "fixture-token", user: { id: "u", name: "Alp", email: "alp@campus.edu" } }],
     [200, { awarded: 20, newBalance: 30, activity: { code: "recycle", title: "Şişe", points: 20 } }],
     [200, { voucher: { id: "voucher", code: "ECO-123" }, newBalance: 5 }],
-    [200, { status: "used" }],
+    [200, [{ rank: 14, name: "Ece", points: 20 }, { rank: 14, name: "Ece", points: 20 }]],
     [200, { earned: 120, streakDays: 4, nextLevel: "Silver", nextAt: 200 }],
     [200, { dormId: "dorm" }],
     [200, { status: "pending" }],
@@ -46,7 +46,9 @@ test("mobil uygulama gerçek API kipinde sözleşmedeki yolları ve Bearer oturu
 
   assert.equal((await api.scan("ECO-SISE")).awarded, 20);
   assert.equal((await api.redeem("yemek")).voucher.code, "ECO-123");
-  assert.equal((await api.useVoucher("voucher")).status, "used");
+  assert.equal(api.useVoucher, undefined);
+  const board = await api.leaderboard("faculty");
+  assert.equal(board.length, 2);
   const progress = await api.progress();
   assert.equal(progress.verifiedPoints, 120);
   assert.equal(progress.streak, 4);
@@ -64,7 +66,7 @@ test("mobil uygulama gerçek API kipinde sözleşmedeki yolları ve Bearer oturu
     ["POST", "/api/auth/login", null, { email: "alp@campus.edu", password: "test-password" }],
     ["POST", "/api/activities/scan", "Bearer fixture-token", { qr: "ECO-SISE" }],
     ["POST", "/api/rewards/yemek/redeem", "Bearer fixture-token", null],
-    ["POST", "/api/vouchers/voucher/use", "Bearer fixture-token", null],
+    ["GET", "/api/leaderboard?scope=faculty", "Bearer fixture-token", null],
     ["GET", "/api/progress", "Bearer fixture-token", null],
     ["PUT", "/api/me/dorm", "Bearer fixture-token", { dormId: "dorm" }],
     ["POST", "/api/reports", "Bearer fixture-token", { location: "A", description: "Sızıntı" }],

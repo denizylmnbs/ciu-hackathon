@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EcoCampus · Tur 2 ekran tasarımları</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,500;6..12,700;6..12,800;6..12,900&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   TOKENLAR — mevcut değerler mobile/src/theme.ts ile aynı.
+   "GEÇİCİ" yazanlar bu turda önerilen yeni değerlerdir.
+   ========================================================= */
+:root{
+  --primary:#087950; --dark:#06583f; --pale:#e3f6eb; --bg:#f6f8f5; --card:#fff;
+  --muted:#687872; --text:#162f27; --border:#e1e9e3; --danger:#b83333; --orange:#f87922;
+  /* GEÇİCİ öneriler */
+  --muted-strong:#5b6b65;          /* bg üstünde küçük metin (muted bg'de 4.35:1, bu 5.6:1) */
+  --danger-bg:#fdecec;             /* hata kutusu zemini */
+  --warn:#8a5300; --warn-bg:#fff4d6;  /* süre doldu / bağlantı */
+  --info:#1f5f9e; --info-bg:#e5f1ff;  /* zaten katıldın, bilgi */
+  --used:#4b5a55; --used-bg:#eef2ef;  /* kullanıldı / pasif */
+  --gold-bg:#fff4cf; --gold-ring:#f6bb31; --gold-ink:#805000;
+  --silver-bg:#edf2fa; --silver-ring:#9fb2cb; --silver-ink:#3b526e;
+  --bronze-bg:#ffebe0; --bronze-ring:#e89868; --bronze-ink:#883f19;
+  --r-md:14px; --r-lg:22px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#dfe6e2;font-family:"Nunito Sans",system-ui,sans-serif;color:var(--text);font-weight:500}
+.doc{max-width:1500px;margin:0 auto;padding:32px 28px 80px}
+h1{font-weight:900;font-size:34px;letter-spacing:-1px;margin:0 0 6px}
+h2{font-weight:900;font-size:26px;letter-spacing:-.6px;margin:48px 0 6px;padding-top:18px;border-top:2px solid #c9d4ce}
+h3{font-weight:800;font-size:18px;margin:26px 0 10px}
+.lead{max-width:900px;font-size:16px;line-height:1.5;color:#33463f}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.legend span{display:inline-flex;align-items:center;gap:6px;background:#fff;border-radius:10px;padding:6px 10px;font-size:13px;font-weight:700}
+.legend i{width:16px;height:16px;border-radius:5px;display:inline-block;border:1px solid #0002}
+.tmp{display:inline-block;background:#ffe9a8;color:#6b4a00;border-radius:6px;font-size:11px;font-weight:900;padding:1px 6px;letter-spacing:.3px;vertical-align:middle}
+.flow{display:flex;flex-wrap:wrap;gap:26px;align-items:flex-start}
+.pair{display:flex;gap:14px;align-items:flex-start;background:#cdd8d2;border-radius:30px;padding:14px}
+.pair-title{font-weight:900;font-size:15px;margin:0 0 8px 4px}
+.arrow{align-self:center;font-weight:900;font-size:28px;color:#4b5a55}
+
+/* ---------- Telefon çerçevesi ---------- */
+.frame{display:flex;flex-direction:column;gap:8px}
+.cap{font-size:13px;font-weight:800;color:#33463f;max-width:390px}
+.cap b{background:var(--text);color:#fff;border-radius:6px;padding:1px 7px;margin-right:4px}
+.phone{width:390px;min-height:760px;background:var(--bg);border-radius:30px;overflow:hidden;
+  border:1px solid #b9c6bf;box-shadow:0 10px 30px #0b2a2016;display:flex;flex-direction:column;position:relative}
+.phone.w360{width:360px}
+.phone.short{min-height:0}
+.sb{height:28px;background:var(--card);display:flex;justify-content:space-between;align-items:center;padding:0 22px;font-size:12px;font-weight:800}
+.appbar{height:60px;background:var(--card);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 18px}
+.brand{display:flex;align-items:center;gap:6px;font-weight:900;font-size:21px;color:var(--dark);letter-spacing:-1px}
+.leaf{width:26px;height:26px;border-radius:6px 20px 6px 20px;background:linear-gradient(135deg,#91cf43,#089364)}
+.avatar-btn{width:44px;height:44px;border-radius:22px;background:#fde5bb;color:#83531d;font-weight:900;display:grid;place-items:center;font-size:15px}
+.navbar{height:60px;background:var(--card);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:4px;padding:0 8px}
+.navbar .title{font-weight:900;font-size:19px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.back{min-width:44px;height:44px;display:flex;align-items:center;gap:2px;color:var(--primary);font-weight:800;font-size:15px;padding-right:6px}
+.content{flex:1;padding:18px;display:flex;flex-direction:column;gap:16px}
+.content.tight{gap:12px}
+.tabbar{display:flex;background:var(--card);border-top:1px solid var(--border);padding:8px 0 10px;margin-top:auto}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;font-size:11px;font-weight:800;color:var(--muted);min-height:48px}
+.tab.on{color:var(--primary)}
+.tab .qrfab{width:58px;height:58px;margin-top:-26px;border-radius:20px;background:var(--primary);border:4px solid #fff;display:grid;place-items:center;color:#fff}
+
+/* ---------- Ortak parçalar ---------- */
+svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.i.s{width:18px;height:18px}
+svg.i.l{width:30px;height:30px}
+svg.i.xl{width:44px;height:44px;stroke-width:2.4}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);padding:16px}
+.card.p12{padding:12px}
+.row{display:flex;align-items:center;gap:10px}
+.between{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.col{display:flex;flex-direction:column;gap:8px}
+.h-xl{font-weight:900;font-size:25px;letter-spacing:-.8px}
+.h-l{font-weight:900;font-size:19px}
+.h-m{font-weight:800;font-size:16px}
+.t15{font-size:15px}
+.t13{font-size:13px}
+.t12{font-size:12px}
+.muted{color:var(--muted)} .ms{color:var(--muted-strong)}
+.w800{font-weight:800}.w900{font-weight:900}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.btn{height:52px;border-radius:var(--r-md);display:flex;align-items:center;justify-content:center;gap:8px;font-weight:800;font-size:16px;background:var(--primary);color:#fff;width:100%}
+.btn.ghost{background:var(--pale);color:var(--primary)}
+.btn.line{background:#fff;color:var(--text);border:1.5px solid #c9d4ce}
+.btn.off{background:var(--used-bg);color:var(--used)}
+.btn.sm{height:44px;font-size:15px;width:auto;padding:0 16px}
+.link{min-height:44px;display:inline-flex;align-items:center;gap:2px;color:var(--primary);font-weight:900;font-size:14px}
+.pill{display:inline-flex;align-items:center;gap:4px;border-radius:99px;padding:3px 9px;font-size:12px;font-weight:900;white-space:nowrap}
+.pill.green{background:var(--pale);color:var(--dark)}
+.pill.used{background:var(--used-bg);color:var(--used)}
+.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.pill.info{background:var(--info-bg);color:var(--info)}
+.pill.red{background:var(--danger-bg);color:var(--danger)}
+.pill.gold{background:var(--gold-bg);color:var(--gold-ink);border:1px solid var(--gold-ring)}
+.pill.dark{background:var(--text);color:#fff}
+.coin{width:17px;height:17px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff4a1 0 18%,#ffb723 20% 60%,#de841a 62%);flex:none;display:inline-block}
+.banner{border-radius:var(--r-md);padding:14px;display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.4}
+.banner.ok{background:var(--pale);color:var(--dark)}
+.banner.info{background:var(--info-bg);color:var(--info)}
+.banner.warn{background:var(--warn-bg);color:var(--warn)}
+.banner.err{background:var(--danger-bg);color:var(--danger)}
+.banner.used{background:var(--used-bg);color:var(--used)}
+.banner b{display:block;font-weight:900;font-size:16px;margin-bottom:2px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-weight:800;font-size:14px}
+.input{height:52px;border:1.5px solid #c9d4ce;border-radius:var(--r-md);background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:16px}
+.input.ro{background:var(--used-bg);border-color:transparent;color:var(--used)}
+.hint{font-size:13px;color:var(--muted-strong)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.divider{height:1px;background:var(--border)}
+.stat{display:flex;flex-direction:column;gap:2px}
+.stat .v{font-weight:900;font-size:22px;letter-spacing:-.5px}
+.stat .k{font-size:12px;font-weight:800;color:var(--muted-strong)}
+
+/* QR çerçevesi: kamerayla rahat okunsun diye beyaz sessiz alan + siyah modül */
+.qrwrap{background:#fff;border-radius:18px;padding:18px;display:flex;flex-direction:column;align-items:center;gap:10px;border:2px solid var(--text);position:relative}
+.qrwrap img{width:248px;height:248px;image-rendering:pixelated;display:block}
+.qrwrap.sm img{width:210px;height:210px}
+.demo{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:repeating-linear-gradient(135deg,#ffe066 0 8px,#ffd23f 8px 16px);color:#3b2a00;font-weight:900;font-size:12px;border-radius:8px;padding:3px 10px;letter-spacing:.5px;white-space:nowrap;border:1px solid #c79a00}
+.qrcode-text{font-weight:900;font-size:20px;letter-spacing:3px}
+.used-mask{position:absolute;inset:18px 18px auto 18px;height:248px;background:#ffffffe6;display:grid;place-items:center}
+.used-mask span{border:3px solid var(--used);color:var(--used);font-weight:900;font-size:22px;padding:6px 14px;border-radius:10px;transform:rotate(-8deg);letter-spacing:1px}
+
+/* Kamera vizörü */
+.cam{height:330px;border-radius:var(--r-lg);background:linear-gradient(160deg,#36433e,#121a17);position:relative;overflow:hidden;display:grid;place-items:center}
+.cam .box{width:220px;height:220px;border-radius:24px;box-shadow:0 0 0 999px #0007;position:relative}
+.cam .box:before,.cam .box:after{content:"";position:absolute;width:44px;height:44px;border:5px solid #fff}
+.cam .box:before{top:-3px;left:-3px;border-right:0;border-bottom:0;border-radius:22px 0 0 0}
+.cam .box:after{bottom:-3px;right:-3px;border-left:0;border-top:0;border-radius:0 0 22px 0}
+.cam .tip{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:#fff;font-weight:800;font-size:14px}
+.cam .top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between}
+.cam .chip{background:#000a;color:#fff;border-radius:99px;padding:8px 12px;font-size:13px;font-weight:800;min-height:44px;display:flex;align-items:center;gap:6px}
+
+/* Büyük sonuç */
+.result{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:10px 6px}
+.badge-xl{width:84px;height:84px;border-radius:50%;display:grid;place-items:center}
+.badge-xl.ok{background:var(--pale);color:var(--primary)}
+.badge-xl.info{background:var(--info-bg);color:var(--info)}
+.badge-xl.warn{background:var(--warn-bg);color:var(--warn)}
+.badge-xl.err{background:var(--danger-bg);color:var(--danger)}
+.badge-xl.used{background:var(--used-bg);color:var(--used)}
+.big-points{font-weight:900;font-size:40px;letter-spacing:-1.5px;color:var(--primary)}
+
+/* Sıralama satırları — bireysel ve yurt tablosu aynı dili kullanır */
+.lb{display:flex;flex-direction:column}
+.lr{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 8px;border-radius:14px}
+.lr + .lr{margin-top:2px}
+.lr.me{background:var(--pale);box-shadow:inset 3px 0 0 var(--primary)}
+.lr.tap{cursor:pointer}
+.rk{width:34px;height:30px;border-radius:15px;display:grid;place-items:center;font-weight:900;font-size:14px;background:var(--bg);color:var(--muted-strong);flex:none}
+.rk.g{background:var(--gold-bg);color:var(--gold-ink);box-shadow:inset 0 0 0 2px var(--gold-ring)}
+.rk.s{background:var(--silver-bg);color:var(--silver-ink);box-shadow:inset 0 0 0 2px var(--silver-ring)}
+.rk.b{background:var(--bronze-bg);color:var(--bronze-ink);box-shadow:inset 0 0 0 2px var(--bronze-ring)}
+.av{width:34px;height:34px;border-radius:17px;display:grid;place-items:center;font-weight:900;font-size:13px;flex:none}
+.av.c1{background:#dcf6e5;color:#0f6b45}.av.c2{background:#e5f1ff;color:#2a5f99}.av.c3{background:#fff0da;color:#9a4f10}
+.av.c4{background:#efe8ff;color:#5f39a8}.av.c5{background:#fde5bb;color:#83531d}.av.c6{background:#ffe3e3;color:#9b2c2c}
+.nm{flex:1;min-width:0;display:flex;flex-direction:column}
+.nm .n{font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nm .sub{font-size:12px;font-weight:800;color:var(--muted-strong);display:flex;gap:6px;align-items:center}
+.pts{display:flex;align-items:center;gap:5px;font-weight:900;font-size:15px;color:var(--dark);flex:none}
+.gap-dots{text-align:center;color:var(--muted);font-weight:900;letter-spacing:4px;font-size:13px;line-height:14px}
+.chev{color:var(--muted);flex:none}
+.bar{height:6px;border-radius:3px;background:#eaf0ed;overflow:hidden}
+.bar i{display:block;height:100%;background:#7ecba6;border-radius:3px}
+.lr.me .bar i{background:var(--primary)}
+
+/* Bakiye kartı (mevcut Balance bileşeni sadeleştirilmiş) */
+.balance{background:linear-gradient(135deg,#0a8a5b,#06583f);color:#fff;border-radius:var(--r-lg);padding:18px;display:flex;flex-direction:column;gap:12px}
+.balance .num{font-size:36px;font-weight:900;letter-spacing:-1.5px;display:flex;align-items:center;gap:8px}
+.balance .btn{background:#fff;color:var(--dark)}
+
+/* Açıklama kutuları */
+.notes{background:#fff;border-radius:16px;padding:12px 14px;font-size:13px;line-height:1.45;max-width:390px;border-left:4px solid var(--orange)}
+.notes ul{margin:0;padding-left:18px}
+.notes li{margin:2px 0}
+.tag44{outline:2px dashed #e05a00;outline-offset:2px}
+table.t{border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;font-size:14px;width:100%;max-width:1200px}
+table.t th,table.t td{border-bottom:1px solid var(--border);padding:9px 10px;text-align:left;vertical-align:top}
+table.t th{background:var(--text);color:#fff;font-weight:800}
+.skel{background:linear-gradient(90deg,#e8eeea,#f3f6f4,#e8eeea);border-radius:8px}
+.toast{background:var(--text);color:#fff;border-radius:14px;padding:12px 14px;font-weight:800;font-size:14px;display:flex;gap:8px;align-items:center}
+.sheet-scrim{position:absolute;inset:0;background:#102e2677;display:flex;align-items:flex-end}
+.sheet{background:#fff;border-radius:24px 24px 0 0;padding:18px;width:100%;display:flex;flex-direction:column;gap:12px}
+.seg{display:flex;background:var(--used-bg);border-radius:14px;padding:4px}
+.seg div{flex:1;height:40px;display:grid;place-items:center;font-weight:900;font-size:14px;border-radius:11px;color:var(--used)}
+.seg div.on{background:#fff;color:var(--primary);box-shadow:0 1px 3px #0002}
+</style>
+</head>
+<body>
+<!-- İkon seti (mobilde MaterialCommunityIcons karşılığı notlarda yazıyor) -->
+<svg width="0" height="0" style="position:absolute">
+ <symbol id="check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+ <symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+ <symbol id="alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.4"/></symbol>
+ <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7.5v.4"/></symbol>
+ <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 7v5l3 2"/></symbol>
+ <symbol id="camera" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l2-3h4l2 3"/></symbol>
+ <symbol id="camoff" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 7l2-3h4l2 3M3 3l18 18"/></symbol>
+ <symbol id="trophy" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 20h8"/></symbol>
+ <symbol id="crown" viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></symbol>
+ <symbol id="cl" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+ <symbol id="cr" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+ <symbol id="qr" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3M14 20.5h2"/></symbol>
+ <symbol id="home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+ <symbol id="gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><rect x="5" y="12" width="14" height="9" rx="1"/><path d="M12 8v13M12 8C10 4 6 4 6 6.5S12 8 12 8s6 1 6-1.5S14 4 12 8"/></symbol>
+ <symbol id="users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14c3 0 5.5 2 5.5 5"/></symbol>
+ <symbol id="clip" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9zM9 13l2 2 4-4"/></symbol>
+ <symbol id="ticket" viewBox="0 0 24 24"><path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z"/><path d="M14 7v10" stroke-dasharray="2 2"/></symbol>
+ <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+ <symbol id="wifioff" viewBox="0 0 24 24"><path d="M2 3l19 19M5 11.5a10 10 0 0 1 4-2.4M12 20h.01M8.5 16.4a5 5 0 0 1 6.4-.6M15.5 10a10 10 0 0 1 3.5 1.8"/></symbol>
+ <symbol id="refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></symbol>
+ <symbol id="sprout" viewBox="0 0 24 24"><path d="M12 21v-9M12 12C12 7 8 5 4 5c0 4 3 7 8 7M12 10c0-4 3-6 8-6 0 4-3 6-8 6"/></symbol>
+ <symbol id="building" viewBox="0 0 24 24"><rect x="4" y="3" width="12" height="18" rx="1"/><path d="M16 9h4v12h-4M8 7h4M8 11h4M8 15h4"/></symbol>
+ <symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+ <symbol id="scan" viewBox="0 0 24 24"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M7 12h10"/></symbol>
+ <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+ <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+ <symbol id="shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+ <symbol id="down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+ <symbol id="eq" viewBox="0 0 24 24"><path d="M5 9h14M5 15h14"/></symbol>
+</svg>
+
+<div class="doc">
+<h1>EcoCampus · Canlı test sonrası tasarım turu</h1>
+<p class="lead">Hazırlayan: Ali (tasarım ve kullanılabilirlik). Bu dosya kod değildir; Alp'in <code>theme.ts</code>, <code>ui.tsx</code> ve ekranlara işleyeceği görsel referanstır.
+Mevcut tema (yeşil <code>#087950</code>, Nunito Sans, 14/22 köşe) korunur. <span class="tmp">GEÇİCİ</span> etiketli renk ve ölçüler bu turda önerilen yeni değerlerdir; ekip onayından sonra kesinleşir.
+Ekranlar 390 px (büyük telefon) ve 360 px (küçük Android) genişliğinde çizildi. Tüm dokunma alanları en az 44×44.</p>
+<div class="legend">
+  <span><i style="background:#087950"></i>primary #087950</span>
+  <span><i style="background:#06583f"></i>dark #06583f</span>
+  <span><i style="background:#e3f6eb"></i>pale #e3f6eb</span>
+  <span><i style="background:#5b6b65"></i>mutedStrong #5b6b65 <span class="tmp">GEÇİCİ</span></span>
+  <span><i style="background:#fff4d6"></i>warn #8a5300 / #fff4d6 <span class="tmp">GEÇİCİ</span></span>
+  <span><i style="background:#e5f1ff"></i>info #1f5f9e / #e5f1ff <span class="tmp">GEÇİCİ</span></span>
+  <span><i style="background:#fdecec"></i>danger #b83333 / #fdecec <span class="tmp">GEÇİCİ zemin</span></span>
+  <span><i style="background:#eef2ef"></i>used #4b5a55 / #eef2ef <span class="tmp">GEÇİCİ</span></span>
+</div>
+<p class="lead"><b>Durum dili:</b> hiçbir durum yalnız renkle anlatılmaz. Her durumda <b>ikon + başlık + açıklama metni</b> birlikte bulunur
+(✓ başarı, ⓘ bilgi/zaten yapıldı, saat ikonu süre doldu, ⚠ hata/bağlantı, kilit = sistemden gelir, değiştirilemez).</p>
+
+<!-- =====================================================================
+     1. ORGANİZATÖR
+     ===================================================================== -->
+<h2 id="s1">1 · Organizatör paneli — Etkinlik oluştur ve QR</h2>
+<p class="lead">Organizatör, profil menüsündeki <b>“Organizatör paneli”</b> girişini sadece bu yetkiye sahipse görür. Organizatör yetkisi fiş onaylama ekranını <b>açmaz</b>.</p>
+<div class="flow">
+
+<div class="frame">
+ <div class="cap"><b>O1</b> Organizatör paneli · liste · 390</div>
+ <div class="phone">
+  <div class="sb"><span>13:42</span><span>▮▮▮ 82%</span></div>
+  <div class="navbar"><div class="back"><svg class="i"><use href="#cl"/></svg>Profil</div><div class="title">Organizatör paneli</div></div>
+  <div class="content">
+   <div class="btn"><svg class="i"><use href="#plus"/></svg>Etkinlik oluştur</div>
+   <div class="h-l">Bugün</div>
+   <div class="card col">
+    <div class="between"><div class="h-m ell">Kampüs Çöp Toplama Günü</div><span class="pill green"><svg class="i s"><use href="#clock"/></svg>Devam ediyor</span></div>
+    <div class="t13 ms">14:00 – 16:00 · Çevre temizliği · 30 EcoPoint</div>
+    <div class="between"><span class="t15 w800"><svg class="i s" style="vertical-align:-3px"><use href="#users"/></svg> 23 katılımcı</span><span class="link">QR'ı göster<svg class="i s"><use href="#cr"/></svg></span></div>
+   </div>
+   <div class="h-l">Yaklaşan</div>
+   <div class="card col">
+    <div class="between"><div class="h-m ell">Pil Toplama Standı</div><span class="pill info"><svg class="i s"><use href="#cal"/></svg>Başlamadı</span></div>
+    <div class="t13 ms">19 Ara · 10:00 – 12:00 · Pil teslimi · 15 EcoPoint</div>
+   </div>
+   <div class="h-l">Biten</div>
+   <div class="card col">
+    <div class="between"><div class="h-m ell">Kapak Kampanyası</div><span class="pill used"><svg class="i s"><use href="#check"/></svg>Bitti</span></div>
+    <div class="t13 ms">17 Ara · 41 katılımcı</div>
+   </div>
+  </div>
+ </div>
+ <div class="notes"><ul>
+  <li>Durum rozeti: ikon + metin (Devam ediyor / Başlamadı / Bitti).</li>
+  <li>Kart tamamı dokunulabilir (min. 72 yükseklik) → O3.</li>
+  <li>Sıralama: devam eden → yaklaşan → biten.</li>
+ </ul></div>
+</div>
+
+<div class="frame">
+ <div class="cap"><b>O2</b> Etkinlik oluştur · form · 390</div>
+ <div class="phone">
+  <div class="sb"><span>13:43</span><span>▮▮▮ 82%</span></div>
+  <div class="navbar"><div class="back"><svg class="i"><use href="#x"/></svg></div><div class="title">Etkinlik oluştur</div></div>
+  <div class="content tight">
+   <div class="field"><label>Etkinlik adı</label><div class="input">Kampüs Çöp Toplama Günü<span class="t12 muted">24/60</span></div></div>
+   <div class="field"><label>Aktivite türü</label><div class="input">Çevre temizliği<svg class="i"><use href="#down"/></svg></div>
+    <div class="hint">Liste sistemdeki aktivite türlerinden gelir.</div></div>
+   <div class="field"><label>EcoPoint</label>
+    <div class="input ro"><span class="row" style="gap:6px"><span class="coin"></span><b>30 EcoPoint</b></span><svg class="i"><use href="#lock"/></svg></div>
+    <div class="hint">Puan aktivite türüne göre sistemden gelir, burada değiştirilemez.</div></div>
+   <div class="grid2">
+    <div class="field"><label>Başlangıç</label><div class="input t15">18 Ara 14:00</div></div>
+    <div class="field"><label>Bitiş</label><div class="input t15">18 Ara 16:00</div></div>
+   </div>
+   <div class="hint">Saatler Kıbrıs saatidir. QR yalnız bu aralıkta puan verir.</div>
+   <div class="banner info"><svg class="i"><use href="#info"/></svg><div>Her öğrenci bu etkinlikten <b style="display:inline;font-size:15px">bir kez</b> puan alır. Aynı QR'ı tüm katılımcılar okutabilir.</div></div>
+   <div class="btn" style="margin-top:4px">Oluştur ve QR'ı göster</div>
+  </div>
+ </div>
+ <div class="notes"><ul>
+  <li>Alanlar 52 yükseklik, etiket üstte (14/800).</li>
+  <li>Puan alanı salt-okunur: gri zemin + kilit ikonu + açıklama.</li>
+  <li>Hata: bitiş ≤ başlangıç → alan altında kırmızı metin “Bitiş, başlangıçtan sonra olmalı.” + kırmızı çerçeve. Buton pasif değil; basınca ilk hatalı alana kaydır.</li>
+  <li>Gönderirken buton “Oluşturuluyor…” ve pasif (çift dokunma engeli).</li>
+ </ul></div>
+</div>
+
+<div class="frame">
+ <div class="cap"><b>O3</b> Etkinlik QR'ı · yansıtma/telefon ekranı · 390</div>
+ <div class="phone">
+  <div class="sb"><span>14:20</span><span>▮▮▮ 80%</span></div>
+  <div class="navbar"><div class="back"><svg class="i"><use href="#cl"/></svg>Panel</div><div class="title">Kampüs Çöp Toplama Günü</div></div>
+  <div class="content tight" style="align-items:stretch">
+   <div class="between"><span class="pill green"><svg class="i s"><use href="#clock"/></svg>Geçerli · 1 sa 40 dk kaldı</span><span class="t13 ms w800">16:00'da kapanır</span></div>
+   <div style="padding-top:12px">
+    <div class="qrwrap">
+     <span class="demo">DEMO · ÖRNEK QR · PUAN VERMEZ</span>
+     <img src="assets/demo-qr-etkinlik.svg" alt="Demo etkinlik QR kodu">
+     <div class="t13 ms w800">Öğrenciler EcoCampus › QR Tara ile okutur</div>
+    </div>
+   </div>
+   <div class="card p12 grid2" style="text-align:left">
+    <div class="stat"><span class="v">23</span><span class="k">KATILIMCI (puan aldı)</span></div>
+    <div class="stat"><span class="v row" style="gap:6px"><span class="coin"></span>30</span><span class="k">EcoPoint · sistemden <svg class="i s" style="vertical-align:-3px;width:13px;height:13px"><use href="#lock"/></svg></span></div>
+   </div>
+   <div class="row t13 ms"><svg class="i s"><use href="#sun"/></svg>Bu ekran açıkken parlaklık en yüksekte tutulur, ekran kararmaz.</div>
+   <div class="btn line">Etkinliği erken bitir</div>
+  </div>
+ </div>
+ <div class="notes"><ul>
+  <li>QR: 248×248, <b>saf siyah #000 / beyaz #fff</b>, en az 4 modül beyaz sessiz alan + 18 px beyaz iç boşluk + 2 px koyu kenar. Üzerine logo/renk koyma.</li>
+  <li>Katılımcı sayısı 10 sn'de bir yenilenir (ekran odaktayken).</li>
+  <li>Demo etiketi sadece örnek kodda; gerçek etkinlikte görünmez. Örnek kod içeriği <code>ECOCAMPUS-DEMO-ETKINLIK-ORNEK</code>, sunucu “geçersiz kod” der.</li>
+  <li>Erken bitir → onay diyaloğu “Etkinlik şimdi kapanacak. QR artık puan vermeyecek.” [Vazgeç] [Bitir].</li>
+ </ul></div>
+</div>
+
+<div class="frame">
+ <div class="cap"><b>O4</b> QR süresi doldu · organizatör · 360</div>
+ <div class="phone w360">
+  <div class="sb"><span>16:02</span><span>▮▮▮ 61%</span></div>
+  <div class="navbar"><div class="back"><svg class="i"><use href="#cl"/></svg>Panel</div><div class="title">Kampüs Çöp Toplama…</div></div>
+  <div class="content tight">
+   <div class="banner warn"><svg class="i"><use href="#clock"/></svg><div><b>Süre doldu</b>Etkinlik 16:00'da kapandı. QR artık puan vermiyor.</div></div>
+   <div class="qrwrap sm" style="opacity:.35"><img src="assets/demo-qr-etkinlik.svg" alt=""></div>
+   <div class="card p12 grid2">
+    <div class="stat"><span class="v">37</span><span class="k">TOPLAM KATILIMCI</span></div>
+    <div class="stat"><span class="v">1.110</span><span class="k">VERİLEN ECOPOINT</span></div>
+   </div>
+   <div class="btn ghost">Panele dön</div>
+  </div>
+ </div>
+ <div class="notes"><ul>
+  <li>QR soluk + üstünde uyarı kutusu: yanlışlıkla eski kodu yansıtmayı önler.</li>
+  <li>Uzun ad navbar'da tek satır, “…” ile kısalır.</li>
+ </ul></div>
+</div>
+</div>
+
+<!-- =====================================================================
+     2. ÖĞRENCİ TARAMA
+     ===================================================================== -->
+<h2 id="s2">2 · Öğrenci — Etkinlik QR'ı okutma durumları</h2>
+<p class="lead">Tarama sonucu <b>ayrı bir sonuç ekranında</b> gösterilir (şu an QR sekmesinde küçük bir yazı). Sonuç ekranı kameradan gelir; “Yeni QR okut” kamerayı yeniden açar.</p>
+<div class="flow">
+
+<div class="frame">
+ <div class="cap"><b>S1</b> İlk açılış · izin öncesi açıklama · 390</div>
+ <div class="phone">
+  <div class="sb"><span>14:21</span><span>▮▮▮ 77%</span></div>
+  <div class="appbar"><div class="brand"><div class="leaf"></div>EcoCampus</div><div class="avatar-btn">ET</div></div>
+  <div class="content">
+   <div class="h-xl">QR Tara</div>
+   <div class="card result" style="padding:26px 18px">
+    <div class="badge-xl ok"><svg class="i xl"><use href="#camera"/></svg></div>
+    <div class="h-l">Etkinlik QR'ını okut, EcoPoint kazan</div>
+    <div class="t15 ms">Kamerayı yalnız QR okumak için kullanırız. Fotoğraf çekmez, kaydetmeyiz.</div>
+    <div class="btn" style="margin-top:6px"><svg class="i"><use href="#camera"/></svg>Kamerayı aç</div>
+   </div>
+  </div>
+  <div class="tabbar"><div class="tab"><svg class="i"><use href="#home"/></svg>Ana sayfa</div><div class="tab"><svg class="i"><use href="#clip"/></svg>Görevler</div><div class="tab on"><div class="qrfab"><svg class="i"><use href="#qr"/></svg></div>QR Tara</div><div class="tab"><svg class="i"><use href="#gift"/></svg>Ödüller</div><div class="tab"><svg class="i"><use href="#users"/></svg>Topluluk</div></div>
+ </div>
+ <div class="notes"><ul><li>“Kamerayı aç” → işletim sistemi izin penceresi. İzin zaten varsa bu ekran atlanır, doğrudan S2.</li></ul></div>
+</div>
+
+<div class="frame">
+ <div class="cap"><b>S2</b> Kamera vizörü · 390</div>
+ <div class="phone">
+  <div class="sb"><span>14:21</span><span>▮▮▮ 77%</span></div>
+  <div class="appbar"><div class="brand"><div class="leaf"></div>EcoCampus</div><div class="avatar-btn">ET</div></div>
+  <div class="content">
+   <div class="h-xl">QR Tara</div>
+   <div class="cam">
+    <div class="top"><span class="chip"><svg class="i s"><use href="#x"/></svg>Kapat</span><span class="chip"><svg class="i s"><use href="#sun"/></svg>Fener</span></div>
+    <div class="box"></div>
+    <div class="tip">QR'ı çerçevenin içine getir</div>
+   </div>
+   <div class="t13 ms" style="text-align:center">Okunduğunda telefon kısa titrer ve sonuç açılır.</div>
+  </div>
+  <div class="tabbar"><div class="tab"><svg class="i"><use href="#home"/></svg>Ana sayfa</div><div class="tab"><svg class="i"><use href="#clip"/></svg>Görevler</div><div class="tab on"><div class="qrfab"><svg class="i"><use href="#qr"/></svg></div>QR Tara</div><div class="tab"><svg class="i"><use href="#gift"/></svg>Ödüller</div><div class="tab"><svg class="i"><use href="#users"/></svg>Topluluk</div></div>
+ </div>
+ <div class="notes"><ul><li>İlk geçerli okumada kamera kilitlenir (tek istek). İstek sürerken vizör üstünde “Doğrulanıyor…” + spinner.</li><li>Kapat ve Fener 44 yükseklikte.</li></ul></div>
+</div>
+
+<div class="frame">
+ <div class="cap"><b>S3</b> Başarılı · puan kazanıldı · 390</div>
+ <div class="phone">
+  <div class="sb"><span>14:22</span><span>▮▮▮ 77%</span></div>
+  <div class="navbar"><div class="back"><svg class="i"><use href="#x"/></svg></div><div class="title">Tarama sonucu</div></div>
+  <div class="content">
+   <div class="result" style="padding-top:26px">
+    <div class="badge-xl ok"><svg class="i xl"><use href="#check"/></svg></div>
+    <div class="h-l">Katılımın doğrulandı</div>
+    <div class="big-points">+30 EcoPoint</div>
+    <div class="h-m">Kampüs Çöp Toplama Günü</div>
+    <div class="t15 ms">Çevre temizliği · 18 Ara 14:22</div>
+   </div>
+   <div class="card between"><span class="w800">Yeni bakiyen</span><span class="pts" style="font-size:19px"><span class="coin"></span>1.270</span></div>
+   <div class="banner used"><svg class="i"><use href="#check"/></svg><div>Bu etkinlik artık senin için <b style="display:inline;font-size:15px">Kullanıldı</b> olarak görünür.</div></div>
+   <div class="col" style="margin-top:auto">
+    <div class="btn">Ana sayfaya dön</div>
+    <div class="btn ghost"><svg class="i"><use href="#scan"/></svg>Yeni QR okut</div>
+   </div>
+  </div>
+ </div>
+ <div class="notes"><ul><li>Açılışta hafif titreşim (varsa) ve 300 ms büyüme animasyonu; ekran okuyucuya “30 EcoPoint kazandın” duyurulur.</li><li>Bakiye, geçmiş, haftalık sıralama ve yurt sorguları yenilenir.</li></ul></div>
+</div>
+
+<div class="frame">
+ <div class="cap"><b>S4</b> Daha önce katıldın · 390</div>
+ <div class="phone">
+  <div class="sb"><span>14:30</span><span>▮▮▮ 75%</span></div>
+  <div class="navbar"><div class="back"><svg class="i"><use href="#x"/></svg></div><div class="title">Tarama sonucu</div></div>
+  <div class="content">
+   <div class="result" style="padding-top:26px">
+    <div class="badge-xl info"><svg class="i xl"><use href="#info"/></svg></div>
+    <div class="h-l">Bu etkinlikten puanını zaten aldın</div>
+    <div class="h-m">Kampüs Çöp Toplama Günü</div>
+    <div class="t15 ms">18 Ara 14:22'de +30 EcoPoint kazandın.<br>Aynı etkinlikten bir kez puan alınır.</div>
+    <span class="pill used" style="font-size:14px;padding:6px 12px"><svg class="i s"><use href="#check"/></svg>Kullanıldı</span>
+   </div>
+   <div class="card between"><span class="w800">Bakiyen değişmedi</span><span class="pts" style="font-size:19px"><span class="coin"></span>1.270</span></div>
+   <div class="col" style="margin-top:auto">
+    <div class="btn">Ana sayfaya dön</div>
+    <div class="btn ghost"><svg class="i"><use href="#scan"/></svg>Başka QR okut</div>
+   </div>
+  </div>
+ </div>
+ <div class="notes"><ul><li>Hata değil, <b>bilgi</b> (mavi + ⓘ). Kırmızı kullanma: öğrenci bir şeyi yanlış yapmadı.</li></ul></div>
+</div>
+
+<div class="frame">
+ <div class="cap"><b>S5</b> Süresi geçmiş kod · 360</div>
+ <div class="phone w360">
+  <div class="sb"><span>16:05</span><span>▮▮▮ 60%</span></div>
+  <div class="navbar"><div class="back"><svg class="i"><use href="#x"/></svg></div><div class="title">Tarama sonucu</div></div>
+  <div class="content">
+   <div class="result" style="padding-top:26px">
+    <div class="badge-xl warn"><svg class="i xl"><use href="#clock"/></svg></div>
+    <div class="h-l">Bu QR'ın süresi doldu</div>
+    <div class="h-m">Kampüs Çöp Toplama Günü</div>
+    <div class="t15 ms">Etkinlik 16:00'da sona erdi. Puan verilmedi.<br>Görevliye güncel bir kod olup olmadığını sorabilirsin.</div>
+   </div>
+   <div class="col" style="margin-top:auto">
+    <div class="btn"><svg class="i"><use href="#scan"/></svg>Başka QR okut</div>
+    <div class="btn ghost">Ana sayfaya dön</div>
+   </div>
+  </div>
+ </div>
+ <div class="notes"><ul><li>Başlamamış etkinlik aynı kalıp: “Etkinlik henüz başlamadı · 14:00'da açılır.”</li><li>Geçersiz kod: ⚠ “Bu QR EcoCampus'a ait değil.”</li></ul></div>
+</div>
+
+<div class="frame">
+ <div class="cap"><b>S6</b> Kamera izni reddedildi · 360</div>
+ <div class="phone w360">
+  <div class="sb"><span>14:21</span><span>▮▮▮ 77%</span></div>
+  <div class="appbar"><div class="brand"><div class="leaf"></div>EcoCampus</div><div class="avatar-btn">ET</div></div>
+  <div class="content">
+   <div class="h-xl">QR Tara</div>
+   <div class="card result" style="padding:24px 16px">
+    <div class="badge-xl err"><svg class="i xl"><use href="#camoff"/></svg></div>
+    <div class="h-l">Kamera izni kapalı</div>
+    <div class="t15 ms">QR okutmak için kamera izni gerekiyor. Ayarlar › EcoCampus › Kamera'yı açıp geri dön.</div>
+    <div class="btn" style="margin-top:6px">Ayarları aç</div>
+    <div class="btn ghost"><svg class="i"><use href="#refresh"/></svg>Tekrar dene</div>
+   </div>
+  </div>
+  <div class="tabbar"><div class="tab"><svg class="i"><use href="#home"/></svg>Ana</div><div class="tab"><svg class="i"><use href="#clip"/></svg>Görevler</div><div class="tab on"><div class="qrfab"><svg class="i"><use href="#qr"/></svg></div>QR Tara</div><div class="tab"><svg class="i"><use href="#gift"/></svg>Ödüller</div><div class="tab"><svg class="i"><use href="#users"/></svg>Topluluk</div></div>
+ </div>
+ <div class="notes"><ul><li>“Ayarları aç” → <code>Linking.openSettings()</code>. Uygulamaya dönünce izin otomatik yeniden kontrol edilir.</li><li>İzin tekrar sorulabiliyorsa (canAskAgain) “Tekrar dene” sistem penceresini açar.</li></ul></div>
+</div>
+
+<div class="frame">
+ <div class="cap"><b>S7</b> Aynı etkinlik tekrar açıldı · “Kullanıldı” · 390</div>
+ <div class="phone">
+  <div class="sb"><span>15:10</span><span>▮▮▮ 70%</span></div>
+  <div class="navbar"><div class="back"><svg class="i"><use href="#cl"/></svg>Görevler</div><div class="title">Etkinlik</div></div>
+  <div class="content">
+   <div class="card col" style="gap:12px">
+    <div class="between"><span class="pill green"><svg class="i s"><use href="#clock"/></svg>Devam ediyor · 16:00'a kadar</span></div>
+    <div class="h-l">Kampüs Çöp Toplama Günü</div>
+    <div class="t15 ms">Çevre temizliği · 18 Ara 14:00 – 16:00</div>
+    <div class="divider"></div>
+    <div class="banner used"><svg class="i"><use href="#check"/></svg><div><b>Kullanıldı</b>18 Ara 14:22 · +30 EcoPoint aldın.</div></div>
+    <div class="btn off"><svg class="i"><use href="#check"/></svg>Puanın alındı</div>
+   </div>
+   <div class="card col"><div class="h-m">Eski kampüs aktiviteleri farklıdır</div>
+    <div class="t13 ms">Plastik şişe, kapak, pil gibi aktivitelerde bekleme süresi devam eder: “Bu aktiviteyi 45 dk sonra tekrar okutabilirsin.”</div></div>
+  </div>
+ </div>
+ <div class="notes"><ul><li>“Kullanıldı” bu öğrenciye özeldir; diğer öğrenciler aynı etkinlikte normal “QR okut” düğmesini görür.</li><li>Pasif düğme: gri zemin + ✓ + metin; dokunulmaz, ekran okuyucu “Puanın alındı, devre dışı” der.</li></ul></div>
+</div>
+</div>
+
+<!-- =====================================================================
+     3. FİŞ — ÖĞRENCİ + GÖREVLİ
+     ===================================================================== -->
+<h2 id="s3">3 · Fiş kullanımı — öğrenci ve görevli yan yana</h2>
+<p class="lead">Öğrenci <b>Fişi göster</b> ile QR açar; <b>kendi fişini tüketen düğme yoktur</b> (bugünkü “Kullanıldı olarak işaretle” kaldırılır). Görevli <b>Fişi tara</b> ile okutur; tarama fişi tüketmez. Yalnız <b>Kullanımı onayla</b> fişi kapatır. Görevli ekranı sadece “fiş görevlisi” yetkisi olanlarda görünür; organizatör yetkisi yetmez.</p>
+
+<div class="flow" style="flex-direction:column;align-items:flex-start;gap:22px">
+
+<div>
+<div class="pair-title">F1 · Gösterme ve tarama (fiş hâlâ aktif)</div>
+<div class="pair">
+ <div class="frame">
+  <div class="cap"><b>Öğrenci</b> Fişlerim → Fişi göster · 360</div>
+  <div class="phone w360">
+   <div class="sb"><span>12:40</span><span>▮▮▮ 54%</span></div>
+   <div class="navbar"><div class="back"><svg class="i"><use href="#x"/></svg></div><div class="title">Yemek fişi</div></div>
+   <div class="content tight" style="align-items:stretch">
+    <div class="between"><span class="h-m">Ece Tunalı</span><span class="pill green"><svg class="i s"><use href="#ticket"/></svg>Aktif</span></div>
+    <div style="padding-top:12px"><div class="qrwrap sm">
+     <span class="demo">DEMO · ÖRNEK FİŞ</span>
+     <img src="assets/demo-qr-fis.svg" alt="Fiş QR kodu">
+     <div class="qrcode-text">EC-7K3P-92</div>
+    </div></div>
+    <div class="banner info"><svg class="i"><use href="#info"/></svg><div>Görevliye göster. Fiş, <b style="display:inline;font-size:15px">görevli onayladığında</b> kapanır.</div></div>
+    <div class="row t13 ms" style="justify-content:center"><span class="skel" style="width:10px;height:10px;border-radius:5px;background:var(--primary)"></span>Onay bekleniyor…</div>
+    <div class="btn ghost">Kapat</div>
+   </div>
+  </div>
+ </div>
+ <div class="arrow">→</div>
+ <div class="frame">
+  <div class="cap"><b>Görevli</b> Fişi tara · 360</div>
+  <div class="phone w360">
+   <div class="sb"><span>12:40</span><span>▮▮▮ 91%</span></div>
+   <div class="navbar"><div class="back"><svg class="i"><use href="#cl"/></svg></div><div class="title">Görevli · Fiş kontrol</div></div>
+   <div class="content tight">
+    <div class="cam" style="height:300px"><div class="top"><span class="chip"><svg class="i s"><use href="#x"/></svg>Kapat</span><span class="chip"><svg class="i s"><use href="#sun"/></svg>Fener</span></div><div class="box" style="width:200px;height:200px"></div><div class="tip">Öğrencinin fiş QR'ını çerçeveye getir</div></div>
+    <div class="btn"><svg class="i"><use href="#scan"/></svg>Fişi tara</div>
+    <div class="t13 ms" style="text-align:center">Tarama fişi kullanmaz. Önce ödülü kontrol edeceksin.</div>
+   </div>
+  </div>
+ </div>
+</div>
+</div>
+
+<div>
+<div class="pair-title">F2 · Görevli kontrol ekranı → F3 Vazgeç (fiş aktif kalır)</div>
+<div class="pair">
+ <div class="frame">
+  <div class="cap"><b>Görevli</b> Ödülü kontrol et · 360</div>
+  <div class="phone w360">
+   <div class="sb"><span>12:40</span><span>▮▮▮ 91%</span></div>
+   <div class="navbar"><div class="back"><svg class="i"><use href="#cl"/></svg></div><div class="title">Fiş kontrol</div></div>
+   <div class="content tight">
+    <div class="card col" style="gap:10px">
+     <span class="pill green" style="align-self:flex-start"><svg class="i s"><use href="#ticket"/></svg>Aktif · kullanılabilir</span>
+     <div class="t13 ms w800">ÖDÜL</div>
+     <div class="h-xl" style="font-size:24px">Yemek fişi · 1 öğün</div>
+     <div class="divider"></div>
+     <div class="between t15"><span class="ms">Fiş sahibi</span><b>Ece T.</b></div>
+     <div class="between t15"><span class="ms">Fiş kodu</span><b>EC-7K3P-92</b></div>
+     <div class="between t15"><span class="ms">Alındı</span><b>17 Ara 18:05</b></div>
+    </div>
+    <div class="t13 ms">Ödülü verdikten sonra onayla. Onay geri alınamaz.</div>
+    <div class="col" style="margin-top:auto">
+     <div class="btn"><svg class="i"><use href="#check"/></svg>Kullanımı onayla</div>
+     <div class="btn line">Vazgeç</div>
+    </div>
+   </div>
+  </div>
+ </div>
+ <div class="arrow">→</div>
+ <div class="frame">
+  <div class="cap"><b>Görevli</b> Vazgeçildi · 360</div>
+  <div class="phone w360 short" style="min-height:560px">
+   <div class="sb"><span>12:41</span><span>▮▮▮ 91%</span></div>
+   <div class="navbar"><div class="back"><svg class="i"><use href="#cl"/></svg></div><div class="title">Fiş kontrol</div></div>
+   <div class="content">
+    <div class="result" style="padding-top:22px"><div class="badge-xl used"><svg class="i xl"><use href="#x"/></svg></div><div class="h-l">Vazgeçildi</div><div class="t15 ms">Fiş kullanılmadı. Öğrencide aktif kalır.</div></div>
+    <div class="btn" style="margin-top:auto"><svg class="i"><use href="#scan"/></svg>Fişi tara</div>
+   </div>
+  </div>
+ </div>
+ <div class="frame">
+  <div class="cap"><b>Öğrenci</b> aynı anda · değişiklik yok · 360</div>
+  <div class="phone w360 short" style="min-height:560px">
+   <div class="sb"><span>12:41</span><span>▮▮▮ 54%</span></div>
+   <div class="navbar"><div class="back"><svg class="i"><use href="#x"/></svg></div><div class="title">Yemek fişi</div></div>
+   <div class="content tight">
+    <div class="between"><span class="h-m">Ece Tunalı</span><span class="pill green"><svg class="i s"><use href="#ticket"/></svg>Aktif</span></div>
+    <div class="qrwrap sm"><img src="assets/demo-qr-fis.svg" alt=""><div class="qrcode-text">EC-7K3P-92</div></div>
+    <div class="row t13 ms" style="justify-content:center">Onay bekleniyor…</div>
+   </div>
+  </div>
+ </div>
+</div>
+</div>
+
+<div>
+<div class="pair-title">F4 · Onay → öğrencinin fişi kapanır</div>
+<div class="pair">
+ <div class="frame">
+  <div class="cap"><b>Görevli</b> Onaylandı · 360</div>
+  <div class="phone w360 short" style="min-height:600px">
+   <div class="sb"><span>12:42</span><span>▮▮▮ 91%</span></div>
+   <div class="navbar"><div class="back"><svg class="i"><use href="#cl"/></svg></div><div class="title">Fiş kontrol</div></div>
+   <div class="content">
+    <div class="result" style="padding-top:22px"><div class="badge-xl ok"><svg class="i xl"><use href="#check"/></svg></div><div class="h-l">Kullanım onaylandı</div><div class="h-m">Yemek fişi · 1 öğün</div><div class="t15 ms">Ece T. · 18 Ara 12:42</div></div>
+    <div class="banner ok"><svg class="i"><use href="#check"/></svg><div>Ödülü verebilirsin. Bu fiş tekrar kullanılamaz.</div></div>
+    <div class="btn" style="margin-top:auto"><svg class="i"><use href="#scan"/></svg>Sıradaki fişi tara</div>
+   </div>
+  </div>
+ </div>
+ <div class="arrow">→</div>
+ <div class="frame">
+  <div class="cap"><b>Öğrenci</b> 3 sn içinde kapanır · 360</div>
+  <div class="phone w360 short" style="min-height:600px">
+   <div class="sb"><span>12:42</span><span>▮▮▮ 54%</span></div>
+   <div class="navbar"><div class="back"><svg class="i"><use href="#x"/></svg></div><div class="title">Yemek fişi</div></div>
+   <div class="content tight" style="align-items:stretch">
+    <div class="between"><span class="h-m">Ece Tunalı</span><span class="pill used"><svg class="i s"><use href="#check"/></svg>Kullanıldı</span></div>
+    <div class="qrwrap sm" style="border-color:var(--used)"><img src="assets/demo-qr-fis.svg" alt="" style="opacity:.15"><div class="used-mask" style="height:210px"><span>KULLANILDI</span></div><div class="qrcode-text" style="color:var(--used)">EC-7K3P-92</div></div>
+    <div class="banner used"><svg class="i"><use href="#check"/></svg><div><b>Fiş kullanıldı</b>18 Ara 12:42 · görevli onayladı.</div></div>
+    <div class="btn ghost">Fişlerime dön</div>
+   </div>
+  </div>
+ </div>
+</div>
+</div>
+
+<div>
+<div class="pair-title">F5 · Aynı fiş tekrar okutuldu → F6 Bağlantı kesintisi</div>
+<div class="pair">
+ <div class="frame">
+  <div class="cap"><b>Görevli</b> Zaten kullanılmış fiş · 360</div>
+  <div class="phone w360 short" style="min-height:600px">
+   <div class="sb"><span>12:50</span><span>▮▮▮ 90%</span></div>
+   <div class="navbar"><div class="back"><svg class="i"><use href="#cl"/></svg></div><div class="title">Fiş kontrol</div></div>
+   <div class="content">
+    <div class="result" style="padding-top:22px"><div class="badge-xl err"><svg class="i xl"><use href="#alert"/></svg></div><div class="h-l">Bu fiş daha önce kullanıldı</div><div class="h-m">Yemek fişi · 1 öğün</div><div class="t15 ms">Kullanım: 18 Ara 12:42</div></div>
+    <div class="banner err"><svg class="i"><use href="#x"/></svg><div><b>Ödülü verme</b>Onay düğmesi bu fiş için kapalı.</div></div>
+    <div class="btn" style="margin-top:auto"><svg class="i"><use href="#scan"/></svg>Başka fiş tara</div>
+   </div>
+  </div>
+ </div>
+ <div class="frame">
+  <div class="cap"><b>Görevli</b> Onay gönderilirken bağlantı koptu · 360</div>
+  <div class="phone w360 short" style="min-height:600px">
+   <div class="sb"><span>12:44</span><span>✕ ağ yok</span></div>
+   <div class="navbar"><div class="back"><svg class="i"><use href="#cl"/></svg></div><div class="title">Fiş kontrol</div></div>
+   <div class="content tight">
+    <div class="banner warn"><svg class="i"><use href="#wifioff"/></svg><div><b>Bağlantı kesildi</b>Onay kaydedilmemiş olabilir. <b style="display:inline;font-size:15px">Ödülü henüz verme.</b></div></div>
+    <div class="card col" style="gap:6px"><div class="t13 ms w800">ÖDÜL</div><div class="h-l">Yemek fişi · 1 öğün</div><div class="t15 ms">Ece T. · EC-7K3P-92</div></div>
+    <div class="col" style="margin-top:auto">
+     <div class="btn"><svg class="i"><use href="#refresh"/></svg>Tekrar dene</div>
+     <div class="btn line">Vazgeç</div>
+    </div>
+    <div class="t12 ms">Tekrar dene aynı onayı yeniden gönderir; iki kez kullanım oluşmaz.</div>
+   </div>
+  </div>
+ </div>
+ <div class="frame">
+  <div class="cap"><b>Öğrenci</b> bağlantı yok · 360</div>
+  <div class="phone w360 short" style="min-height:600px">
+   <div class="sb"><span>12:44</span><span>✕ ağ yok</span></div>
+   <div class="navbar"><div class="back"><svg class="i"><use href="#x"/></svg></div><div class="title">Yemek fişi</div></div>
+   <div class="content tight">
+    <div class="banner warn"><svg class="i"><use href="#wifioff"/></svg><div><b>Çevrimdışısın</b>QR yine gösterilebilir. Durum bağlantı gelince güncellenir.</div></div>
+    <div class="qrwrap sm"><img src="assets/demo-qr-fis.svg" alt=""><div class="qrcode-text">EC-7K3P-92</div></div>
+    <div class="row t13 ms" style="justify-content:center">Son kontrol: 12:43</div>
+   </div>
+  </div>
+ </div>
+</div>
+</div>
+</div>
+<div class="notes" style="max-width:900px;margin-top:16px"><ul>
+ <li><b>Onayla</b> ve <b>Vazgeç</b>: 52 yükseklik, aralarında 10 px; Onayla üstte (birincil), Vazgeç altta çerçeveli. İkisi yan yana konmaz (yanlış dokunma riski).</li>
+ <li>Onay isteği gönderilirken iki düğme de pasif, Onayla metni “Onaylanıyor…”.</li>
+ <li>Öğrenci fiş ekranı açıkken durum 3 sn'de bir sorgulanır; “Kullanıldı” gelince 200 ms geçişle F4 görünümüne döner ve titreşir.</li>
+ <li>Fişlerim listesinde: aktif kart “Fişi göster” (52 yükseklik), kullanılmış kart gri “Kullanıldı · 18 Ara 12:42” (düğme yok).</li>
+</ul></div>
+
+<!-- =====================================================================
+     4. ANA EKRAN — HAFTALIK KART
+     ===================================================================== -->
+<h2 id="s4">4 · Ana ekran — bakiyenin altında kompakt haftalık liderlik</h2>
+<p class="lead">Kart 3 kişi + (gerekirse) benim satırım = en fazla 4 satır. Ortadaki QR sekme düğmesi her zaman ekranda kalır; ayrıca bakiye kartında “QR okut” kısayolu var.
+Eşit puanlar aynı sırayı paylaşır (1, 2, 2, 4…). Eşitlik rengi değil, “Eşit” yazısı ile gösterilir.</p>
+<div class="flow">
+
+<div class="frame">
+ <div class="cap"><b>H1</b> 390 · ben 14. sıradayım, başka biriyle eşit</div>
+ <div class="phone">
+  <div class="sb"><span>15:20</span><span>▮▮▮ 68%</span></div>
+  <div class="appbar"><div class="brand"><div class="leaf"></div>EcoCampus</div><div class="row"><svg class="i"><use href="#ticket"/></svg><div class="avatar-btn">ET</div></div></div>
+  <div class="content">
+   <div class="between"><div class="h-xl">Merhaba, Ece!</div><span class="link">Geçmiş<svg class="i s"><use href="#cr"/></svg></span></div>
+   <div class="balance">
+    <div class="t13 w800" style="opacity:.85">EcoPoint bakiyen</div>
+    <div class="num"><span class="coin" style="width:30px;height:30px"></span>1.270</div>
+    <div class="btn sm" style="width:100%"><svg class="i"><use href="#qr"/></svg>QR okut</div>
+   </div>
+   <div class="card p12 col" style="gap:6px">
+    <div class="between" style="padding:0 4px">
+     <div class="row" style="gap:7px"><svg class="i" style="color:#e9a019"><use href="#trophy"/></svg><span class="h-l" style="font-size:17px">Bu haftanın yarışı</span></div>
+     <span class="link">Tümünü gör<svg class="i s"><use href="#cr"/></svg></span>
+    </div>
+    <div class="t12 ms w800" style="padding:0 4px">14–20 Ara · bitişe 2 g 8 sa</div>
+    <div class="lb">
+     <div class="lr"><span class="rk g">1</span><span class="av c3">MD</span><span class="nm"><span class="n">Mert Demir</span></span><span class="pts"><span class="coin"></span>1.240</span></div>
+     <div class="lr"><span class="rk s">2</span><span class="av c4">ZA</span><span class="nm"><span class="n">Zeynep Arslan</span></span><span class="pts"><span class="coin"></span>1.105</span></div>
+     <div class="lr"><span class="rk b">3</span><span class="av c2">CY</span><span class="nm"><span class="n">Can Yıldız</span></span><span class="pts"><span class="coin"></span>980</span></div>
+     <div class="gap-dots">• • •</div>
+     <div class="lr me"><span class="rk">14</span><span class="av c5">ET</span><span class="nm"><span class="n">Sen · Ece Tunalı</span><span class="sub"><span class="pill info" style="padding:1px 7px"><svg class="i s" style="width:12px;height:12px"><use href="#eq"/></svg>Eşit · 2 kişi</span></span></span><span class="pts"><span class="coin"></span>410</span></div>
+    </div>
+   </div>
+   <div class="h-l">Önerilen görevler</div>
+  </div>
+  <div class="tabbar"><div class="tab on"><svg class="i"><use href="#home"/></svg>Ana sayfa</div><div class="tab"><svg class="i"><use href="#clip"/></svg>Görevler</div><div class="tab"><div class="qrfab"><svg class="i"><use href="#qr"/></svg></div>QR Tara</div><div class="tab"><svg class="i"><use href="#gift"/></svg>Ödüller</div><div class="tab"><svg class="i"><use href="#users"/></svg>Topluluk</div></div>
+ </div>
+ <div class="notes"><ul>
+  <li>Satır 48 yükseklik; satır dokununca o kişinin profili (P2) açılır. “Tümünü gör” 44 yükseklik → L1.</li>
+  <li>Benim satırım: pale zemin + sol 3 px yeşil şerit + “Sen ·” öneki. Renk tek başına değil.</li>
+  <li>Puan = bu haftanın doğrulanmış kazanımı (bakiye değil). Fiş almak düşürmez.</li>
+ </ul></div>
+</div>
+
+<div class="frame">
+ <div class="cap"><b>H2</b> 360 · ben 2. sıradayım (vurgulu, tekrar yok) · uzun isimler · 3. sırada eşitlik</div>
+ <div class="phone w360">
+  <div class="sb"><span>15:20</span><span>▮▮▮ 68%</span></div>
+  <div class="appbar"><div class="brand"><div class="leaf"></div>EcoCampus</div><div class="row"><svg class="i"><use href="#ticket"/></svg><div class="avatar-btn">ET</div></div></div>
+  <div class="content">
+   <div class="between"><div class="h-xl" style="font-size:21px">Merhaba, Ece!</div><span class="link">Geçmiş<svg class="i s"><use href="#cr"/></svg></span></div>
+   <div class="balance">
+    <div class="t13 w800" style="opacity:.85">EcoPoint bakiyen</div>
+    <div class="num"><span class="coin" style="width:30px;height:30px"></span>2.015</div>
+    <div class="btn sm" style="width:100%"><svg class="i"><use href="#qr"/></svg>QR okut</div>
+   </div>
+   <div class="card p12 col" style="gap:6px">
+    <div class="between" style="padding:0 2px">
+     <div class="row" style="gap:6px;min-width:0"><svg class="i" style="color:#e9a019"><use href="#trophy"/></svg><span class="h-l ell" style="font-size:16px">Bu haftanın yarışı</span></div>
+     <span class="link">Tümünü gör<svg class="i s"><use href="#cr"/></svg></span>
+    </div>
+    <div class="t12 ms w800" style="padding:0 2px">14–20 Ara · bitişe 2 g 8 sa</div>
+    <div class="lb">
+     <div class="lr"><span class="rk g">1</span><span class="av c6">AK</span><span class="nm"><span class="n">Ayşegül Karaosmanoğlu-Büyükşahin</span></span><span class="pts"><span class="coin"></span>1.240</span></div>
+     <div class="lr me"><span class="rk s">2</span><span class="av c5">ET</span><span class="nm"><span class="n">Sen · Ece Tunalı</span></span><span class="pts"><span class="coin"></span>1.105</span></div>
+     <div class="lr"><span class="rk b">3</span><span class="av c2">MÖ</span><span class="nm"><span class="n">Muhammed Emin Özdemiroğlu</span><span class="sub"><span class="pill info" style="padding:1px 7px">Eşit · 2 kişi</span></span></span><span class="pts"><span class="coin"></span>980</span></div>
+    </div>
+    <div class="t12 ms" style="padding:0 4px">3. sırayı 2 kişi paylaşıyor · tümünü gör</div>
+   </div>
+  </div>
+  <div class="tabbar"><div class="tab on"><svg class="i"><use href="#home"/></svg>Ana</div><div class="tab"><svg class="i"><use href="#clip"/></svg>Görevler</div><div class="tab"><div class="qrfab"><svg class="i"><use href="#qr"/></svg></div>QR Tara</div><div class="tab"><svg class="i"><use href="#gift"/></svg>Ödüller</div><div class="tab"><svg class="i"><use href="#users"/></svg>Topluluk</div></div>
+ </div>
+ <div class="notes"><ul>
+  <li>İlk üçteysem satırım yerinde vurgulanır, altta tekrar gösterilmez.</li>
+  <li>Uzun isim tek satır + “…”; puan sütunu asla kısalmaz (flex:none). Tam ad profil ve ekran okuyucu etiketinde.</li>
+  <li>Kart en fazla 3 kişi gösterir; 3. sırada eşitlik varsa alt satırda “3. sırayı 2 kişi paylaşıyor”.</li>
+  <li>360'ta: başlık 16, bakiye sayısı 36 korunur.</li>
+ </ul></div>
+</div>
+
+<div class="frame">
+ <div class="cap"><b>H3</b> 360 · kartın yükleme / boş / hata halleri</div>
+ <div class="phone w360 short" style="min-height:0">
+  <div class="content">
+   <div class="card p12 col" style="gap:8px">
+    <div class="between"><span class="h-l" style="font-size:16px">Bu haftanın yarışı</span><span class="link">Tümünü gör<svg class="i s"><use href="#cr"/></svg></span></div>
+    <div class="t12 ms w800">Yükleniyor</div>
+    <div class="row"><span class="skel" style="width:34px;height:30px"></span><span class="skel" style="flex:1;height:16px"></span><span class="skel" style="width:50px;height:16px"></span></div>
+    <div class="row"><span class="skel" style="width:34px;height:30px"></span><span class="skel" style="flex:1;height:16px"></span><span class="skel" style="width:50px;height:16px"></span></div>
+    <div class="row"><span class="skel" style="width:34px;height:30px"></span><span class="skel" style="flex:1;height:16px"></span><span class="skel" style="width:50px;height:16px"></span></div>
+   </div>
+   <div class="card p12 col" style="gap:8px">
+    <span class="h-l" style="font-size:16px">Bu haftanın yarışı</span>
+    <div class="row t15"><svg class="i ms"><use href="#sprout"/></svg><span>Hafta yeni başladı. İlk QR'ı okutan listeye girer!</span></div>
+    <div class="btn sm ghost" style="width:100%"><svg class="i"><use href="#qr"/></svg>QR okut</div>
+   </div>
+   <div class="card p12 col" style="gap:8px">
+    <span class="h-l" style="font-size:16px">Bu haftanın yarışı</span>
+    <div class="banner err" style="padding:10px"><svg class="i"><use href="#alert"/></svg><div>Sıralama yüklenemedi. Bakiyen etkilenmedi.</div></div>
+    <div class="btn sm line" style="width:100%"><svg class="i"><use href="#refresh"/></svg>Tekrar dene</div>
+   </div>
+  </div>
+ </div>
+ <div class="notes"><ul><li>Yükleme: 3 iskelet satır (spinner değil, kart zıplamasın).</li><li>Hata yalnız kartın içinde; ana ekranın geri kalanı çalışır.</li></ul></div>
+</div>
+</div>
+
+<!-- =====================================================================
+     5. TAM SIRALAMA → PROFİL → GERİ
+     ===================================================================== -->
+<h2 id="s5">5 · Tam sıralama → profil → geri dönüş</h2>
+<p class="lead">Satırlar kişinin kimliğiyle (userId) açılır; ad veya sıra numarası anahtar olarak kullanılmaz. İki “Elif Kaya” farklı kişilerdir: avatar rengi kimliğe göre sabittir, profil başlığında sıra ve puan tekrar edilir.</p>
+<div class="flow">
+
+<div class="frame">
+ <div class="cap"><b>L1</b> Haftalık sıralama · 390</div>
+ <div class="phone">
+  <div class="sb"><span>15:21</span><span>▮▮▮ 68%</span></div>
+  <div class="navbar"><div class="back"><svg class="i"><use href="#cl"/></svg>Geri</div><div class="title">Haftalık sıralama</div></div>
+  <div class="content tight">
+   <div class="seg"><div class="on">Öğrenciler</div><div>Yurtlar</div></div>
+   <div class="t12 ms w800">14–20 Ara · Pazartesi 00.00'da sıfırlanır (Kıbrıs saati) · sadece doğrulanmış kazanımlar</div>
+   <div class="card p12 lb">
+    <div class="lr"><span class="rk g">1</span><span class="av c3">MD</span><span class="nm"><span class="n">Mert Demir</span></span><span class="pts"><span class="coin"></span>1.240</span><svg class="i s chev"><use href="#cr"/></svg></div>
+    <div class="lr"><span class="rk s">2</span><span class="av c4">ZA</span><span class="nm"><span class="n">Zeynep Arslan</span></span><span class="pts"><span class="coin"></span>1.105</span><svg class="i s chev"><use href="#cr"/></svg></div>
+    <div class="lr"><span class="rk b">3</span><span class="av c2">CY</span><span class="nm"><span class="n">Can Yıldız</span></span><span class="pts"><span class="coin"></span>980</span><svg class="i s chev"><use href="#cr"/></svg></div>
+    <div class="gap-dots">• • •</div>
+    <div class="lr"><span class="rk">9</span><span class="av c1">EK</span><span class="nm"><span class="n">Elif Kaya</span></span><span class="pts"><span class="coin"></span>560</span><svg class="i s chev"><use href="#cr"/></svg></div>
+    <div class="gap-dots">• • •</div>
+    <div class="lr"><span class="rk">13</span><span class="av c2">BS</span><span class="nm"><span class="n">Burak Sevim</span></span><span class="pts"><span class="coin"></span>455</span><svg class="i s chev"><use href="#cr"/></svg></div>
+    <div class="lr me"><span class="rk">14</span><span class="av c5">ET</span><span class="nm"><span class="n">Sen · Ece Tunalı</span><span class="sub">Eşit · 2 kişi</span></span><span class="pts"><span class="coin"></span>410</span><svg class="i s chev"><use href="#cr"/></svg></div>
+    <div class="lr tag44"><span class="rk">14</span><span class="av c6">EK</span><span class="nm"><span class="n">Elif Kaya</span><span class="sub">Eşit · 2 kişi</span></span><span class="pts"><span class="coin"></span>410</span><svg class="i s chev"><use href="#cr"/></svg></div>
+    <div class="lr"><span class="rk">16</span><span class="av c4">DA</span><span class="nm"><span class="n">Deren Aksoy</span></span><span class="pts"><span class="coin"></span>395</span><svg class="i s chev"><use href="#cr"/></svg></div>
+    <div class="lr"><span class="rk">17</span><span class="av c3">OT</span><span class="nm"><span class="n">Onur Tekin</span></span><span class="pts"><span class="coin"></span>380</span><svg class="i s chev"><use href="#cr"/></svg></div>
+   </div>
+  </div>
+ </div>
+ <div class="notes"><ul>
+  <li>Kesik çizgili satıra dokun → P2 (14. sıradaki ikinci Elif Kaya). 9. sıradaki Elif Kaya ayrı kişi → kendi profili.</li>
+  <li>Eşit sıra: 14, 14, sonra 16 (15 atlanır). Eşitler arasında sunucu sırası sabit (ör. ada göre değil, kimliğe göre); yenilemede yer değiştirmez.</li>
+  <li>Açılışta liste benim satırıma kaydırılır; “Bana git” gerekmez.</li>
+  <li>Aşağı çekerek yenile; yenilemede iki 14. de kalmalı.</li>
+ </ul></div>
+</div>
+
+<div class="frame">
+ <div class="cap"><b>P2</b> Üye profili · 390</div>
+ <div class="phone">
+  <div class="sb"><span>15:21</span><span>▮▮▮ 68%</span></div>
+  <div class="navbar"><div class="back"><svg class="i"><use href="#cl"/></svg>Sıralama</div><div class="title"></div></div>
+  <div class="content">
+   <div class="result" style="padding-top:8px">
+    <span class="av c6" style="width:84px;height:84px;border-radius:42px;font-size:28px">EK</span>
+    <div class="h-xl">Elif Kaya</div>
+    <div class="row"><span class="pill info"><svg class="i s"><use href="#eq"/></svg>14. sıra · eşit</span><span class="pill green"><span class="coin" style="width:13px;height:13px"></span>Bu hafta 410</span></div>
+   </div>
+   <div class="h-l">Son doğrulanmış aktiviteler</div>
+   <div class="card" style="padding:4px 16px">
+    <div class="between" style="min-height:52px;border-bottom:1px solid var(--border)"><span class="w800 ell">Kampüs Çöp Toplama Günü</span><span class="t13 ms" style="flex:none">18 Ara</span></div>
+    <div class="between" style="min-height:52px;border-bottom:1px solid var(--border)"><span class="w800 ell">Pil teslimi</span><span class="t13 ms" style="flex:none">17 Ara</span></div>
+    <div class="between" style="min-height:52px;border-bottom:1px solid var(--border)"><span class="w800 ell">Plastik şişe teslimi</span><span class="t13 ms" style="flex:none">16 Ara</span></div>
+    <div class="between" style="min-height:52px;border-bottom:1px solid var(--border)"><span class="w800 ell">Ağaç dikme etkinliği</span><span class="t13 ms" style="flex:none">15 Ara</span></div>
+    <div class="between" style="min-height:52px"><span class="w800 ell">Kapak toplama</span><span class="t13 ms" style="flex:none">14 Ara</span></div>
+   </div>
+   <div class="row t12 ms"><svg class="i s"><use href="#shield"/></svg>Profilde yalnız görünen ad, haftalık puan ve son 5 aktivite görünür.</div>
+  </div>
+ </div>
+ <div class="notes"><ul>
+  <li>Paylaşılmayanlar: e-posta, bakiye, harcamalar, fiş kodları, konum, yurt üyeliği.</li>
+  <li>Aktivite satırı dokunulmaz (bilgi). Puan değeri gösterilmez, sadece başlık + tarih.</li>
+  <li>Geri: iOS kaydırma hareketi ve Android geri tuşu da L1'e döner; L1 aynı kaydırma konumunda ve açılan satır 1 sn hafif vurgulu.</li>
+ </ul></div>
+</div>
+
+<div class="frame">
+ <div class="cap"><b>P3</b> Profil · son aktivitesi yok · 360</div>
+ <div class="phone w360">
+  <div class="sb"><span>15:22</span><span>▮▮▮ 68%</span></div>
+  <div class="navbar"><div class="back"><svg class="i"><use href="#cl"/></svg>Sıralama</div><div class="title"></div></div>
+  <div class="content">
+   <div class="result" style="padding-top:8px">
+    <span class="av c1" style="width:84px;height:84px;border-radius:42px;font-size:28px">KÖ</span>
+    <div class="h-xl" style="font-size:22px">Kerem Öztürk</div>
+    <div class="row"><span class="pill used">Bu hafta sıralamada değil</span></div>
+   </div>
+   <div class="h-l">Son doğrulanmış aktiviteler</div>
+   <div class="card result" style="padding:22px">
+    <svg class="i l ms"><use href="#sprout"/></svg>
+    <div class="h-m">Henüz doğrulanmış aktivite yok</div>
+    <div class="t13 ms">İlk aktivite doğrulanınca burada görünecek.</div>
+   </div>
+  </div>
+ </div>
+ <div class="notes"><ul><li>Profil yüklenemezse: ⚠ “Profil açılamadı.” + [Tekrar dene] [Sıralamaya dön].</li><li>Silinmiş/bulunamayan kişi: ⓘ “Bu profil artık görüntülenemiyor.”</li></ul></div>
+</div>
+</div>
+
+<!-- =====================================================================
+     6. DORM WARS
+     ===================================================================== -->
+<h2 id="s6">6 · Dorm Wars — haftalık yurt yarışı</h2>
+<p class="lead">Yurt puanı = haftalık doğrulanmış toplam ÷ kayıtlı üye sayısı (bir ondalık). Üyesiz yurt sıralanmaz, listenin sonunda “–” ile durur. Satır, sıra rozeti ve “benim” vurgusu bireysel tabloyla aynıdır.
+Örnek veri canlı testle aynıdır: Alasya Yurdu 200 puan / 10 üye = <b>20,0</b>; Girne Yurdu 300 puan / 20 üye = <b>15,0</b>.</p>
+<div class="flow">
+
+<div class="frame">
+ <div class="cap"><b>D1</b> Lideriz · 390</div>
+ <div class="phone">
+  <div class="sb"><span>15:30</span><span>▮▮▮ 66%</span></div>
+  <div class="navbar"><div class="back"><svg class="i"><use href="#cl"/></svg>Geri</div><div class="title">Dorm Wars</div></div>
+  <div class="content tight">
+   <div class="card col" style="gap:10px;border:2px solid var(--primary)">
+    <div class="between"><span class="t13 w800 ms">YURDUN</span><span class="pill green"><svg class="i s"><use href="#crown"/></svg>1. sıra · Lider</span></div>
+    <div class="h-xl">Alasya Yurdu</div>
+    <div class="grid2">
+     <div class="stat"><span class="v">20,0</span><span class="k">PUAN / KİŞİ</span></div>
+     <div class="stat"><span class="v">10</span><span class="k">KAYITLI ÜYE</span></div>
+     <div class="stat"><span class="v">60</span><span class="k">SENİN KATKIN (%30)</span></div>
+     <div class="stat"><span class="v">+5,0</span><span class="k">2. SIRADAN ÖNDESİNİZ</span></div>
+    </div>
+    <div class="row t13 ms w800"><svg class="i s"><use href="#clock"/></svg>Hafta Pazar 23.59'da biter · 2 g 8 sa</div>
+   </div>
+   <div class="card p12 lb">
+    <div class="t12 ms w800" style="padding:0 6px 4px">Öğrenci başına doğrulanmış EcoPoint · bu hafta</div>
+    <div class="lr me"><span class="rk g">1</span><div class="nm"><div class="between"><span class="n">Alasya Yurdu · Sen</span><span class="pts">20,0</span></div><div class="bar"><i style="width:100%"></i></div><span class="sub">200 puan · 10 üye</span></div></div>
+    <div class="lr"><span class="rk s">2</span><div class="nm"><div class="between"><span class="n">Girne Yurdu <span class="pill gold" style="padding:0 6px;font-size:11px"><svg class="i s" style="width:12px;height:12px"><use href="#crown"/></svg>Geçen hafta 1.</span></span><span class="pts">15,0</span></div><div class="bar"><i style="width:75%"></i></div><span class="sub">300 puan · 20 üye</span></div></div>
+    <div class="lr"><span class="rk b">3</span><div class="nm"><div class="between"><span class="n">Lefke Evleri</span><span class="pts">12,4</span></div><div class="bar"><i style="width:62%"></i></div><span class="sub">310 puan · 25 üye</span></div></div>
+    <div class="lr"><span class="rk">–</span><div class="nm"><div class="between"><span class="n" style="color:var(--muted-strong)">Bellapais Yurdu</span><span class="pts" style="color:var(--muted-strong)">–</span></div><span class="sub">Üye yok · sıralanmıyor</span></div></div>
+   </div>
+  </div>
+ </div>
+ <div class="notes"><ul>
+  <li>“Senin katkın” = benim haftalık doğrulanmış kazanımım (yurt toplamına oranıyla).</li>
+  <li>Geçen haftanın birincisi: altın çerçeveli küçük rozet, taç ikonu + “Geçen hafta 1.” yazısı (sadece bu hafta görünür).</li>
+  <li>Toplam puanı yüksek olan Girne 2. sırada: sıralama kişi başı puana göredir; alt satırda toplam ve üye sayısı yazar ki öğrenci anlasın.</li>
+ </ul></div>
+</div>
+
+<div class="frame">
+ <div class="cap"><b>D2</b> Eşitlik + üst sırayla fark · 360</div>
+ <div class="phone w360">
+  <div class="sb"><span>15:30</span><span>▮▮▮ 66%</span></div>
+  <div class="navbar"><div class="back"><svg class="i"><use href="#cl"/></svg>Geri</div><div class="title">Dorm Wars</div></div>
+  <div class="content tight">
+   <div class="card col" style="gap:10px">
+    <div class="between"><span class="t13 w800 ms">YURDUN</span><span class="pill info"><svg class="i s"><use href="#eq"/></svg>2. sıra · eşit</span></div>
+    <div class="h-xl" style="font-size:22px">Lefke Evleri</div>
+    <div class="grid2">
+     <div class="stat"><span class="v">15,0</span><span class="k">PUAN / KİŞİ</span></div>
+     <div class="stat"><span class="v">24</span><span class="k">KAYITLI ÜYE</span></div>
+     <div class="stat"><span class="v">45</span><span class="k">SENİN KATKIN (%13)</span></div>
+     <div class="stat"><span class="v">5,0</span><span class="k">1. SIRAYA KALAN</span></div>
+    </div>
+    <div class="banner info" style="padding:10px"><svg class="i"><use href="#eq"/></svg><div>2. sırayı <b style="display:inline;font-size:15px">Girne Yurdu</b> ile paylaşıyorsunuz.</div></div>
+    <div class="row t13 ms w800"><svg class="i s"><use href="#clock"/></svg>Pazar 23.59'da biter · 2 g 8 sa</div>
+   </div>
+   <div class="card p12 lb">
+    <div class="lr"><span class="rk g">1</span><div class="nm"><div class="between"><span class="n">Alasya Yurdu</span><span class="pts">20,0</span></div><div class="bar"><i style="width:100%"></i></div></div></div>
+    <div class="lr me"><span class="rk s">2</span><div class="nm"><div class="between"><span class="n">Lefke Evleri · Sen</span><span class="pts">15,0</span></div><div class="bar"><i style="width:75%"></i></div><span class="sub">Eşit · 2 yurt</span></div></div>
+    <div class="lr"><span class="rk s">2</span><div class="nm"><div class="between"><span class="n">Girne Yurdu</span><span class="pts">15,0</span></div><div class="bar"><i style="width:75%"></i></div><span class="sub">Eşit · 2 yurt</span></div></div>
+    <div class="lr"><span class="rk">4</span><div class="nm"><div class="between"><span class="n">Güzelyurt Kampüs Konutları</span><span class="pts">9,8</span></div><div class="bar"><i style="width:49%"></i></div></div></div>
+   </div>
+  </div>
+ </div>
+ <div class="notes"><ul><li>Eşit yurtlar aynı sıra rozetini taşır, sonraki sıra atlanır (2, 2, 4).</li><li>“Üst sırayla fark” lider değilsem “1. sıraya kalan”, liderken “2. sıradan öndesiniz”.</li></ul></div>
+</div>
+
+<div class="frame">
+ <div class="cap"><b>D3</b> Yurt seçmemiş kullanıcı · 360</div>
+ <div class="phone w360">
+  <div class="sb"><span>15:31</span><span>▮▮▮ 66%</span></div>
+  <div class="navbar"><div class="back"><svg class="i"><use href="#cl"/></svg>Geri</div><div class="title">Dorm Wars</div></div>
+  <div class="content tight">
+   <div class="card result" style="padding:20px 16px">
+    <div class="badge-xl ok" style="width:64px;height:64px"><svg class="i l"><use href="#building"/></svg></div>
+    <div class="h-l">Henüz yurt seçmedin</div>
+    <div class="t15 ms">Yurdunu seç, kazandığın her doğrulanmış puan yurduna da yazılsın. Yurt bir kez seçilir.</div>
+    <div class="btn">Yurdunu seç</div>
+   </div>
+   <div class="card p12 lb">
+    <div class="lr"><span class="rk g">1</span><div class="nm"><div class="between"><span class="n">Alasya Yurdu</span><span class="pts">20,0</span></div><div class="bar"><i style="width:100%"></i></div></div></div>
+    <div class="lr"><span class="rk s">2</span><div class="nm"><div class="between"><span class="n">Girne Yurdu</span><span class="pts">15,0</span></div><div class="bar"><i style="width:75%"></i></div></div></div>
+    <div class="lr"><span class="rk b">3</span><div class="nm"><div class="between"><span class="n">Lefke Evleri</span><span class="pts">12,4</span></div><div class="bar"><i style="width:62%"></i></div></div></div>
+   </div>
+  </div>
+  <div class="sheet-scrim" style="position:absolute;top:auto;height:330px;background:none">
+   <div class="sheet" style="box-shadow:0 -8px 24px #0003">
+    <div class="h-l">Yurdunu seç</div>
+    <div class="input">Alasya Yurdu<svg class="i" style="color:var(--primary)"><use href="#check"/></svg></div>
+    <div class="banner warn" style="padding:10px"><svg class="i"><use href="#lock"/></svg><div>Yurt seçimi daha sonra değiştirilemez.</div></div>
+    <div class="btn">Alasya Yurdu'nu seç</div>
+    <div class="btn line">Vazgeç</div>
+   </div>
+  </div>
+ </div>
+ <div class="notes"><ul><li>Liste salt okunur; satırlarda “Seç” düğmesi yok (yanlış dokunmayla kalıcı seçim olmasın). Seçim yalnız alt pencereden ve onayla.</li></ul></div>
+</div>
+
+<div class="frame">
+ <div class="cap"><b>D4</b> Üyesiz yurt satırı (yakın plan) + yeni hafta · 360</div>
+ <div class="phone w360 short" style="min-height:0">
+  <div class="content tight">
+   <div class="card p12 lb">
+    <div class="lr"><span class="rk">7</span><div class="nm"><div class="between"><span class="n">Dereboyu Yurdu</span><span class="pts">3,2</span></div><div class="bar"><i style="width:16%"></i></div><span class="sub">48 puan · 15 üye</span></div></div>
+    <div class="divider" style="margin:6px 0"></div>
+    <div class="t12 ms w800" style="padding:0 8px">Sıralanmayan yurtlar</div>
+    <div class="lr"><span class="rk">–</span><div class="nm"><div class="between"><span class="n" style="color:var(--muted-strong)">Bellapais Yurdu</span><span class="pts" style="color:var(--muted-strong)">–</span></div><span class="sub"><svg class="i s" style="width:13px;height:13px"><use href="#info"/></svg>Üye yok · sıralanmıyor</span></div></div>
+   </div>
+   <div class="card col" style="gap:10px">
+    <div class="between"><span class="t13 w800 ms">YENİ HAFTA</span><span class="pill gold"><svg class="i s"><use href="#crown"/></svg>Geçen hafta 1.: Alasya</span></div>
+    <div class="t15">Pazartesi 00.00'da yeni yarış başladı. Puan cüzdanın aynen duruyor; sadece haftalık sıralama sıfırlandı.</div>
+   </div>
+  </div>
+ </div>
+ <div class="notes"><ul><li>Üyesiz yurt sıra numarası almaz, çubuk çizilmez, puan “–”. Ayrı başlık altında listenin en sonunda durur; sıra numaraları onu atlar.</li><li>Üyesiz yurt yurt seçme penceresinde seçilebilir; seçince 1 üyeli olur ve sıralamaya girer.</li><li>Yeni hafta kartı Pazartesi gün boyu gösterilir; “Kapat” (44×44) ile gizlenir.</li></ul></div>
+</div>
+</div>
+
+<!-- =====================================================================
+     7. DURUM TABLOSU
+     ===================================================================== -->
+<h2 id="s7">7 · Yükleme · boş · hata durumları</h2>
+<table class="t">
+<tr><th>Ekran</th><th>Yükleniyor</th><th>Boş</th><th>Hata (ikon + metin + eylem)</th></tr>
+<tr><td>O1 Organizatör paneli</td><td>3 iskelet kart</td><td>“Henüz etkinlik oluşturmadın.” + [Etkinlik oluştur]</td><td>⚠ “Etkinlikler yüklenemedi.” [Tekrar dene]</td></tr>
+<tr><td>O2 Etkinlik oluştur</td><td>Aktivite türü alanında iskelet; gönderirken düğme “Oluşturuluyor…”</td><td>Tür listesi boş: “Aktivite türü bulunamadı. Yöneticiye bildir.” (düğme pasif)</td><td>Alan altı kırmızı metin; sunucu hatası üstte ⚠ kutu, form verisi korunur</td></tr>
+<tr><td>O3 Etkinlik QR</td><td>QR yerinde 248×248 iskelet kare</td><td>0 katılımcı: “Henüz katılan yok.”</td><td>⚠ “Katılımcı sayısı güncellenemedi · 14:18 verisi” (QR gösterilmeye devam eder)</td></tr>
+<tr><td>S QR Tara</td><td>Vizörde “Doğrulanıyor…” + spinner</td><td>—</td><td>S4/S5/S6 + geçersiz kod; ağ yok: ⚠ “Bağlantı yok, puan işlenmedi.” [Tekrar dene]</td></tr>
+<tr><td>S7 Etkinlik detayı</td><td>Başlık + 2 satır iskelet</td><td>—</td><td>⚠ “Etkinlik açılamadı.” [Tekrar dene]</td></tr>
+<tr><td>Fişlerim (öğrenci)</td><td>2 iskelet kart</td><td>“Henüz fişin yok.” + [Ödüllere git]</td><td>⚠ “Fişler yüklenemedi.” [Tekrar dene]; fiş açıkken ağ yok → F6 öğrenci</td></tr>
+<tr><td>Görevli fiş kontrol</td><td>Taramadan sonra “Fiş kontrol ediliyor…”</td><td>—</td><td>Kullanılmış (F5), geçersiz QR ⚠ “Bu QR bir EcoCampus fişi değil.”, yetki yok 🔒 “Bu ekran için fiş görevlisi yetkisi gerekir.”, ağ (F6)</td></tr>
+<tr><td>H Ana ekran haftalık kart</td><td>3 iskelet satır</td><td>“Hafta yeni başladı…” + [QR okut]</td><td>Kart içinde ⚠ + [Tekrar dene]; ana ekranın kalanı çalışır</td></tr>
+<tr><td>L1 Tam sıralama</td><td>8 iskelet satır</td><td>Aynı boş mesaj</td><td>⚠ “Sıralama yüklenemedi.” [Tekrar dene]; yenileme başarısızsa eski liste + üstte uyarı şeridi</td></tr>
+<tr><td>P2/P3 Profil</td><td>Avatar dairesi + 5 iskelet satır</td><td>P3</td><td>⚠ “Profil açılamadı.” [Tekrar dene] [Sıralamaya dön]</td></tr>
+<tr><td>D Dorm Wars</td><td>Üst kart + 4 iskelet satır</td><td>Hiç sıralanan yurt yok: “Bu hafta henüz yurt puanı yok.”</td><td>⚠ “Yurt sıralaması yüklenemedi.” [Tekrar dene]; seçim hatası alt pencerede</td></tr>
+</table>
+
+</div>
+</body>
+</html>

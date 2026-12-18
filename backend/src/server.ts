@@ -8,6 +8,8 @@ import { activitiesRoutes } from "./modules/activities/routes.js";
 import { rewardsRoutes } from "./modules/rewards/routes.js";
 import { vouchersRoutes } from "./modules/vouchers/routes.js";
 import { gameRoutes } from "./modules/game.js";
+import { v1Routes } from "./modules/v1.js";
+import { admin } from "./supabase.js";
 
 const app = Fastify({ logger: true });
 
@@ -30,8 +32,18 @@ await app.register(
     await api.register(rewardsRoutes);
     await api.register(vouchersRoutes);
     await api.register(gameRoutes);
+    await api.register(v1Routes);
   },
   { prefix: "/api" },
 );
 
 await app.listen({ host: config.host, port: config.port });
+
+// Startup check: warn loudly when the database misses the newest migrations.
+const { error: schemaError } = await admin.rpc("weekly_board", { p_faculty: null, p_start: null });
+if (schemaError) {
+  app.log.error(
+    `Veritabanı şeması eksik ya da erişilemiyor (${schemaError.message}). ` +
+      "backend/ içinde `npm run migrate` çalıştır (ya da SQL Editor'da 0006 ve 0007 dosyalarını uygula).",
+  );
+}

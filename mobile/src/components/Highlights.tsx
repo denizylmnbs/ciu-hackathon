@@ -1,14 +1,17 @@
+import { useQuery } from "@tanstack/react-query";
+import { allows } from "../api/preview";
 import { router } from "expo-router";
 import { Image, View, useWindowDimensions } from "react-native";
 import { colors as c } from "../theme";
 import { CampusArt, Coin } from "./Art";
-import { goldImage, jackpotImage } from "./illustrations";
+import { jackpotImage, levelImages } from "./illustrations";
 import { between, Icon, Label, row, Tap, useWide } from "./ui";
-import type { api } from "../api/endpoints";
+import { api } from "../api/endpoints";
 
 type Progress = Awaited<ReturnType<typeof api.progress>>;
 
 export function Balance({ balance, progress }: { balance: number; progress?: Progress }) {
+  const me = useQuery({ queryKey: ["me"], queryFn: api.me });
   const wide = useWide();
   const small = useWindowDimensions().width < 380;
   const target = progress?.nextLevel?.threshold;
@@ -26,7 +29,13 @@ export function Balance({ balance, progress }: { balance: number; progress?: Pro
       }}
     >
       <View
-        style={{ position: "absolute", right: 0, bottom: 0, width: small ? "58%" : "62%", height: "100%" }}
+        style={{
+          position: "absolute",
+          right: 0,
+          bottom: allows(me.data, "student") ? 58 : 0,
+          top: 0,
+          width: small ? "58%" : "62%",
+        }}
       >
         <CampusArt />
       </View>
@@ -58,8 +67,8 @@ export function Balance({ balance, progress }: { balance: number; progress?: Pro
                 gap: 4,
               }}
             >
-              {progress.level === "Gold" ? (
-                <Image source={goldImage} accessible={false} style={{ width: 17, height: 17 }} />
+              {levelImages[progress.level] ? (
+                <Image source={levelImages[progress.level]} accessible={false} style={{ width: 20, height: 20 }} />
               ) : (
                 <Icon name="crown" color="#d88808" size={17} />
               )}
@@ -87,6 +96,26 @@ export function Balance({ balance, progress }: { balance: number; progress?: Pro
           </>
         )}
       </View>
+      {allows(me.data, "student") && (
+        <Tap
+          label="QR okut"
+          onPress={() => router.navigate("/scan")}
+          style={{
+            ...row,
+            justifyContent: "center",
+            minHeight: 44,
+            backgroundColor: c.card,
+            marginHorizontal: 16,
+            marginBottom: 16,
+            borderRadius: 14,
+          }}
+        >
+          <Icon name="qrcode-scan" />
+          <Label weight="heavy" color={c.primary}>
+            QR okut
+          </Label>
+        </Tap>
+      )}
     </View>
   );
 }
@@ -119,12 +148,12 @@ export function Streak({ days, award }: { days: number; award: number }) {
         </Label>
       </View>
       <View style={{ ...between, gap: 0 }}>
-        {Array.from({ length: 7 }, (_, i) => {
+        {["first", "second", "third", "fourth", "fifth", "sixth", "bonus"].map((day, i) => {
           const done = i < progress;
           const current = i === progress;
           return (
             <View
-              key={i}
+              key={day}
               style={{
                 width: 30,
                 height: 30,

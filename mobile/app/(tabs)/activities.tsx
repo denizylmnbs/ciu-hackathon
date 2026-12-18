@@ -1,7 +1,9 @@
+import { allows } from "../../src/api/preview";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text, translate, useLang } from "../../src/i18n";
 import { api } from "../../src/api/endpoints";
 import { taskImages } from "../../src/components/illustrations";
 import { Button, Card, Empty, ErrorText, Heading, Input, Label, Loading, Page, row, Tile } from "../../src/components/ui";
@@ -9,10 +11,12 @@ import { USE_MOCKS } from "../../src/config";
 import { colors, spacing } from "../../src/theme";
 
 export default function Activities() {
+  useLang();
   const { title } = useLocalSearchParams<{ title?: string }>();
   const [search, setSearch] = useState(title ?? "");
   useEffect(() => setSearch(title ?? ""), [title]);
   const client = useQueryClient();
+  const me = useQuery({ queryKey:["me"],queryFn:api.me });
   const activities = useQuery({ queryKey: ["activities"], queryFn: api.activities });
   const demo = useQuery({ queryKey: ["demo-tasks"], queryFn: api.demoActivities, enabled: USE_MOCKS });
   const reports = useQuery({ queryKey: ["reports"], queryFn: api.reports, enabled: !USE_MOCKS });
@@ -39,6 +43,9 @@ export default function Activities() {
       client.invalidateQueries({ queryKey: ["history"] }),
       client.invalidateQueries({ queryKey: ["progress"] }),
       client.invalidateQueries({ queryKey: ["community"] }),
+      client.invalidateQueries({ queryKey: ["leaderboard"] }),
+      client.invalidateQueries({ queryKey: ["competition"] }),
+      client.invalidateQueries({ queryKey: ["publicProfile"] }),
     ]),
   });
 
@@ -70,8 +77,8 @@ export default function Activities() {
           </View>
         </Card>
       ))}
-      {catalog.some(activity => activity.verification !== "report") &&
-        <Link href="/scan" style={{ color: colors.primary, fontWeight: "700", marginVertical: spacing.md }}>QR ekranını aç</Link>}
+      {allows(me.data,"student") && catalog.some(activity => activity.verification !== "report") &&
+        <Link href="/scan" style={{ color: colors.primary, fontWeight: "700", marginVertical: spacing.md }}>{translate("QR ekranını aç")}</Link>}
 
       {catalog.filter(a => a.verification === "report").map(activity => (
         <Card key={activity.code}>
