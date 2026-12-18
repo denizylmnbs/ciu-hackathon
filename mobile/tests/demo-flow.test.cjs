@@ -1,0 +1,30 @@
+const assert = require("node:assert/strict");
+const { test } = require("node:test");
+
+test("mobil ekranların kullandığı API kayıt, QR, fiş ve topluluk demo akışını uçtan uca tamamlar", async () => {
+  delete process.env.EXPO_PUBLIC_API_URL;
+  const { api } = require("../node_modules/.cache/ecocampus-test/api/endpoints.js");
+
+  const { user } = await api.register("alp@campus.edu", "demo-password", "Alp");
+  assert.equal(user.name, "Alp");
+  const initial = await api.me();
+  assert.equal(initial.user.email, user.email);
+
+  const scan = await api.scan("ECO-RECYCLE-001");
+  assert.equal(scan.newBalance, initial.balance + scan.awarded);
+  assert.equal((await api.history())[0].delta, scan.awarded);
+  await assert.rejects(api.scan("ECO-RECYCLE-001"), /zaten okuttun/);
+
+  const [reward] = await api.rewards();
+  const redemption = await api.redeem(reward.id);
+  assert.equal(redemption.newBalance, scan.newBalance - reward.cost);
+  const active = (await api.vouchers()).find(({ id }) => id === redemption.voucher.id);
+  assert.equal(active.status, "active");
+  await api.useVoucher(active.id);
+  assert.equal((await api.vouchers())[0].status, "used");
+
+  const community = await api.demoCommunity();
+  await api.contributeToDemoGoal(community.goals[0].id, 5);
+  await api.enterDemoLottery();
+  assert.equal((await api.me()).balance, redemption.newBalance - community.lottery.cost - 5);
+});

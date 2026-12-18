@@ -37,6 +37,15 @@ export const api = {
     if (USE_MOCKS) return demo.scan(qr);
     return request("POST", "/activities/scan", { qr });
   },
+  demoCommunity() {
+    return demoOnly().demoCommunity();
+  },
+  contributeToDemoGoal(goalId: string, amount: number) {
+    return demoOnly().contributeToDemoGoal(goalId, amount);
+  },
+  enterDemoLottery() {
+    return demoOnly().enterDemoLottery();
+  },
   demoProgress() {
     return demoOnly().demoProgress();
   },

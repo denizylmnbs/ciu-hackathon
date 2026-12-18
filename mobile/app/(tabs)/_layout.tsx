@@ -11,6 +11,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="vouchers" options={{ title: "Fişlerim", tabBarLabel: "Fişlerim" }} />
       <Tabs.Screen name="profile" options={{ title: "Profil", tabBarLabel: "Profil" }} />
       <Tabs.Screen name="activities" options={{ title: "Aktiviteler", href: null }} />
+      <Tabs.Screen name="community" options={{ title: "Topluluk", href: null }} />
     </Tabs>
   );
 }

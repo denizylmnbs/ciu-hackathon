@@ -15,6 +15,7 @@ export default function Rewards() {
       client.invalidateQueries({ queryKey: ["history"] }),
       client.invalidateQueries({ queryKey: ["rewards"] }),
       client.invalidateQueries({ queryKey: ["vouchers"] }),
+      client.invalidateQueries({ queryKey: ["demo-community"] }),
     ]),
   });
 

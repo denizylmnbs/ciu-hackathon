@@ -1,5 +1,6 @@
 import type { Activity, HistoryItem, Voucher } from "../api/types";
 import { demoQrs, demoTasks, mockHistory, mockLeaderboard, mockRewards, mockUser } from "./data";
+import { createDemoCommunity } from "./community";
 import { campusDay, createDemoProgress } from "./progress";
 
 export function createMockApi(now = Date.now) {
@@ -9,6 +10,7 @@ export function createMockApi(now = Date.now) {
   const vouchers: Voucher[] = [];
   const scanned = new Map<string, number>();
   const progress = createDemoProgress([...activities.values()]);
+  const community = createDemoCommunity({ balance, debit: (amount, reason) => addMovement(-amount, reason) });
   const submissions = new Map<string, { note: string; status: "pending" | "approved" }>();
   let user = mockUser;
 
@@ -65,6 +67,15 @@ export function createMockApi(now = Date.now) {
 
       scanned.set(code, day);
       return awardActivity(activity, time);
+    },
+    async demoCommunity() {
+      return community.snapshot(progress.snapshot(now()).verifiedPoints);
+    },
+    async contributeToDemoGoal(goalId: string, amount: number) {
+      community.contribute(goalId, amount);
+    },
+    async enterDemoLottery() {
+      community.enterLottery();
     },
     async demoProgress() {
       return progress.snapshot(now());

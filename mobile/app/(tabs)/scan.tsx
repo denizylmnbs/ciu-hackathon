@@ -48,6 +48,7 @@ export default function Scan() {
         client.invalidateQueries({ queryKey: ["me"] }),
         client.invalidateQueries({ queryKey: ["history"] }),
         client.invalidateQueries({ queryKey: ["demo-progress"] }),
+        client.invalidateQueries({ queryKey: ["demo-community"] }),
       ]);
     } catch (cause) {
       setError((cause as Error).message);

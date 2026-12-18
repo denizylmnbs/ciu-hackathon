@@ -29,6 +29,9 @@ test("mobil uygulama gerçek API kipinde sözleşmedeki yolları ve Bearer oturu
 
   const { api } = require("../node_modules/.cache/ecocampus-test/api/endpoints.js");
   const { setToken, setUnauthorizedHandler } = require("../node_modules/.cache/ecocampus-test/api/client.js");
+  assert.throws(() => api.demoActivities(), /demo modunda/);
+  assert.throws(() => api.demoProgress(), /demo modunda/);
+  assert.throws(() => api.demoCommunity(), /demo modunda/);
   let expired = false;
   setUnauthorizedHandler(() => { expired = true; });
   const login = await api.login("alp@campus.edu", "test-password");

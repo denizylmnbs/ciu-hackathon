@@ -9,7 +9,7 @@ import { colors, spacing } from "../../src/theme";
 export default function Profile() {
   const { user, signOut } = useAuth();
   const board = useQuery({ queryKey: ["leaderboard"], queryFn: api.leaderboard });
-  const progress = useQuery({ queryKey: ["demo-progress"], queryFn: api.demoProgress, enabled: USE_MOCKS });
+  const progress = useQuery({ queryKey: ["demo-progress"], queryFn: api.demoProgress, enabled: USE_MOCKS, refetchInterval: 60_000 });
 
   return (
     <ScrollView contentContainerStyle={{ flexGrow: 1, padding: spacing.md, backgroundColor: colors.bg }}>
