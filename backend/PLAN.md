@@ -39,12 +39,12 @@ Hazır olan: sunucu, auth middleware, hata eşlemesi, şema, seed, **`GET /point
 | # | Endpoint | Not | Durum |
 |---|----------|-----|-------|
 | 0 | `GET /health`, `GET /points/balance` | iskelette hazır | ✅ |
-| 1 | `POST /auth/register`, `/auth/login`, `GET /me` | `admin.auth.admin.createUser` (email_confirm:true) + `anon.auth.signInWithPassword` | ⬜ |
-| 2 | `GET /activities`, `POST /activities/scan` | `rpc("scan_qr")`, body `{qr}` = `qr_codes.secret` | ⬜ |
-| 3 | `GET /rewards`, `POST /rewards/:id/redeem` | `rpc("redeem_reward")` | ⬜ |
-| 4 | `GET /vouchers`, `POST /vouchers/:id/use` | join `rewards`, `status='used'` | ⬜ |
-| 5 | `GET /points/history` | `point_ledger` → camelCase (`createdAt`) | ⬜ |
-| 6 | `GET /leaderboard` | `rpc("leaderboard")` (zaman kalırsa) | ⬜ |
+| 1 | `POST /auth/register`, `/auth/login`, `GET /me` | `admin.auth.admin.createUser` (email_confirm:true) + `anon.auth.signInWithPassword` | ✅ yazıldı, DB ile test edilmedi |
+| 2 | `GET /activities`, `POST /activities/scan` | `rpc("scan_qr")`, body `{qr}` = `qr_codes.secret` | ✅ yazıldı, DB ile test edilmedi |
+| 3 | `GET /rewards`, `POST /rewards/:id/redeem` | `rpc("redeem_reward")` | ✅ yazıldı, DB ile test edilmedi |
+| 4 | `GET /vouchers`, `POST /vouchers/:id/use` | join `rewards`, `status='used'` | ✅ yazıldı, DB ile test edilmedi |
+| 5 | `GET /points/history` | `point_ledger` → camelCase (`createdAt`) | ✅ yazıldı, DB ile test edilmedi |
+| 6 | `GET /leaderboard` | `rpc("leaderboard")` (zaman kalırsa) | ✅ yazıldı, DB ile test edilmedi |
 
 Her adımdan sonra `curl` ile doğrula, sonra Alp'e haber ver. Alan adlarını `docs/API.md` ile birebir tut (özellikle `camelCase`).
 

@@ -34,3 +34,15 @@ Base URL: `http://<host>:3000/api` · Auth: `Authorization: Bearer <jwt>` · JSO
 
 ## Hata formatı
 `{ "error": "kod", "message": "okunur mesaj" }`
+
+| HTTP | `error` | Nerede |
+|------|---------|--------|
+| 400 | `invalid_input`, `weak_password`, `register_failed` | register / scan |
+| 401 | `unauthorized` | token yok/geçersiz (mobil → giriş ekranına dön) |
+| 401 | `invalid_credentials` | login |
+| 402 | `insufficient` | redeem: bakiye yetersiz |
+| 404 | `invalid_qr`, `not_found` | scan / redeem / voucher use |
+| 409 | `email_taken` | register |
+| 409 | `cooldown`, `daily_limit` | scan |
+| 409 | `out_of_stock` | redeem |
+| 409 | `already_used` | voucher use |
