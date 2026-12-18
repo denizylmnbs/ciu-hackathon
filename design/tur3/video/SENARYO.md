@@ -1,13 +1,13 @@
-# EcoCampus tanıtım videosu · senaryo (taslak 1)
+# EcoCampus tanıtım videosu · senaryo (taslak 2)
 
 Durum: **yalnız senaryo**. Clueso'da proje açılmadı, ses üretilmedi, kredi harcanmadı.
-Görsel taslak: `video/STORYBOARD.html` (aynı sahneler, ekran görüntüleriyle).
+Görsel taslak: `video/STORYBOARD.html` (aynı sahneler). Taslaktaki Türkçe ekran görüntüleri **yer tutucudur**; videoda `main`daki uygulamanın İngilizce ekranları kullanılacak (aşağıda çekim listesi).
 
 | | |
 |---|---|
 | Amaç | Hackathon sunumu: jüriye uygulamayı 80 saniyede anlatmak |
 | Format | 16:9 · 1920×1080 · ~80 sn · 8 sahne |
-| Ses | İngilizce yapay seslendirme (sıcak, genç, net; erkek ya da kadın, seçilecek) + hafif, pozitif müzik (~110 BPM), konuşmada müzik kısılır |
+| Ses | İngilizce yapay seslendirme, **kadın sesi** (sıcak, genç, net) + hafif, pozitif müzik (~110 BPM), konuşmada müzik kısılır |
 | Altyazı | İngilizce, alt kısımda, marka yeşili zeminli |
 | Kimlik | Yeşil `#087950`, koyu `#06583f`, zemin `#f6f8f5`, yazı `#162f27`, Nunito Sans; logo, kupa, madalyalar, 5 seviye rozeti, fiş ve kahve görselleri |
 | Görsel dil | Ekran görüntüleri telefon çerçevesi içinde, sol ağırlıklı yerleşim (telefon solda, vurgular sağda). Logo ve kapanış ortada. **Tek hareket yönü:** yeni içerik sağdan girer, eski içerik sola çıkar; sahne geçişleri bu akışla kesilir |
@@ -100,11 +100,32 @@ EcoCampus. Make sustainability a habit.
 | `madalya-1/2/3.png` | S5, S6 |
 | `rozet-*.png` (5) | S8 |
 | `fis.png`, `kahve.png`, `reward-meal.png`, `reward-laundry.png` | S4 |
-| `onizleme/01, 02, 06, 08, 09, 11, 12, 13, 15` | S3–S7 |
+| Uygulama ekranları | S3–S7 · aşağıdaki çekim listesinden |
 
-## Karar bekleyenler (video başlamadan önce)
-1. **Ses:** kadın mı erkek mi? Clueso'da birkaç İngilizce sesi dinleyip seçebiliriz.
-2. **Ekran görüntülerindeki "ÖRNEK · İŞLEVSİZ QR" damgası:** videoda kalsın mı (dürüst ama dikkat dağıtır), yoksa damgasız yeni görüntü mü alalım? Damgasız olsa da QR'lar sahte ve okutulamaz kalır.
-3. **Uygulama ekranları Türkçe, ses İngilizce.** Jüri Türkçe biliyorsa sorun yok; bilmiyorsa ekranlardaki kısa etiketleri İngilizce veririz (S3–S7'de var).
-4. **Kapanış satırı:** "CIU Hackathon 2026" doğru mu, takım adı eklensin mi?
-5. Örnek veriler (Elif Demir, Zeynep Arslan…) uydurma adlar; videoda kalabilir, gerçek kişi değiller.
+## Uygulama ekranı çekim listesi (main'den, İngilizce)
+Henüz çekilmedi: `main` güncellenince alınacak. Kurallar:
+- Arayüz **İngilizce**. Ekran görüntüsünde "ÖRNEK · İŞLEVSİZ" damgası **yok**.
+- QR'lar yine **test verisinden**: gerçek etkinlik QR'ı veya kullanılabilir fiş kodu görünmeyecek.
+- Yalnız test hesapları ve uydurma adlar; gerçek öğrenci adı, e-posta, bakiye görünmeyecek.
+- Telefon dikey, 390 px genişlik, 2× (PNG). Durum çubuğu saati sabit (ör. 14:10).
+
+| # | Sahne | Rol | Ekran ve durum | Görünmesi gereken |
+|---|---|---|---|---|
+| E1 | S3 | Organizatör | Devam eden etkinliğin detayı, QR açık | Etkinlik adı, kalan süre, katılımcı sayısı (ör. 23) |
+| E2 | S3 | Organizatör | Aynı ekran, bir katılım sonrası | Katılımcı sayısı bir fazla (24) |
+| E3 | S3 | Öğrenci | Tarama başarı sonucu | Toplam puan, taban, jackpot ×3, seri bonusu, yeni bakiye, "Used" |
+| E4 | S4 | Öğrenci | Ödüller listesi | Yemek, çamaşırhane, kahve kartları ve fiyatları |
+| E5 | S4 | Öğrenci | Aktif fiş, QR açık | Ödül adı, QR, "Show the voucher QR to staff" türü mesaj |
+| E6 | S4 | Görevli | Fiş önizleme | Yalnız ödül adı, tür, durum + onay düğmesi |
+| E7 | S4 | Öğrenci | Aynı fiş, onaydan sonra | "Used", QR gizli |
+| E8 | S5 | Öğrenci | Ana ekran, haftalık kart görünür | İlk 3 madalyalı satır + kendi satırı |
+| E9 | S5 | Öğrenci | Tam haftalık sıralama, kendi satırı vurgulu | Fark ("x pts to next"), geri sayım |
+| E10 | S6 | Öğrenci | Dorm Wars | Kişi başı ortalama, sıra, katkı, yurt listesi |
+| E11 | S7 | Organizatör | My events listesi | Devam eden / yaklaşan / sona eren kartları |
+
+## Kararlar
+- [x] Ses: **kadın**, İngilizce.
+- [x] "ÖRNEK · İŞLEVSİZ" damgası: **videoda yok**. QR'lar yine test verisi, gerçek kod yok.
+- [x] Uygulama ekranları: **İngilizce**, `main`daki uygulamadan çekilecek (şu an çekilmedi).
+- [ ] Kapanış satırı: "CIU Hackathon 2026" doğru mu, takım adı eklensin mi?
+- Örnek veriler uydurma adlardır; ekranlarda gerçek kişi görünmeyecek.
