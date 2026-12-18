@@ -1,12 +1,14 @@
-import type { HistoryItem, Voucher } from "../api/types";
+import type { Activity, HistoryItem, Voucher } from "../api/types";
 import { demoQrs, demoTasks, mockHistory, mockLeaderboard, mockRewards, mockUser } from "./data";
+import { campusDay, createDemoProgress } from "./progress";
 
 export function createMockApi(now = Date.now) {
   const activities = new Map(Object.entries(demoQrs));
   const history = [...mockHistory];
   const rewards = mockRewards.map((reward) => ({ ...reward }));
   const vouchers: Voucher[] = [];
-  const scanned = new Set<string>();
+  const scanned = new Map<string, number>();
+  const progress = createDemoProgress([...activities.values()]);
   const submissions = new Map<string, { note: string; status: "pending" | "approved" }>();
   let user = mockUser;
 
@@ -14,15 +16,22 @@ export function createMockApi(now = Date.now) {
     return history.reduce((total, item) => total + item.delta, 0);
   }
 
-  function addMovement(delta: number, reason: string) {
+  function addMovement(delta: number, reason: string, time = now()) {
     const item: HistoryItem = {
       id: `demo-movement-${history.length + 1}`,
       delta,
       reason,
-      createdAt: new Date(now()).toISOString(),
+      createdAt: new Date(time).toISOString(),
     };
     history.unshift(item);
     return balance();
+  }
+
+  function awardActivity(activity: Activity, time: number) {
+    const { activityPoints, bonus } = progress.award(activity, time);
+    addMovement(activityPoints, activity.title, time);
+    if (bonus) addMovement(bonus, "Eco Streak bonusu", time);
+    return { activity, awarded: activityPoints + bonus, newBalance: balance() };
   }
 
   return {
@@ -50,11 +59,15 @@ export function createMockApi(now = Date.now) {
       const code = qr.trim();
       const activity = activities.get(code);
       if (!activity) throw new Error("Bu QR kodu demo kataloğunda yok.");
-      if (scanned.has(code)) throw new Error("Bu demo QR kodunu zaten okuttun.");
+      const time = now();
+      const day = campusDay(time);
+      if (scanned.get(code) === day) throw new Error("Bu demo QR kodunu bugün zaten okuttun.");
 
-      scanned.add(code);
-      const newBalance = addMovement(activity.points, activity.title);
-      return { awarded: activity.points, newBalance, activity };
+      scanned.set(code, day);
+      return awardActivity(activity, time);
+    },
+    async demoProgress() {
+      return progress.snapshot(now());
     },
     async demoActivities() {
       return {
@@ -78,7 +91,8 @@ export function createMockApi(now = Date.now) {
       const submission = submissions.get(code);
       if (!task || submission?.status !== "pending") throw new Error("Onay bekleyen aktivite bulunamadı.");
       submission.status = "approved";
-      return { awarded: task.points, newBalance: addMovement(task.points, task.title) };
+      const { awarded, newBalance } = awardActivity(task, now());
+      return { awarded, newBalance };
     },
     async rewards() {
       return rewards.map((reward) => ({ ...reward }));

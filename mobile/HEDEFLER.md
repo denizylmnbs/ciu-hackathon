@@ -10,8 +10,8 @@ Her sürümde bu dosyadan bir hedef seçilir. Uygulama ve test tamamlanınca son
 | 0.2 | QR ve EcoPoint | Şişe teslimi ve saatlik çöp toplama. Geçersiz ve tekrarlanan tarama puanı değiştirmez. Bakiye ve geçmiş güncellenir. | Yerelde doğrulandı |
 | 0.3 | Fişler ve API bağlantısı | Puanla fiş al, QR göster, kullanıldı işaretle. Mevcut HTTP sözleşmesini doğrula. | Yerelde doğrulandı |
 | 0.4 | Kampüs aktiviteleri | Kutu, kapak, pil ve ağaç dikme için ortak tarama. Oda, takas ve arıza için doğrulama akışının mobil demosu. | Demo doğrulandı |
-| 0.5 | Kişisel ilerleme | Eco Jackpot, Eco Streak ve Eco Level aynı doğrulanmış aktivite akışından beslenir. | Seçildi |
-| 0.6 | Ortak hedefler | Eco Sponsor, Eco Lottery ve Dorm Wars mobil demosu. Uçtan uca kontrol ve PR. | Sırada |
+| 0.5 | Kişisel ilerleme | Eco Jackpot, Eco Streak ve Eco Level aynı doğrulanmış aktivite akışından beslenir. | Demo doğrulandı |
+| 0.6 | Ortak hedefler | Eco Sponsor, Eco Lottery ve Dorm Wars mobil demosu. Uçtan uca kontrol ve PR. | Seçildi |
 
 ## Ekip bağımlılıkları
 
@@ -50,3 +50,9 @@ Mobil uygulama `docs/API.md` sözleşmesini izler. Puan hesabını, tekrar önle
 - Kutu, kapak, pil ve ağaç dikme mevcut QR akışına eklendi. Gerçek mod aktivite listesini `GET /activities` üzerinden okuyor.
 - Last Seat Hero, gruba uygun oda, ödünç/takas ve yurt arızası için yalnızca demo kipinde başvuru → bekliyor → onay akışı var. Puan yalnızca bir kez, onay alındığında yazılıyor. Kampüs rezervasyon ve yönetim sistemleri için doğrulama kaynağı ekipçe belirlenecek.
 - `npm test` 8/8 ve TypeScript başarılı.
+
+### 0.5 — Kişisel ilerleme
+
+- Demo Jackpot kampüs takvimine göre günlük belirleniyor ve seçili QR aktivitesine 3× puan veriyor. Seri art arda doğrulanmış günleri sayıyor, yedinci günde yalnızca bir kez 40 puan ekliyor.
+- Demo seviye eşikleri Bronze 0, Silver 80, Gold 200, Platinum 400 ve Diamond 700. Fiş harcaması doğrulanmış puanı veya seviyeyi düşürmüyor. Bu eşikler ve seri puanı demo kararıdır; canlı ürün kurallarını ekip onaylayacak.
+- `npm test` 10/10 ve TypeScript başarılı. Kampüs gününün değişimi, bonusun tekrarlanmaması ve harcama sonrası seviye kontrol edildi.

@@ -22,6 +22,7 @@ export default function Activities() {
       client.invalidateQueries({ queryKey: ["demo-tasks"] }),
       client.invalidateQueries({ queryKey: ["me"] }),
       client.invalidateQueries({ queryKey: ["history"] }),
+      client.invalidateQueries({ queryKey: ["demo-progress"] }),
     ]),
   });
 

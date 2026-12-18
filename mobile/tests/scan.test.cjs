@@ -11,9 +11,9 @@ test("her QR yalnızca kendi aktivitesini ve puanını kaydeder", async () => {
   const cleanup = await demo.scan("ECO-CLEANUP-001");
   assert.equal(bottle.activity.code, "recycle");
   assert.equal(cleanup.activity.code, "cleanup");
-  assert.equal(cleanup.newBalance, start + 50);
+  assert.equal(cleanup.newBalance, start + bottle.awarded + cleanup.awarded);
   assert.equal((await demo.me()).balance, cleanup.newBalance);
-  assert.deepEqual((await demo.history()).slice(0, 2).map(({ delta }) => delta), [30, 20]);
+  assert.deepEqual((await demo.history()).slice(0, 2).map(({ delta }) => delta), [cleanup.awarded, bottle.awarded]);
 });
 
 test("geçersiz veya tekrar tarama bakiyeyi ve geçmişi değiştirmez", async () => {

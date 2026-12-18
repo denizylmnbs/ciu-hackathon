@@ -8,7 +8,8 @@ test("genişletilen kampüs kataloğundaki QR'lar aynı tarama akışından geç
   for (const code of ["can", "caps", "battery", "tree"]) {
     const result = await demo.scan(qrCodes[code]);
     assert.equal(result.activity.code, code);
-    assert.equal(result.awarded, result.activity.points);
+    const jackpot = (await demo.demoProgress()).jackpot;
+    assert.equal(result.awarded, result.activity.points * (jackpot.code === code ? 3 : 1));
   }
 });
 

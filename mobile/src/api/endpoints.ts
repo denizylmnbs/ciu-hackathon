@@ -37,6 +37,9 @@ export const api = {
     if (USE_MOCKS) return demo.scan(qr);
     return request("POST", "/activities/scan", { qr });
   },
+  demoProgress() {
+    return demoOnly().demoProgress();
+  },
   demoActivities() {
     return demoOnly().demoActivities();
   },
