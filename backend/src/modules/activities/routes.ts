@@ -11,7 +11,7 @@ export async function activitiesRoutes(app: FastifyInstance) {
   app.get("/activities", async () => {
     const { data, error } = await admin
       .from("activity_types")
-      .select("code, title, points")
+      .select("code, title, points, verification")
       .eq("is_active", true)
       .order("points", { ascending: false });
     if (error) throw fromDb(error);

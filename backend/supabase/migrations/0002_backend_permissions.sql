@@ -1,7 +1,5 @@
--- Grant the backend role access to the EcoCampus tables on hosted Supabase.
+-- Data API access for the server. Ledger writes go through the SQL functions.
 grant usage on schema public to service_role;
-grant select, insert, update, delete on table
-  public.profiles, public.activity_types, public.qr_codes,
-  public.point_ledger, public.rewards, public.vouchers
-  to service_role;
-grant usage, select on sequence public.point_ledger_id_seq to service_role;
+grant select on public.profiles, public.point_ledger to service_role;
+grant select, insert, update on public.activity_types, public.qr_codes, public.rewards to service_role;
+grant select, update on public.vouchers to service_role;

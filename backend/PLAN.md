@@ -1,78 +1,33 @@
-# Backend planı (Deniz) — Supabase
+# EcoCampus backend · demo planı
 
-Sözleşme **değişmedi**: mobil (Alp) hâlâ `docs/API.md`'ye konuşur. İçeride SQLite yerine **Supabase (Postgres + Auth)** var.
+## Mobil entegrasyon sırası
 
-## Mimari
-```
-Mobil ──HTTP──> Fastify (0.0.0.0:3000, /api)  ──service_role──>  Supabase
-                 • JWT doğrulama (supabase auth.getUser)           • Auth (kullanıcılar, şifre hash, JWT)
-                 • ince route katmanı                              • Postgres (tablolar + RPC fonksiyonları)
-```
-- **Neden Fastify kaldı?** Mobil `/api/...` REST sözleşmesine göre yazıldı; hata formatı ve yollar aynı kalsın, Alp'in kodu değişmesin.
-- **Auth:** Supabase Auth. `token` = Supabase `access_token` (JWT). bcrypt/JWT secret yönetimi yok.
-- **Puan mantığı sunucuda:** `scan_qr` ve `redeem_reward` Postgres fonksiyonları, tek transaction + kullanıcı bazlı advisory lock (çift tarama / çift harcama olmaz). Route'lar sadece `admin.rpc(...)` çağırır.
-- **Güvenlik:** tablolarda RLS açık, policy yok → `publishable key` ile hiçbir şey okunamaz. `SUPABASE_SECRET_KEY` yalnızca backend `.env`'inde, mobile'a verilmez.
+1. Fastify için `GET /health` ile bağlantıyı doğrula. Kayıt veya girişten alınan token ile `GET /api/me` çağır.
+2. Ana ekranda `/progress` ile seviye, seri ve günün görevini göster. `/activities` sonucunda `verification` alanına göre QR veya bildirim akışını aç.
+3. Örnek olarak `ECO-TREE-001` okut. Tarama yanıtındaki `awarded` ve `newBalance` değerlerini kullan. İkinci denemede günlük sınırı göster.
+4. 50 puanla yemek fişi al, `/vouchers` listesinden göster ve kullan. Puan harcayınca seviye korunur.
+5. `/dorms` listesinden yurt seç. `/sponsors` hedeflerine katkı yap, `/lotteries` ile çekilişe gir. Her harcamadan sonra bakiyeyi ve ilgili listeyi yenile.
 
-## Dosya yapısı
-```
-backend/
-  supabase/migrations/0001_init.sql   şema + RLS + get_balance/scan_qr/redeem_reward/leaderboard
-  src/server.ts                       Fastify, /health, /api prefix
-  src/config.ts · supabase.ts         env, admin & anon client
-  src/auth.ts                         requireAuth preHandler (request.userId)
-  src/errors.ts                       ApiError, DB hata kodu -> HTTP eşlemesi
-  src/seed.ts                         npm run seed (idempotent)
-  src/modules/{auth,points,activities,rewards,vouchers}/routes.ts   ← REST endpoint'leri
-```
-Sunucu, auth middleware, hata eşlemesi, şema, seed ve API sözleşmesindeki endpoint'ler yazıldı; veritabanı entegrasyonu doğrulanmalı.
+[API sözleşmesi](../docs/API.md) ve [mobil tipleri](../mobile/src/api/types.ts) aynı alanları kullanır.
 
-## Kurulum (ilk 15 dk)
-1. supabase.com → New project (bölge: Frankfurt). DB parolasını not et.
-2. Authentication → Providers → Email: **"Confirm email" KAPALI** (yoksa kayıt sonrası giriş yapılamaz).
-   Authentication → Settings → **JWT expiry**'yi uzat (örn. 86400); mobilde refresh yazmıyoruz.
-3. SQL Editor → `supabase/migrations/0001_init.sql` içeriğini yapıştır → Run.
-4. Project Settings → API: `URL`, `publishable key`, `secret key` → `backend/.env` (`cp .env.example .env`).
-5. `npm install && npm run seed && npm run dev` → `curl localhost:3000/health`.
-6. IP'ni bul (`ipconfig` / `ifconfig`), Alp'e `http://<IP>:3000/api` ver. Windows'ta güvenlik duvarında 3000'e izin ver.
+## Demo kuralları
 
-## Sıra (MVP dilimi — mobil bu sırayla bağlanır)
-| # | Endpoint | Not | Durum |
-|---|----------|-----|-------|
-| 0 | `GET /health`, `GET /points/balance` | iskelette hazır | ✅ |
-| 1 | `POST /auth/register`, `/auth/login`, `GET /me` | `admin.auth.admin.createUser` (email_confirm:true) + `anon.auth.signInWithPassword` | ✅ yazıldı, DB ile test edilmedi |
-| 2 | `GET /activities`, `POST /activities/scan` | `rpc("scan_qr")`, body `{qr}` = `qr_codes.secret` | ✅ yazıldı, DB ile test edilmedi |
-| 3 | `GET /rewards`, `POST /rewards/:id/redeem` | `rpc("redeem_reward")` | ✅ yazıldı, DB ile test edilmedi |
-| 4 | `GET /vouchers`, `POST /vouchers/:id/use` | join `rewards`, `status='used'` | ✅ yazıldı, DB ile test edilmedi |
-| 5 | `GET /points/history` | `point_ledger` → camelCase (`createdAt`) | ✅ yazıldı, DB ile test edilmedi |
-| 6 | `GET /leaderboard` | `rpc("leaderboard")` (zaman kalırsa) | ✅ yazıldı, DB ile test edilmedi |
+- Görevli, fiziksel aktiviteyi gördükten sonra ilgili sabit QR'ı gösterir. Ödünç ve takasta her katılımcı kendi hesabından okutur. Oda doluluğunu, etkinlikte geçirilen süreyi ve eşya teslimini görevli kontrol eder.
+- Yönetim arızaları Supabase'deki `reports` tablosunda inceleyebilir. Aşağıdaki sorguda gerçek bildirim kimliğini kullan. Onay için `true`, ret için `false` seç. Puan yalnızca ilk onayda yazılır.
+- Jackpot her Kıbrıs gününün ilk sorgusunda aktif QR görevlerinden birini rastgele seçer. Aynı görev tüm kampüste gün boyunca üç kat taban puan verir.
+- Eco Streak her 7 ardışık aktif günde bir 50 puan verir. Onaylanan bildirim onay tarihinde sayılır. Bonus üçle çarpılmaz.
+- Ömür boyu kazanım eşikleri Bronze 0, Silver 100, Gold 250, Platinum 500 ve Diamond 1000 puandır.
+- Dorm Wars seçilen yurttaki bütün kayıtlı öğrencilerin doğrulanmış kazanımını ve seri bonuslarını toplar, öğrenci sayısına böler. Yurt seçimi tek seferliktir. Geçmiş kazanımlar dahildir.
+- Sponsor hedeflerinde fazladan ödeme engellenir. Aynı isteği tekrar yollarken aynı UUID kullanılmalıdır.
+- Çekiliş 10 puan, kişi başı tek katılım. İlk kurulumdan 7 gün sonra kapanır. Sonraki ilk liste isteği kazananı kaydeder. Ödülü ekip teslim eder.
 
-Her adımdan sonra `curl` ile doğrula, sonra Alp'e haber ver. Alan adlarını `docs/API.md` ile birebir tut (özellikle `camelCase`).
-
-## Hata kodu eşlemesi (`src/errors.ts`)
-| SQL `raise exception` | HTTP | `error` |
-|---|---|---|
-| `invalid_qr` | 404 | invalid_qr |
-| `cooldown` | 409 | cooldown *(API.md'de var)* |
-| `daily_limit` | 409 | daily_limit |
-| `insufficient` | 402 | insufficient *(API.md'de var)* |
-| `out_of_stock` | 409 | out_of_stock |
-| `not_found` | 404 | not_found |
-
-`invalid_qr`, `daily_limit`, `out_of_stock` API.md'de yazılı değil → mobil bilsin diye API.md'ye ekle (aynı commit).
-
-## Hızlı test
-```bash
-B=http://localhost:3000/api
-TOKEN=$(curl -s -X POST $B/auth/register -H 'content-type: application/json' \
-  -d '{"email":"a@b.com","password":"123456","name":"Test"}' | jq -r .token)
-curl -s -H "authorization: Bearer $TOKEN" $B/points/balance
-curl -s -X POST -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' \
-  -d '{"qr":"ECO-RECYCLE-001"}' $B/activities/scan
+```sql
+select id, location, description from public.reports where status = 'pending';
+select public.review_report('<bildirim-uuid>', true);
 ```
 
-## Riskler / notlar
-- Supabase **internet gerektirir** (lokal hosting kuralı sadece Fastify için geçerli). Demo Wi-Fi'ı internetli olmalı; yedek: telefon hotspot'u.
-- `supabase.co`'ya erişim yoksa yedek plan: Supabase CLI ile lokal (`supabase start`, Docker gerekir) — URL/key'ler değişir, kod aynı kalır.
-- Aktivite listesi TBD: değişirse `src/seed.ts` içindeki `activities` dizisini düzenle, `npm run seed` tekrar çalıştır.
-- QR üretimi: seed çıktısındaki `ECO-...-001` metinlerini bir QR üretici ile PNG yap (sunum/demo için bastır/ekrana koy).
-- Feature freeze 14:00. Zaman kalırsa: rotating QR token, rozet/seviye.
+## Kontroller
+
+- Lokal PostgreSQL test veritabanında migration'lardan sonra `psql -v ON_ERROR_STOP=1 -f supabase/test_game.sql` çalıştır. Test, geçici kayıtları geri alır.
+- Demo öncesi telefondan sağlık kontrolü, QR kamera testi ve fiş ekranı provası yap. Ağ değişirse bilgisayarın Wi-Fi IP adresini güncelle.
+- Yeni QR görevlerini `src/seed.ts` içindeki `qrTasks` listesine ekleyip `npm run seed` çalıştır. Eski bir görevi kaldırmak için `activity_types.is_active` değerini false yap.

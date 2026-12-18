@@ -1,45 +1,57 @@
-// `npm run seed` — demo verisini idempotent basar (tekrar calistirmak guvenli).
-// NOT: Aktivite listesi henuz kesin degil; asagidakiler ORNEK. Listeyi degistirip tekrar seed'le.
 import { admin } from "./supabase.js";
 
-const activities = [
-  { code: "recycle", title: "Geri dönüşüm kutusuna atık at", points: 10, cooldown_sec: 600, daily_limit: 5 },
-  { code: "bike", title: "Bisikletle kampüse gel", points: 20, cooldown_sec: 43200, daily_limit: 1 },
-  { code: "bottle", title: "Kendi bardağını getir", points: 5, cooldown_sec: 3600, daily_limit: 3 },
-  { code: "tree", title: "Ağaç dikme etkinliği", points: 50, cooldown_sec: 86400, daily_limit: 1 },
-];
+// code, title, base points, cooldown in seconds, daily limit
+const qrTasks = [
+  ["last-seat", "Last Seat Hero · Aktif odadaki son masayı kullan", 15, 3600, 2],
+  ["cleanup", "Saatlik kampüs temizliğine katıl", 30, 3600, 8],
+  ["small-room", "Küçük grubun için uygun boyutta oda seç", 15, 3600, 2],
+  ["loan", "Bir eşyayı ödünç paylaş", 20, 3600, 3],
+  ["swap", "Eşya takası yap", 20, 3600, 3],
+  ["recycle", "Plastik şişe veya içecek kutusu teslim et", 10, 600, 5],
+  ["caps", "Şişe kapaklarını toplama noktasına getir", 5, 600, 5],
+  ["battery", "Kullanılmış pilleri yetkili noktaya teslim et", 20, 3600, 2],
+  ["tree", "Kampüste ağaç dikme etkinliğine katıl", 50, 0, 1],
+] as const;
 
-// Her aktivite icin bir QR (secret = mobilin okuttugu `qr` degeri)
-const qrs = activities.map((a) => ({
-  code: a.code,
-  secret: `ECO-${a.code.toUpperCase()}-001`,
-  location: "Kampüs",
+const activities = qrTasks.map(([code, title, points, cooldown_sec, daily_limit]) => ({
+  code, title, points, cooldown_sec, daily_limit, verification: "qr",
 }));
-
-const rewards = [
-  { title: "Yemekhane fişi", type: "yemek", cost: 50, stock: 100 },
-  { title: "Çamaşırhane fişi", type: "camasirhane", cost: 30, stock: 100 },
-  { title: "Kafe kahve fişi", type: "kafe", cost: 25, stock: 50 },
-];
+const report = {
+  code: "repair", title: "Su sızıntısı veya arıza bildir", points: 20,
+  cooldown_sec: 0, daily_limit: 3, verification: "report",
+};
 
 async function main() {
-  const a = await admin.from("activity_types").upsert(activities, { onConflict: "code" }).select("id, code");
-  if (a.error) throw a.error;
-  const idByCode = new Map(a.data.map((r) => [r.code, r.id]));
+  const { data, error } = await admin.from("activity_types")
+    .upsert([...activities, report], { onConflict: "code" }).select("id,code");
+  if (error) throw error;
+  const ids = new Map(data.map((row) => [row.code, row.id]));
+  const codes = activities.map(({ code }) => ({
+    activity_type_id: ids.get(code), secret: `ECO-${code.toUpperCase()}-001`, location: "Kampüs",
+  }));
+  await admin.from("qr_codes").upsert(codes, { onConflict: "secret" }).throwOnError();
 
-  const q = await admin.from("qr_codes").upsert(
-    qrs.map((x) => ({ activity_type_id: idByCode.get(x.code), secret: x.secret, location: x.location })),
-    { onConflict: "secret" },
-  );
-  if (q.error) throw q.error;
-
-  const r = await admin.from("rewards").upsert(rewards, { onConflict: "title" });
-  if (r.error) throw r.error;
-
-  console.log("Seed tamam. QR secret'lari:", qrs.map((x) => x.secret).join(", "));
+  // Preserve existing stock, contributions and closing times when seeding again.
+  const byTitle = { onConflict: "title", ignoreDuplicates: true };
+  await admin.from("rewards").upsert([
+    { title: "Yemekhane fişi", type: "yemek", cost: 50, stock: 100 },
+    { title: "Çamaşırhane fişi", type: "camasirhane", cost: 30, stock: 100 },
+    { title: "Kafe kahve fişi", type: "kafe", cost: 25, stock: 50 },
+  ], byTitle).throwOnError();
+  await admin.from("dorms").upsert(["Vuni", "Hilarion", "Kantara"].map(name => ({ name })),
+    { onConflict: "name", ignoreDuplicates: true }).throwOnError();
+  await admin.from("sponsor_goals").upsert([
+    { title: "Kampüse yeni fidanlar", target: 500 },
+    { title: "Yeni geri dönüşüm kutuları", target: 1000 },
+  ], byTitle).throwOnError();
+  await admin.from("lotteries").upsert({
+    title: "Yeniden kullanılabilir çelik matara", cost: 10,
+    closes_at: new Date(Date.now() + 7 * 86400000).toISOString(),
+  }, byTitle).throwOnError();
+  console.log("Demo hazır.", codes.map(row => row.secret).join(", "));
 }
 
-main().catch((e) => {
-  console.error(e);
-  process.exit(1);
+main().catch(error => {
+  console.error(error.message);
+  process.exitCode = 1;
 });
