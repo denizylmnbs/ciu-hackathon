@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
-import { router } from "expo-router";
+import { Redirect, router } from "expo-router";
 import { View } from "react-native";
 import { api } from "../../src/api/endpoints";
+import { allows } from "../../src/api/preview";
 import { Coin } from "../../src/components/Art";
 import { DormBoard, Leaderboard } from "../../src/components/Board";
 import { Balance, Jackpot, Streak } from "../../src/components/Highlights";
@@ -24,7 +25,15 @@ import {
 } from "../../src/components/ui";
 import { colors as c } from "../../src/theme";
 
+// Organizers and staff have no wallet or streak: their home is their own tool.
 export default function Home() {
+  const me = useQuery({ queryKey: ["me"], queryFn: api.me });
+  if (allows(me.data, "organizer")) return <Redirect href="/events" />;
+  if (allows(me.data, "staff")) return <Redirect href="/verify" />;
+  return <StudentHome />;
+}
+
+function StudentHome() {
   const wide = useWide();
   const me = useQuery({ queryKey: ["me"], queryFn: api.me });
   const progress = useQuery({ queryKey: ["progress"], queryFn: api.progress, refetchInterval: 60_000 });

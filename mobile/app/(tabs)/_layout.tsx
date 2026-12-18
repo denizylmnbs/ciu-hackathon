@@ -81,7 +81,7 @@ export default function TabsLayout() {
             : {
                 flexGrow: 1,
                 flexShrink: 1,
-                flexBasis: wrapTabs ? (student ? "33%" : "50%") : 0,
+                flexBasis: wrapTabs ? "33%" : 0,
                 minWidth: 0,
                 alignItems: "center",
                 gap: 4,
@@ -146,7 +146,9 @@ export default function TabsLayout() {
           </Tap>
           {wide && (
             <View style={{ ...row, gap: 3 }}>
-              {tabs.filter((t) => t[0] !== "/scan" && (student || t[0] !== "/rewards")).map(tab)}
+              {tabs
+                .filter((t) => t[0] !== "/scan" && (student || (t[0] !== "/rewards" && t[0] !== "/")))
+                .map(tab)}
             </View>
           )}
           <View style={{ ...row, gap: wide ? 15 : 6 }}>
@@ -191,7 +193,7 @@ export default function TabsLayout() {
             borderColor: c.border,
           }}
         >
-          {tabs.filter((t) => student || t[0] !== "/rewards").map(tab)}
+          {tabs.filter((t) => student || (t[0] !== "/rewards" && t[0] !== "/")).map(tab)}
         </View>
       )}
     </SafeAreaView>

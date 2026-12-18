@@ -28,7 +28,8 @@ export async function pointsRoutes(app: FastifyInstance) {
     return data.map((r) => ({ id: String(r.id), delta: r.delta, reason: r.reason, createdAt: r.created_at }));
   });
 
-  // GET /leaderboard?scope=faculty -> [{rank, name, points}]  (scope=faculty: kendi fakultesi, aksi halde tum kampus)
+  // GET /leaderboard?scope=global|faculty -> haftalik siralama [{publicId, name, points, rank, gap}]
+  // scope=faculty: kendi fakultesi; fakultesi yoksa tum kampus. Sadece ogrenciler, sadece kazanilan puan.
   app.get("/leaderboard", async (req) => {
     const q = req.query as { scope?: string };
     let faculty: string | null = null;
@@ -36,12 +37,16 @@ export async function pointsRoutes(app: FastifyInstance) {
       const { data } = await admin.from("profiles").select("faculty").eq("id", req.userId).single();
       faculty = data?.faculty ?? null;
     }
-    const { data, error } = await admin.rpc("leaderboard", { p_faculty: faculty });
+    const { data, error } = await admin.rpc("weekly_board", { p_faculty: faculty });
     if (error) throw fromDb(error);
-    return (data as { rank: number; name: string; points: number }[]).map((r) => ({
-      rank: Number(r.rank),
-      name: r.name,
-      points: Number(r.points),
-    }));
+    return (data as { publicId: string; name: string; points: number; rank: number; gap: number | null }[]).map(
+      (r) => ({
+        publicId: r.publicId,
+        name: r.name,
+        points: Number(r.points),
+        rank: Number(r.rank),
+        gap: r.gap === null ? null : Number(r.gap),
+      }),
+    );
   });
 }

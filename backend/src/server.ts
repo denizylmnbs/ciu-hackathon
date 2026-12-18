@@ -8,6 +8,7 @@ import { activitiesRoutes } from "./modules/activities/routes.js";
 import { rewardsRoutes } from "./modules/rewards/routes.js";
 import { vouchersRoutes } from "./modules/vouchers/routes.js";
 import { gameRoutes } from "./modules/game.js";
+import { v1Routes } from "./modules/v1.js";
 
 const app = Fastify({ logger: true });
 
@@ -30,6 +31,7 @@ await app.register(
     await api.register(rewardsRoutes);
     await api.register(vouchersRoutes);
     await api.register(gameRoutes);
+    await api.register(v1Routes);
   },
   { prefix: "/api" },
 );

@@ -18,22 +18,30 @@ export async function vouchersRoutes(app: FastifyInstance) {
     return data;
   });
 
-  // POST /vouchers/:id/use -> {status:"used"}
-  app.post("/vouchers/:id/use", async (req) => {
-    const { id } = req.params as { id: string };
-    const { data, error } = await admin
-      .from("vouchers")
-      .update({ status: "used", used_at: new Date().toISOString() })
-      .eq("id", id)
-      .eq("user_id", req.userId)
-      .eq("status", "active")
-      .select("id");
-    if (error) throw error.code === "22P02" ? new ApiError(404, "not_found", "Fiş bulunamadı.") : fromDb(error);
-    if (data.length === 0) {
-      const { data: v } = await admin.from("vouchers").select("status").eq("id", id).eq("user_id", req.userId).maybeSingle();
-      if (!v) throw new ApiError(404, "not_found", "Fiş bulunamadı.");
-      throw new ApiError(409, "already_used", "Bu fiş zaten kullanılmış.");
-    }
-    return { status: "used" };
+  // POST /vouchers/:id/use -> 403. v1: fisi ogrenci tuketemez, gorevli /vouchers/confirm ile onaylar.
+  app.post("/vouchers/:id/use", async () => {
+    throw new ApiError(403, "forbidden", "Fişi yalnız görevli onaylayabilir.");
   });
+
+  // POST /vouchers/preview {code} -> {reward:{title,type}, status}   (sadece gorevli; fisi tuketmez)
+  app.post("/vouchers/preview", async (req) =>
+    rpc("voucher_preview", { p_user: req.userId, p_code: code(req.body) }));
+
+  // POST /vouchers/confirm {code} -> {status:"used"}   (sadece gorevli; 409 already_used)
+  app.post("/vouchers/confirm", async (req) =>
+    rpc("voucher_confirm", { p_user: req.userId, p_code: code(req.body) }));
+}
+
+function code(body: unknown) {
+  const value = (body as { code?: unknown } | null)?.code;
+  if (typeof value !== "string" || !value.trim() || value.length > 64) {
+    throw new ApiError(400, "invalid_input", "Fiş kodu boş veya geçersiz.");
+  }
+  return value.trim();
+}
+
+async function rpc(name: string, params: Record<string, unknown>) {
+  const { data, error } = await admin.rpc(name, params);
+  if (error) throw fromDb(error);
+  return data;
 }

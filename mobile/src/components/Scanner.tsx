@@ -392,8 +392,15 @@ export function Scanner({ staff = false }: { staff?: boolean }) {
       )}
       {participation.isLoading && <Loading />}
       {participation.error && <Failure error={participation.error} />}
-      {participation.data?.map((e) => (
-        <Text key={e.eventId}>Etkinlik …{e.eventId.slice(-8)} · Kullanıldı</Text>
+      {participation.data?.slice(0, 5).map((e) => (
+        <View key={e.eventId} style={{ flexDirection: "row", flexWrap: "wrap", gap: 4 }}>
+          <Label size={13} weight="heavy" color={colors.mutedStrong}>
+            {e.title ?? "Katıldığın etkinlik"}
+          </Label>
+          <Label size={13} color={colors.mutedStrong}>
+            · Kullanıldı
+          </Label>
+        </View>
       ))}
       {!preview && !cameraOpen && (
         <Card>

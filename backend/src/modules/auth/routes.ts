@@ -7,7 +7,7 @@ type Body = Record<string, unknown>;
 const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 
 async function getProfile(id: string) {
-  const { data, error } = await admin.from("profiles").select("id, email, name, faculty").eq("id", id).single();
+  const { data, error } = await admin.from("profiles").select("id, email, name, faculty, role, public_id").eq("id", id).single();
   if (error || !data) throw new ApiError(404, "not_found", "Kullanıcı bulunamadı.");
   return data;
 }
@@ -51,11 +51,14 @@ export async function authRoutes(app: FastifyInstance) {
     return signIn(str(b.email).toLowerCase(), str(b.password));
   });
 
-  // GET /me -> {user, balance}
+  // GET /me -> {user:{id,email,name,role,publicId}, balance}
   app.get("/me", { preHandler: requireAuth }, async (req) => {
     const p = await getProfile(req.userId);
     const { data, error } = await admin.rpc("get_balance", { p_user: req.userId });
     if (error) throw fromDb(error);
-    return { user: { id: p.id, email: p.email, name: p.name }, balance: data as number };
+    return {
+      user: { id: p.id, email: p.email, name: p.name, role: p.role, publicId: p.public_id },
+      balance: data as number,
+    };
   });
 }

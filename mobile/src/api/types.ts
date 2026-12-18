@@ -66,7 +66,7 @@ export type Role = "student" | "organizer" | "staff";
 export type Me = { user: User & { role: Role; publicId: string }; balance: number };
 export type EventInput = { activityCode: string; startsAt: string; endsAt: string };
 export type CampusEvent = EventInput & { id: string; title: string; qr: string; participants: number };
-export type Participation = { eventId: string; used: true };
+export type Participation = { eventId: string; used: true; title?: string };
 export type VoucherPreview = { reward: Pick<Reward, "title" | "type">; status: Voucher["status"] };
 export type PublicProfile = {
   name: string;

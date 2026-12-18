@@ -313,7 +313,7 @@ export function createMockApi(now = Date.now) {
       requireAccess("student");
       return [...events]
         .filter(([, e]) => e.participants.has(current.user.id))
-        .map(([, e]) => ({ eventId: e.id, used: true as const }));
+        .map(([, e]) => ({ eventId: e.id, used: true as const, title: e.activity.title }));
     },
     async preview(code: string) {
       const v = activeVoucher(code);

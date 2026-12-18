@@ -143,6 +143,7 @@ const en: Record<string, string> = {
   "Kamera yalnızca QR okumak için kullanılır.": "The camera is only used to read QR codes.",
   "Etkinlik …": "Event …",
   "· Kullanıldı": "· Used",
+  "Katıldığın etkinlik": "Event you joined",
   "Demo QR kodu": "Demo QR code",
   "Etkinlik kodu veya ECO-RECYCLE-{0}": "Event code or ECO-RECYCLE-{0}",
   "QR kodunu gir": "Enter QR code",

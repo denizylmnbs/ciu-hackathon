@@ -4,6 +4,7 @@
 //   npm run op -- reject <id>        Bildirimi reddet
 //   npm run op -- lotteries          Çekilişler ve katılımcı sayıları
 //   npm run op -- draw <id|başlık>   Açık çekilişi şimdi kapat ve kazananı seç (geri alınamaz)
+//   npm run op -- role <e-posta> <student|organizer|staff>   Kullanıcıya rol ver
 import { admin } from "./supabase.js";
 
 const NOBODY = "00000000-0000-0000-0000-000000000000";
@@ -78,7 +79,19 @@ async function draw() {
   console.log("Uygulamada Topluluk sekmesini yenile: kazanan 'Kazandın!' görür.");
 }
 
+async function role() {
+  const [email, value] = rest;
+  if (!email || !value) throw new Error("Kullanım: npm run op -- role <e-posta> <student|organizer|staff>");
+  const { data, error } = await admin.rpc("set_role", { p_email: email, p_role: value });
+  if (error) {
+    const known: Record<string, string> = { not_found: "Bu e-postayla kullanıcı yok.", invalid_input: "Rol student, organizer veya staff olmalı." };
+    throw new Error(known[error.message] ?? error.message);
+  }
+  console.log(JSON.stringify(data), "· Uygulamada çıkış yapıp tekrar giriş yapınca yeni rol görünür.");
+}
+
 const commands: Record<string, () => Promise<void>> = {
+  role,
   reports,
   approve: () => review(true),
   reject: () => review(false),
@@ -88,7 +101,7 @@ const commands: Record<string, () => Promise<void>> = {
 
 const run = commands[command ?? ""];
 if (!run) {
-  console.log("Komutlar: reports | approve <id> | reject <id> | lotteries | draw <id|başlık>");
+  console.log("Komutlar: reports | approve <id> | reject <id> | lotteries | draw <id|başlık> | role <e-posta> <rol>");
   process.exitCode = 1;
 } else {
   run().catch((e: Error) => {

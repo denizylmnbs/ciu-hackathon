@@ -39,7 +39,10 @@ begin
   insert into public.dorms(name) values(nonce::text) returning id into room;
   perform public.choose_dorm(student,room);
   perform public.choose_dorm(peer,room);
-  assert (select average=95 and students=2 from public.dorm_wars() where id=room);
+  -- Dorm Wars counts this campus week only: compare with the student's weekly points.
+  assert (select d.students=2 and d.average=round(w.points/2.0,2)
+    from public.dorm_wars() d, public.weekly_board() w join public.profiles p on p.public_id=w."publicId"
+    where d.id=room and p.id=student);
   insert into public.sponsor_goals(title,target) values(nonce::text,100) returning id into goal;
   perform public.contribute(student,goal,50,nonce);
   perform public.contribute(student,goal,50,nonce);
