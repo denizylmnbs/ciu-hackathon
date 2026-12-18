@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, useEffect, useRef } from "react";
-import { ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
+import { Image, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import { remaining } from "../api/time";
 import { useClock, useForeground } from "./visibility";
 import { api } from "../api/endpoints";
@@ -9,12 +9,12 @@ import { position, summary, supportsV1, type BoardData, type Scope } from "../ap
 import { locale, translate } from "../i18n";
 import { colors as c } from "../theme";
 import { Coin } from "./Art";
+import { medalImages, trophyImage } from "./illustrations";
 import {
   Action,
   between,
   Empty,
   Failure,
-  Icon,
   Label,
   Loading,
   panel,
@@ -34,6 +34,13 @@ const medals = [
 
 function Rank({ rank }: { rank: number | null }) {
   const medal = rank && rank <= 3 ? medals[rank - 1] : undefined;
+  // Madalya rank değerinden gelir: iki birinci varsa ikisi de altın alır.
+  if (rank && rank <= 3)
+    return (
+      <View style={styles.rank} accessibilityLabel={`${rank}. sıra`}>
+        <Image source={medalImages[rank - 1]} style={{ width: 32, height: 32 }} />
+      </View>
+    );
   return (
     <View style={[styles.rank, { backgroundColor: medal?.surface ?? c.bg }]}>
       <Label weight="black" size={14} color={medal?.ink ?? c.muted}>
@@ -62,11 +69,11 @@ function PodiumPlace({ item, mine, onPress }: { onPress: () => void; item: Leade
         <Label size={rank === 1 ? 19 : 16} weight="black" color={ink}>
           {initials}
         </Label>
-        <View style={[styles.badge, { backgroundColor: ring }]}>
-          <Label weight="black" size={12}>
-            {rank}
-          </Label>
-        </View>
+        <Image
+          source={medalImages[rank - 1]}
+          accessibilityLabel={`${rank}. sıra`}
+          style={[styles.badge, { width: 26, height: 26, bottom: -13 }]}
+        />
       </View>
       <Label
         weight="heavy"
@@ -329,7 +336,7 @@ export function Leaderboard({ compact = false }: { compact?: boolean }) {
                 <Label size={13} color={c.mutedStrong}>
                   {position(scores, item.points, item.gap, counts.get(item.points))}
                   {item.badge && "  "}
-                  {item.badge && <Icon name="crown" size={15} />}
+                  {item.badge && <Image source={trophyImage} accessible={false} style={{ width: 15, height: 15 }} />}
                   {item.badge && " " + item.badge}
                 </Label>
               )}
@@ -356,7 +363,7 @@ export function Leaderboard({ compact = false }: { compact?: boolean }) {
     <View style={styles.section}>
       <View style={between}>
         <View style={styles.title}>
-          <Icon name="trophy" color="#e9a019" size={23} />
+          <Image source={trophyImage} accessible={false} style={{ width: 26, height: 26 }} />
           <Label size={compact ? 16 : 19} weight="black" style={{ flexShrink: 1 }}>
             {title}
           </Label>
@@ -491,7 +498,7 @@ export function DormBoard({
                 </View>
                 <Label size={13}>
                   {dorm.points} puan · {dorm.students} üye{winner && "  "}
-                  {winner && <Icon name="crown" size={15} />}
+                  {winner && <Image source={trophyImage} accessible={false} style={{ width: 15, height: 15 }} />}
                   {winner && " · Geçen haftanın lideri"}
                 </Label>
                 {dorm.average != null && dorm.students > 0 && (

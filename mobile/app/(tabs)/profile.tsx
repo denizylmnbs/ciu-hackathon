@@ -1,7 +1,8 @@
 import { router } from "expo-router";
 import { allows } from "../../src/api/preview";
 import { useQuery } from "@tanstack/react-query";
-import { ScrollView } from "react-native";
+import { Image, ScrollView, View } from "react-native";
+import { levelImages } from "../../src/components/illustrations";
 import { Text } from "../../src/i18n";
 import { api } from "../../src/api/endpoints";
 import { useAuth } from "../../src/auth/AuthContext";
@@ -55,7 +56,12 @@ export default function Profile() {
             <Text>Arka arkaya 7 gün tamamla, {progress.data.streakAward} EcoPoint kazan.</Text>
           </Card>
           <Card>
-            <Text style={{ fontWeight: "700" }}>Eco Level · {progress.data.level}</Text>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+              {levelImages[progress.data.level] && (
+                <Image source={levelImages[progress.data.level]} accessible={false} style={{ width: 36, height: 36 }} />
+              )}
+              <Text style={{ fontWeight: "700" }}>Eco Level · {progress.data.level}</Text>
+            </View>
             <Text>{progress.data.verifiedPoints} doğrulanmış EcoPoint</Text>
             {progress.data.nextLevel && (
               <Text>

@@ -1,13 +1,9 @@
+import { Image } from "react-native";
 import Svg, { Circle, Ellipse, G, Path, Defs, LinearGradient, Stop } from "react-native-svg";
+import { logoImage } from "./illustrations";
 
 export function Logo({ size = 36 }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 40 40">
-      <Path d="M18 35C3 32 0 21 3 12C18 14 23 23 18 35" fill="#91cf43" />
-      <Path d="M20 37C14 20 23 7 38 4Q42 29 20 37" fill="#089364" />
-      <Path d="M20 37Q21 24 33 13Q23 27 23 39" fill="white" />
-    </Svg>
-  );
+  return <Image source={logoImage} accessible={false} resizeMode="contain" style={{ width: size, height: size }} />;
 }
 export function Coin({ size = 34 }) {
   return (

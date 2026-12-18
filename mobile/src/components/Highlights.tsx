@@ -4,7 +4,7 @@ import { router } from "expo-router";
 import { Image, View, useWindowDimensions } from "react-native";
 import { colors as c } from "../theme";
 import { CampusArt, Coin } from "./Art";
-import { goldImage, jackpotImage } from "./illustrations";
+import { jackpotImage, levelImages } from "./illustrations";
 import { between, Icon, Label, row, Tap, useWide } from "./ui";
 import { api } from "../api/endpoints";
 
@@ -67,8 +67,8 @@ export function Balance({ balance, progress }: { balance: number; progress?: Pro
                 gap: 4,
               }}
             >
-              {progress.level === "Gold" ? (
-                <Image source={goldImage} accessible={false} style={{ width: 17, height: 17 }} />
+              {levelImages[progress.level] ? (
+                <Image source={levelImages[progress.level]} accessible={false} style={{ width: 20, height: 20 }} />
               ) : (
                 <Icon name="crown" color="#d88808" size={17} />
               )}

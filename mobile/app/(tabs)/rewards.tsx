@@ -8,7 +8,7 @@ import { Text, translate, useLang } from "../../src/i18n";
 import { api } from "../../src/api/endpoints";
 import type { Reward } from "../../src/api/types";
 import { Coin } from "../../src/components/Art";
-import { rewardImages } from "../../src/components/illustrations";
+import { rewardImages, voucherImage } from "../../src/components/illustrations";
 import { Button, Card, Empty, ErrorText, Heading, Label, Loading, row, Sheet, Tile } from "../../src/components/ui";
 import { colors, spacing } from "../../src/theme";
 
@@ -92,7 +92,7 @@ function StudentView() {
               <Tile
                 name="ticket-outline"
                 tint={item.type === "yemek" ? "orange" : "blue"}
-                image={rewardImages[item.type]}
+                image={rewardImages[item.type] ?? voucherImage}
               />
               <View style={{ flex: 1 }}>
                 <Label weight="heavy" size={16}>

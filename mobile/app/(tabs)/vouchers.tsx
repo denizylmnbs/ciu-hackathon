@@ -2,7 +2,8 @@ import { AccessGate } from "../../src/components/AccessGate";
 import { useQuery } from "@tanstack/react-query";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import { Text, AppState } from "react-native";
+import { Text, AppState, Image, View } from "react-native";
+import { rewardImages, voucherImage } from "../../src/components/illustrations";
 import { VoucherQr } from "../../src/components/VoucherQr";
 import { api } from "../../src/api/endpoints";
 import {
@@ -50,7 +51,16 @@ function StudentView() {
   if (!visible || vouchers.isPending) return <Skeleton />;
   return (
     <Page narrow>
-      <Heading title={selected?.reward.title ?? "Fişlerim"} />
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+        <Image
+          source={(selected && rewardImages[selected.reward.type]) || voucherImage}
+          accessible={false}
+          style={{ width: 44, height: 44 }}
+        />
+        <View style={{ flex: 1 }}>
+          <Heading title={selected?.reward.title ?? "Fişlerim"} />
+        </View>
+      </View>
       {vouchers.error && (
         <>
           <StatusBanner
@@ -110,9 +120,16 @@ function StudentView() {
           )}
           {vouchers.data?.map((item) => (
             <Card key={item.id}>
-              <Label weight="heavy" size={16}>
-                {item.reward.title}
-              </Label>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+                <Image
+                  source={rewardImages[item.reward.type] ?? voucherImage}
+                  accessible={false}
+                  style={{ width: 40, height: 40, opacity: item.status === "used" ? 0.5 : 1 }}
+                />
+                <Label weight="heavy" size={16} style={{ flex: 1 }}>
+                  {item.reward.title}
+                </Label>
+              </View>
               {item.status === "active" ? (
                 <Button
                   title="Fişi göster"
