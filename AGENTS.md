@@ -18,18 +18,18 @@ Platform: Android + iOS. **Teslim 15:15, sunum dahil.** Hackathon: hız > mükem
 ## Ekip ve sahiplik
 | Kişi | Alan | Branch |
 |------|------|--------|
-| Ali | `mobile/` + UI/UX (`design/`). Kodlamayı yeni öğreniyor: basit, açıklamalı kod yaz | `mobile`, `design` |
-| Alp | `backend/` — auth, users, points | `backend` |
-| Deniz | `backend/` — activities/QR, rewards, vouchers, seed | `backend` |
+| Alp | `mobile/` — Expo uygulaması (iskelet hazır, bkz. `mobile/PLAN.md`). Codex kullanıyor | `mobile` |
+| Deniz | `backend/` — tamamı: auth, points, activities/QR, rewards, vouchers, seed | `backend` |
+| Ali | UI/UX (`design/`); kodlamayı bilmiyor: tasarım çıktıları `theme.ts`/`ui.tsx`'e Alp tarafından işlenir | `design` |
 | Hepsi | `docs/` — sunum, içerik | `docs` |
 
 Kendi alanın dışındaki dosyaları değiştirme. Gerekirse sahibine bırakılacak not/issue yaz.
-`docs/API.md` ve `src/db` (şema) ortaktır: değiştirirsen ilgili kişiye haber verecek şekilde commit mesajına yaz.
+`docs/API.md` backend (Deniz) ile mobil (Alp) arasındaki **tek sözleşmedir**: değiştirirsen aynı commit'te `mobile/src/api/types.ts` / backend'i de uyumla ve commit mesajına yaz.
 
 ## Git kuralları
 - Branch'ler: `main` (çalışan), `mobile`, `backend`, `design`, `docs`. Kendi alan branch'inde çalış.
 - `main`'e **doğrudan push yok**; alan branch'inden PR ile. Force-push yok, başkasının commit'ini ezme.
-- Commit'ten önce `git pull --rebase` (özellikle `backend` iki kişide ortak).
+- Commit'ten önce `git pull --rebase` (özellikle `mobile`/`backend`).
 - Küçük, sık commit. Mesaj: `alan: ne yapıldı` (örn. `backend: add /points/balance`).
 - Secret/`.env`, `*.sqlite` commit'leme. `.env.example` güncel tut.
 

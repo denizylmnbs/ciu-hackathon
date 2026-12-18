@@ -1,5 +1,6 @@
 # Kendi alanını sen review edersin; çapraz değişiklikte sahibi haberdar edilir.
 # TODO: @kullanıcı adlarını gerçek GitHub hesaplarıyla değiştirin (Ali, Alp).
-/mobile/   @ALI_GITHUB
-/backend/  @ALP_GITHUB @denizylmnbs
-/docs/API.md  @ALI_GITHUB @ALP_GITHUB @denizylmnbs
+/mobile/   @ALP_GITHUB
+/backend/  @denizylmnbs
+/docs/API.md  @ALP_GITHUB @denizylmnbs
+/design/   @ALI_GITHUB

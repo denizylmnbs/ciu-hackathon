@@ -11,3 +11,4 @@ build/
 *.db
 ios/Pods/
 android/.gradle/
+expo-env.d.ts

@@ -2,8 +2,5 @@
 
 Node.js + TypeScript + Fastify + SQLite. **Lokal çalışır**, `0.0.0.0:3000`.
 
-Bölüşüm (ayrı modüller, çakışma az olsun):
-- `src/modules/auth`, `users`, `points` → Alp
-- `src/modules/activities`, `rewards`, `vouchers`, `seed` → Deniz
-
-Ortak: `src/db` (şema). Şema değişikliğini diğerine haber ver.
+Sahip: Deniz. Modüller: `auth`, `users`, `points`, `activities`, `rewards`, `vouchers`, `seed` (`src/modules/`), şema `src/db`.
+Mobil (Alp) `docs/API.md`'ye göre bağlanır; önce auth + puan + QR + fiş endpoint'lerini çıkar.

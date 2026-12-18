@@ -10,9 +10,9 @@ Hedef platform: **Android + iOS** · Teslim: **15:15** (sunum dahil her şey bit
 
 | Kişi | Sorumluluk |
 |------|-----------|
-| Ali | Frontend (mobil uygulama) + **UI/UX tasarım** |
-| Alp | Backend / sistem (ağırlık: auth, kullanıcı, EcoPoint ledger, DB) |
-| Deniz | Backend / sistem (ağırlık: aktivite/QR doğrulama, ödül & fiş) |
+| Ali | **UI/UX tasarım** (+ mobil ekran/cila desteği) |
+| Alp | **Mobil uygulama** (Expo iskeleti, ekranlar, API entegrasyonu — Codex ile) |
+| Deniz | **Backend / sistem** (tamamı: auth, puan, QR, fiş, DB, seed) |
 | Hepimiz | Test, içerik, **sunum/presentation**, demo |
 
 ## Yapı
@@ -28,7 +28,7 @@ docs/      Ürün, mimari, API sözleşmesi, görev listesi
 
 1. `main` her zaman çalışır durumda kalır, sadece alan branch'lerinden PR ile güncellenir.
 2. Her alanın kendi branch'i var: `mobile`, `backend`, `design`, `docs`. Kendi alanında o branch'e çalış;
-   Alp ve Deniz aynı `backend` branch'ini kullanır, ayrı modüllerde çalışıp sık `git pull --rebase` yapın.
+   `backend` branch'i Deniz'indir.
 3. Alan branch'i hazır olunca `main`'e PR aç (kısa review, uzatma).
 4. **API sözleşmesi** `docs/API.md` dosyasıdır. Değişecekse önce orayı güncelle, sonra kodla.
    Ali sözleşmeye göre mock veriyle ilerler, backend hazır olunca gerçeğe bağlanır.

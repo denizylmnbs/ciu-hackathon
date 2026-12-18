@@ -1,11 +1,10 @@
 # backend/ — Node.js + TypeScript + Fastify + SQLite
 
-Kök `AGENTS.md` geçerlidir. İki sahip: **Alp** ve **Deniz**, aynı `backend` branch'i. Çakışmayı azaltmak için modül bazlı böl.
+Kök `AGENTS.md` geçerlidir. Sahip: **Deniz** (tamamı). Tüketici: `mobile/` (Alp) — sözleşme `docs/API.md`.
 
-## Bölüşüm
-- Alp: `src/modules/auth`, `users`, `points` (ledger, bakiye, geçmiş, liderlik)
-- Deniz: `src/modules/activities` (QR tarama), `rewards`, `vouchers`, `seed`
-- Ortak: `src/db` (şema/migration), `src/app.ts`, `docs/API.md`. Şema değişikliğini diğerine haber ver.
+## Modüller
+`src/modules/`: `auth`, `users`, `points`, `activities`, `rewards`, `vouchers`, `seed`. Şema: `src/db`.
+Mobil ekip mock'la ilerliyor: **önce `auth`, `points`, `activities/scan`, `rewards`/`redeem`** ve `seed`'i çıkar ki Alp erken bağlansın.
 
 ## Kurallar
 - Endpoint'ler **`docs/API.md`** ile birebir aynı olmalı (yol, alan adı, hata kodu). Değiştireceksen önce API.md.

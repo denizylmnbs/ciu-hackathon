@@ -1,18 +1,9 @@
-# mobile (Ali)
+# mobile (Alp)
 
-Expo + React Native + TypeScript. Ali için adım adım:
+Expo + React Native + TypeScript. İskelet hazır; detay ve yapılacaklar: [`PLAN.md`](PLAN.md).
 
-1. Bilgisayara Node.js LTS kur (nodejs.org).
-2. Telefona **Expo Go** uygulamasını kur (App Store / Play Store).
-3. Bu klasörde:
-   ```bash
-   npx create-expo-app@latest . --template tabs
-   npx expo start
-   ```
-4. Çıkan QR'ı telefonla okut (bilgisayar ve telefon **aynı Wi-Fi'da** olmalı). Uygulama açılır.
-5. Kodu değiştir → telefonda anında güncellenir.
-
-Paketler: `npx expo install expo-camera expo-secure-store` · `npm i @tanstack/react-query`
-
-Ekranlar: Giriş · Ana (bakiye) · QR Tara · Fişler · Fişlerim · Profil/Liderlik.
-API: `../docs/API.md`. Backend hazır olana kadar mock veri kullan; API adresi tek bir yerde (`config.ts`) dursun.
+```bash
+npm install
+npx expo start      # telefonda Expo Go ile QR okut (aynı Wi-Fi)
+```
+Backend hazır olunca `src/config.ts` içinde `USE_MOCKS = false` yap ve `API_URL`'e bilgisayarın IP'sini yaz.

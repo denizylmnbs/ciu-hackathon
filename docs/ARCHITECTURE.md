@@ -7,10 +7,10 @@ Tek kodla Android + iOS çıkarmak şart.
 | Seçenek | Artı | Eksi | Karar |
 |---------|------|------|-------|
 | **Expo (React Native)** | Telefonda Expo Go ile anında test, kamera/QR hazır, backend ile aynı dil (TS) | Çok ağır native modül gerekirse zorlanır | ✅ Seçildi |
-| Flutter | İyi performans, güzel UI | Dart öğrenme maliyeti, backend ile tip paylaşımı yok | Ali Flutter biliyorsa alternatif |
+| Flutter | İyi performans, güzel UI | Dart öğrenme maliyeti, backend ile tip paylaşımı yok | Elendi |
 | Native | En iyi performans | 2 kod tabanı | ❌ |
 
-> Ali Flutter'a çok daha hakimse karar değişebilir, ama bunu **bugün ilk 15 dakikada** netleştirin.
+> Karar kesin: Expo / React Native. Mobil iskelet `mobile/` altında hazır (`mobile/PLAN.md`).
 
 ## Backend
 - **Node.js + TypeScript (Fastify veya Express) + SQLite.** Kurulum gerektirmez, tek dosya DB.
