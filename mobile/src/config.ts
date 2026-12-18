@@ -1,9 +1,6 @@
-// Tüm ayarlar burada. API adresini SADECE buradan değiştir.
+declare const process: { env: { EXPO_PUBLIC_API_URL?: string } };
 
-// true  → sahte (mock) veri kullanır, backend gerekmez.
-// false → gerçek backend'e bağlanır.
-export const USE_MOCKS = true;
-
-// Backend'in çalıştığı bilgisayarın IP'si (aynı Wi-Fi!). Terminalde `ipconfig` / `ifconfig` ile bul.
-// Örn: "http://192.168.1.23:3000/api". "localhost" telefonda ÇALIŞMAZ.
-export const API_URL = "http://192.168.1.23:3000/api";
+// Expo .env: EXPO_PUBLIC_API_URL=http://<bilgisayar-IP>:3000/api
+// Adres boşsa uygulama yerel demo verisiyle çalışır.
+export const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? "").trim().replace(/\/+$/, "");
+export const USE_MOCKS = API_URL === "";

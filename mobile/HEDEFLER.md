@@ -8,8 +8,8 @@ Her sürümde bu dosyadan bir hedef seçilir. Uygulama ve test tamamlanınca son
 | --- | --- | --- | --- |
 | 0.1 | Geliştirme ortamı | Temiz npm kurulumu, TypeScript kontrolü ve Android/iOS JavaScript paketlemesi | Yerelde doğrulandı |
 | 0.2 | QR ve EcoPoint | Şişe teslimi ve saatlik çöp toplama. Geçersiz ve tekrarlanan tarama puanı değiştirmez. Bakiye ve geçmiş güncellenir. | Yerelde doğrulandı |
-| 0.3 | Fişler ve API bağlantısı | Puanla fiş al, QR göster, kullanıldı işaretle. Mevcut HTTP sözleşmesini doğrula. | Seçildi |
-| 0.4 | Kampüs aktiviteleri | Kutu, kapak, pil ve ağaç dikme için ortak tarama. Oda, takas ve arıza için doğrulama akışının mobil demosu. | Sırada |
+| 0.3 | Fişler ve API bağlantısı | Puanla fiş al, QR göster, kullanıldı işaretle. Mevcut HTTP sözleşmesini doğrula. | Yerelde doğrulandı |
+| 0.4 | Kampüs aktiviteleri | Kutu, kapak, pil ve ağaç dikme için ortak tarama. Oda, takas ve arıza için doğrulama akışının mobil demosu. | Seçildi |
 | 0.5 | Kişisel ilerleme | Eco Jackpot, Eco Streak ve Eco Level aynı doğrulanmış aktivite akışından beslenir. | Sırada |
 | 0.6 | Ortak hedefler | Eco Sponsor, Eco Lottery ve Dorm Wars mobil demosu. Uçtan uca kontrol ve PR. | Sırada |
 
@@ -37,3 +37,10 @@ Mobil uygulama `docs/API.md` sözleşmesini izler. Puan hesabını, tekrar önle
 - QR ekranı tek tarama isteği yapıyor; demo girişi ve kamera aynı `api.scan` yolunu kullanıyor. Demo katalogunda plastik şişe teslimi ve saatlik çöp toplama var.
 - Demo servisi geçersiz ve daha önce kullanılan kodu reddediyor. Başarılı tarama bakiye ve geçmiş sorgularını yeniliyor. Demo verisi uygulama oturumu boyunca bellekte tutuluyor.
 - `npm test` 2/2, `npx tsc --noEmit` başarılı. Gerçek kamera ve kampüs QR provası sonraki entegrasyon adımında yapılacak.
+
+### 0.3 — Fişler ve API bağlantısı
+
+- Fiş alımı sonrası bakiye, geçmiş, stok ve fişler yenileniyor. Aktif fişin QR kodu gösteriliyor ve fiş kullanıldı olarak işaretlenebiliyor.
+- Gerçek mod `EXPO_PUBLIC_API_URL` ile seçiliyor. Demo ve gerçek oturum anahtarları ayrı. API'nin süresi dolmuş oturum yanıtı girişe döndürüyor.
+- `npm test` 6/6, TypeScript ve Android/iOS Expo export başarılı. QR matrisi bağımsız çözücüyle doğrulandı. Geçici HTTP sunucusu yöntem, adres, gövde, Bearer ve hata davranışını doğruladı.
+- Deniz'in ulaşılabilir demo API adresi ve fiziksel telefon testi bekleniyor.

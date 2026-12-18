@@ -1,33 +1,55 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { FlatList, Text, View } from "react-native";
+import { VoucherQr } from "../../src/components/VoucherQr";
 import { api } from "../../src/api/endpoints";
-import { Button, Card, Empty, Loading } from "../../src/components/ui";
+import { Button, Card, Empty, ErrorText, Loading } from "../../src/components/ui";
 import { colors, spacing } from "../../src/theme";
 
-// Fişlerim: aldığın fişlerin kodu. "Kullanıldı" işaretlenebilir.
-// TODO(Ali/Alp): kodu QR olarak da göster (örn. react-native-qrcode-svg).
 export default function Vouchers() {
-  const qc = useQueryClient();
+  const client = useQueryClient();
   const vouchers = useQuery({ queryKey: ["vouchers"], queryFn: api.vouchers });
-  const use = useMutation({
+  const useVoucher = useMutation({
     mutationFn: api.useVoucher,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["vouchers"] }),
+    onSuccess: () => client.invalidateQueries({ queryKey: ["vouchers"] }),
   });
 
   if (vouchers.isLoading) return <Loading />;
   return (
     <View style={{ flex: 1, padding: spacing.md, backgroundColor: colors.bg }}>
+      {vouchers.isError && (
+        <Card>
+          <ErrorText msg={vouchers.error.message} />
+          <Button title="Tekrar dene" onPress={() => void vouchers.refetch()} />
+        </Card>
+      )}
+      {useVoucher.isError && <ErrorText msg={useVoucher.error.message} />}
       <FlatList
         data={vouchers.data ?? []}
-        keyExtractor={(i) => i.id}
-        ListEmptyComponent={<Empty text="Henüz fişin yok. Fişler sekmesinden al!" />}
+        keyExtractor={(item) => item.id}
+        refreshing={vouchers.isRefetching}
+        onRefresh={() => void vouchers.refetch()}
+        ListEmptyComponent={vouchers.isError ? undefined : <Empty text="Henüz fişin yok. Fişler sekmesinden alabilirsin." />}
         renderItem={({ item }) => (
           <Card>
             <Text style={{ fontWeight: "700", fontSize: 16 }}>{item.reward.title}</Text>
-            <Text style={{ fontSize: 24, letterSpacing: 2, marginVertical: spacing.sm }}>{item.code}</Text>
-            {item.status === "active"
-              ? <Button title="Kullanıldı olarak işaretle" variant="ghost" onPress={() => use.mutate(item.id)} />
-              : <Text style={{ color: colors.muted }}>Kullanıldı</Text>}
+            <Text selectable style={{ fontSize: 20, letterSpacing: 2, marginVertical: spacing.sm }}>{item.code}</Text>
+            {item.status === "active" ? (
+              <>
+                {!!item.code && (
+                  <View accessibilityLabel="Fiş QR kodu" style={{ alignItems: "center", marginVertical: spacing.sm }}>
+                    <VoucherQr code={item.code} />
+                  </View>
+                )}
+                <Button
+                  title="Kullanıldı olarak işaretle"
+                  variant="ghost"
+                  disabled={useVoucher.isPending}
+                  onPress={() => useVoucher.mutate(item.id)}
+                />
+              </>
+            ) : (
+              <Text style={{ color: colors.muted }}>Kullanıldı</Text>
+            )}
           </Card>
         )}
       />

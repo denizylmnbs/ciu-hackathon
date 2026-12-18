@@ -1,46 +1,60 @@
+import { useQueryClient } from "@tanstack/react-query";
 import * as SecureStore from "expo-secure-store";
-import React, { createContext, useContext, useEffect, useState } from "react";
-import { setToken } from "../api/client";
+import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { setToken, setUnauthorizedHandler } from "../api/client";
 import type { AuthResult, User } from "../api/types";
+import { USE_MOCKS } from "../config";
 
 type AuthState = {
   user: User | null;
-  loading: boolean;             // açılışta kayıtlı token kontrol ediliyor
-  signIn: (r: AuthResult) => Promise<void>;
+  loading: boolean;
+  signIn: (result: AuthResult) => Promise<void>;
   signOut: () => Promise<void>;
 };
 
 const Ctx = createContext<AuthState>(null as unknown as AuthState);
 export const useAuth = () => useContext(Ctx);
 
-const KEY = "ecocampus_auth";
+const KEY = USE_MOCKS ? "ecocampus_auth_demo" : "ecocampus_auth_live";
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const client = useQueryClient();
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // Uygulama açılınca daha önce giriş yapılmış mı bak.
+  const signOut = useCallback(async () => {
+    setToken(null);
+    setUser(null);
+    client.clear();
+    await SecureStore.deleteItemAsync(KEY).catch(() => {});
+  }, [client]);
+
   useEffect(() => {
+    let active = true;
     SecureStore.getItemAsync(KEY)
       .then((raw) => {
-        if (raw) {
-          const saved: AuthResult = JSON.parse(raw);
+        if (!active || !raw) return;
+        const saved: AuthResult = JSON.parse(raw);
+        if (typeof saved.token === "string" && saved.user?.id) {
           setToken(saved.token);
           setUser(saved.user);
         }
       })
-      .finally(() => setLoading(false));
-  }, []);
+      .catch(() => {})
+      .finally(() => { if (active) setLoading(false); });
 
-  const signIn = async (r: AuthResult) => {
-    setToken(r.token);
-    setUser(r.user);
-    await SecureStore.setItemAsync(KEY, JSON.stringify(r));
-  };
-  const signOut = async () => {
-    setToken(null);
-    setUser(null);
-    await SecureStore.deleteItemAsync(KEY);
+    setUnauthorizedHandler(() => void signOut());
+    return () => {
+      active = false;
+      setUnauthorizedHandler(null);
+    };
+  }, [signOut]);
+
+  const signIn = async (result: AuthResult) => {
+    await SecureStore.setItemAsync(KEY, JSON.stringify(result));
+    client.clear();
+    setToken(result.token);
+    setUser(result.user);
   };
 
   return <Ctx.Provider value={{ user, loading, signIn, signOut }}>{children}</Ctx.Provider>;

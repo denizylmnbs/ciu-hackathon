@@ -1,0 +1,53 @@
+const assert = require("node:assert/strict");
+const { once } = require("node:events");
+const { createServer } = require("node:http");
+const { test } = require("node:test");
+
+test("mobil uygulama gerçek API kipinde sözleşmedeki yolları ve Bearer oturumunu kullanır", async (t) => {
+  const received = [];
+  const responses = [
+    [200, { token: "fixture-token", user: { id: "u", name: "Alp", email: "alp@campus.edu" } }],
+    [200, { awarded: 20, newBalance: 30, activity: { code: "recycle", title: "Şişe", points: 20 } }],
+    [200, { voucher: { id: "voucher", code: "ECO-123" }, newBalance: 5 }],
+    [200, { status: "used" }],
+    [409, { error: "cooldown", message: "Biraz sonra tekrar dene." }],
+    [401, { error: "unauthorized", message: "Oturum süresi doldu." }],
+  ];
+  const server = createServer(async (req, res) => {
+    let raw = "";
+    for await (const chunk of req) raw += chunk;
+    received.push([req.method, req.url, req.headers.authorization ?? null, raw ? JSON.parse(raw) : null]);
+    const [status, body] = responses.shift() ?? [500, { message: "Beklenmeyen istek" }];
+    res.writeHead(status, { "Content-Type": "application/json" });
+    res.end(JSON.stringify(body));
+  });
+
+  server.listen(0, "127.0.0.1");
+  t.after(() => new Promise((resolve) => server.close(resolve)));
+  await once(server, "listening");
+  process.env.EXPO_PUBLIC_API_URL = `http://127.0.0.1:${server.address().port}/api/`;
+
+  const { api } = require("../node_modules/.cache/ecocampus-test/api/endpoints.js");
+  const { setToken, setUnauthorizedHandler } = require("../node_modules/.cache/ecocampus-test/api/client.js");
+  let expired = false;
+  setUnauthorizedHandler(() => { expired = true; });
+  const login = await api.login("alp@campus.edu", "test-password");
+  setToken(login.token);
+
+  assert.equal((await api.scan("ECO-SISE")).awarded, 20);
+  assert.equal((await api.redeem("yemek")).voucher.code, "ECO-123");
+  assert.equal((await api.useVoucher("voucher")).status, "used");
+  await assert.rejects(api.scan("ECO-SISE"), /Biraz sonra/);
+  assert.equal(expired, false);
+  await assert.rejects(api.me(), /Oturum süresi/);
+  assert.equal(expired, true);
+
+  assert.deepEqual(received, [
+    ["POST", "/api/auth/login", null, { email: "alp@campus.edu", password: "test-password" }],
+    ["POST", "/api/activities/scan", "Bearer fixture-token", { qr: "ECO-SISE" }],
+    ["POST", "/api/rewards/yemek/redeem", "Bearer fixture-token", null],
+    ["POST", "/api/vouchers/voucher/use", "Bearer fixture-token", null],
+    ["POST", "/api/activities/scan", "Bearer fixture-token", { qr: "ECO-SISE" }],
+    ["GET", "/api/me", "Bearer fixture-token", null],
+  ]);
+});
