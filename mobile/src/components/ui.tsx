@@ -18,6 +18,7 @@ import {
   View,
   ViewStyle,
 } from "react-native";
+import { translate, translateNode, useLang } from "../i18n";
 import { colors as c, fonts, radius, spacing, tints } from "../theme";
 
 export const useWide = () => useWindowDimensions().width >= 1000;
@@ -48,9 +49,10 @@ export function Label({
   style?: TextStyle;
   lines?: number;
 }) {
+  useLang();
   return (
     <Text numberOfLines={lines} style={[{ fontFamily: fonts[weight], color, fontSize: size }, style]}>
-      {children}
+      {translateNode(children)}
     </Text>
   );
 }
@@ -107,10 +109,11 @@ export function Tap({
   disabled?: boolean;
   label?: string;
 }) {
+  useLang();
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={translate(label)}
       disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [style, { opacity: disabled ? 0.55 : pressed ? 0.7 : 1 }]}
@@ -253,9 +256,10 @@ export function Sheet({
     </Modal>
   );
 }
-export const Input = (p: TextInputProps) => (
-  <TextInput
-    accessibilityLabel={p.placeholder}
+export const Input = (p: TextInputProps) => <TranslatedInput {...p} />;
+function TranslatedInput(p: TextInputProps) {
+  useLang();
+  return <TextInput
     placeholderTextColor={c.muted}
     style={{
       backgroundColor: c.card,
@@ -269,8 +273,10 @@ export const Input = (p: TextInputProps) => (
       fontFamily: fonts.regular,
     }}
     {...p}
-  />
-);
+    placeholder={translate(p.placeholder)}
+    accessibilityLabel={translate(p.accessibilityLabel ?? p.placeholder)}
+  />;
+}
 export const Loading = () => <ActivityIndicator color={c.primary} size="large" style={{ marginTop: 40 }} />;
 export const ErrorText = ({ msg }: { msg: string }) => <Label color={c.danger}>{msg}</Label>;
 export const Empty = ({ text }: { text: string }) => (
@@ -323,7 +329,7 @@ export function StatusBanner({
 }
 export function Skeleton() {
   return (
-    <View accessibilityLabel="Yükleniyor" style={{ gap: 12, padding: 12 }}>
+    <View accessibilityLabel={translate("Yükleniyor")} style={{ gap: 12, padding: 12 }}>
       <View style={{ backgroundColor: c.usedBg, height: 36, borderRadius: 12 }} />
       <View style={{ backgroundColor: c.usedBg, height: 36, borderRadius: 12 }} />
       <View style={{ backgroundColor: c.usedBg, height: 36, borderRadius: 12 }} />

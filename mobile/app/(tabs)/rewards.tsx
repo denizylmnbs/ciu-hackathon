@@ -1,17 +1,22 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "expo-router";
 import { useState } from "react";
-import { FlatList, Text, View } from "react-native";
+import { FlatList, View } from "react-native";
+import { Text, translate, useLang } from "../../src/i18n";
 import { api } from "../../src/api/endpoints";
 import type { Reward } from "../../src/api/types";
+import { Coin } from "../../src/components/Art";
 import { rewardImages } from "../../src/components/illustrations";
-import { Button, Card, Empty, ErrorText, Label, Loading, row, Sheet, Tile } from "../../src/components/ui";
+import { Button, Card, Empty, ErrorText, Heading, Label, Loading, row, Sheet, Tile } from "../../src/components/ui";
 import { colors, spacing } from "../../src/theme";
 
 export default function Rewards() {
+  useLang();
   const client = useQueryClient();
   const [selected, select] = useState<Reward>();
   const rewards = useQuery({ queryKey: ["rewards"], queryFn: api.rewards });
+  const me = useQuery({ queryKey: ["me"], queryFn: api.me });
+  const balance = me.data?.balance;
   const redeem = useMutation({
     mutationFn: api.redeem,
     onSuccess: async () => {
@@ -29,6 +34,18 @@ export default function Rewards() {
   if (rewards.isLoading) return <Loading />;
   return (
     <View style={{ flex: 1, padding: spacing.md, backgroundColor: colors.bg }}>
+      <View style={{ marginBottom: spacing.md }}>
+        <Heading title="Ödüller">
+          {balance !== undefined && (
+            <View style={{ ...row, gap: 5 }}>
+              <Coin size={20} />
+              <Label weight="heavy" color={colors.primary}>
+                {balance.toLocaleString("tr-TR")} EcoPoint
+              </Label>
+            </View>
+          )}
+        </Heading>
+      </View>
       {rewards.isError && (
         <Card>
           <ErrorText msg={rewards.error.message} />
@@ -40,7 +57,7 @@ export default function Rewards() {
           <Text accessibilityRole="alert" style={{ color: colors.primary, marginBottom: spacing.sm }}>
             Fiş alındı · Kalan bakiye {redeem.data.newBalance} EcoPoint
           </Text>
-          <Link href="/vouchers" style={{ color: colors.primary, fontWeight: "700" }}>Fişlerime git</Link>
+          <Link href="/vouchers" style={{ color: colors.primary, fontWeight: "700" }}>{translate("Fişlerime git")}</Link>
         </Card>
       )}
       <FlatList
@@ -49,7 +66,9 @@ export default function Rewards() {
         refreshing={rewards.isRefetching}
         onRefresh={() => void rewards.refetch()}
         ListEmptyComponent={rewards.isError ? undefined : <Empty text="Şu an fiş yok." />}
-        renderItem={({ item }) => (
+        renderItem={({ item }) => {
+          const short = balance !== undefined && balance < item.cost ? item.cost - balance : 0;
+          return (
           <Card>
             <View style={{ ...row, marginBottom: spacing.md }}>
               <Tile name="ticket-outline" tint={item.type === "yemek" ? "orange" : "blue"} image={rewardImages[item.type]} />
@@ -59,15 +78,16 @@ export default function Rewards() {
               </View>
             </View>
             <Button
-              title={item.stock <= 0 ? "Stok tükendi" : "Fiş al"}
+              title={item.stock <= 0 ? "Stok tükendi" : short ? `${short} puan eksik` : "Fiş al"}
               onPress={() => {
                 redeem.reset();
                 select(item);
               }}
-              disabled={redeem.isPending || item.stock <= 0}
+              disabled={redeem.isPending || item.stock <= 0 || short > 0}
             />
           </Card>
-        )}
+          );
+        }}
       />
       {selected && <Sheet title={selected.title} close={() => { if (!redeem.isPending) select(undefined); }}>
         <Label>Bu fişi aldığında bakiyenden {selected.cost} EcoPoints düşülecek.</Label>

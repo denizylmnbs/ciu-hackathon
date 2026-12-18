@@ -4,7 +4,8 @@ import { useQueryClient, useQuery } from "@tanstack/react-query";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useRef, useState } from "react";
-import { AppState, Linking, ScrollView, Text, View } from "react-native";
+import { AppState, Image, Linking, View } from "react-native";
+import { Text } from "../i18n";
 import { api } from "../api/endpoints";
 import {
   Button,
@@ -17,7 +18,9 @@ import {
   Label,
   StatusBanner,
   Icon,
+  row,
 } from "../components/ui";
+import { jackpotImage } from "./illustrations";
 import { USE_MOCKS } from "../config";
 import { colors, spacing } from "../theme";
 
@@ -30,6 +33,8 @@ export function Scanner({ staff = false }: { staff?: boolean }) {
     enabled: supportsV1(me.data) && !staff,
     staleTime: 0,
   });
+  const progress = useQuery({ queryKey: ["progress"], queryFn: api.progress, enabled: !staff });
+  const jackpot = staff ? null : progress.data?.jackpot;
   const active = useRef(false);
   const cameraReady = useRef(false);
   const [award, setAward] = useState<ScanResult>();
@@ -198,6 +203,37 @@ export function Scanner({ staff = false }: { staff?: boolean }) {
             <Label weight="heavy" style={{ textAlign: "center" }}>
               {award.activity.title}
             </Label>
+            {award.multiplier === 3 && (
+              <View style={{ ...row, backgroundColor: "#efe9ff", borderRadius: 20, padding: 14 }}>
+                <Image source={jackpotImage} accessible={false} resizeMode="contain" style={{ width: 60, height: 60 }} />
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Label weight="black" size={20} color={colors.purple}>
+                    JACKPOT 3×
+                  </Label>
+                  <Label color="#59319c">Bugünün görevi! Taban puanın 3 katını kazandın.</Label>
+                </View>
+              </View>
+            )}
+            {!!award.bonus && (
+              <View
+                style={{
+                  ...row,
+                  backgroundColor: "#fff6e7",
+                  borderColor: "#f9e6c8",
+                  borderWidth: 1,
+                  borderRadius: 20,
+                  padding: 14,
+                }}
+              >
+                <Icon name="fire" color={colors.orange} size={40} />
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Label weight="black" size={20}>
+                    Eco Streak +{award.bonus}
+                  </Label>
+                  <Label color="#9e5316">7 günlük seri tamamlandı!</Label>
+                </View>
+              </View>
+            )}
             <Card>
               <Label weight="heavy">Yeni bakiyen · {award.newBalance} EcoPoint</Label>
             </Card>
@@ -234,10 +270,22 @@ export function Scanner({ staff = false }: { staff?: boolean }) {
   }
 
   return (
-    <ScrollView contentContainerStyle={{ padding: spacing.md, backgroundColor: colors.bg, flexGrow: 1 }}>
-      <Text style={{ fontSize: 20, fontWeight: "700", marginBottom: spacing.md }}>
-        {staff ? "Fiş doğrula" : "QR tara"}
-      </Text>
+    <Page narrow>
+      <Heading title={staff ? "Fiş doğrula" : "QR tara"} />
+      {jackpot && !preview && !cameraOpen && (
+        <View style={{ ...row, backgroundColor: "#efe9ff", borderRadius: 20, padding: 14 }}>
+          <Image source={jackpotImage} accessible={false} resizeMode="contain" style={{ width: 52, height: 52 }} />
+          <View style={{ flex: 1, gap: 2 }}>
+            <Label weight="black" color={colors.purple}>
+              Bugünün Jackpot'u
+            </Label>
+            <Label weight="heavy">{jackpot.title}</Label>
+            <Label size={13} color="#59319c">
+              Bu görevde taban puanın 3 katı
+            </Label>
+          </View>
+        </View>
+      )}
       {preview ? (
         <Card>
           <StatusBanner kind="ok" title="Aktif · Kullanılabilir" />
@@ -315,30 +363,43 @@ export function Scanner({ staff = false }: { staff?: boolean }) {
       {participation.data?.map((e) => (
         <Text key={e.eventId}>Etkinlik …{e.eventId.slice(-8)} · Kullanıldı</Text>
       ))}
-      {USE_MOCKS && !preview && !cameraOpen && (
-        <View style={{ marginTop: spacing.md }}>
-          <Card>
-            <Text style={{ color: colors.text, fontWeight: "700", marginBottom: spacing.sm }}>
-              Demo QR kodu
-            </Text>
-            <Text style={{ color: colors.muted, marginBottom: spacing.md }}>
-              {staff ? "Öğrencinin fiş kodunu gir." : "Etkinlik kodu veya ECO-RECYCLE-001"}
-            </Text>
+      {!preview && !cameraOpen && (
+        <Card>
+          <View style={{ gap: spacing.sm }}>
+            <Label weight="heavy">{staff ? "Fiş kodunu elle gir" : "Kamera okumuyor mu? Kodu elle gir"}</Label>
+            <Label size={13} color={colors.mutedStrong}>
+              {USE_MOCKS
+                ? staff
+                  ? "Öğrencinin fiş kodunu gir."
+                  : "Etkinlik kodu veya ECO-RECYCLE-001"
+                : staff
+                  ? "Öğrencinin fiş kodunu gir."
+                  : "QR'ın altındaki kodu yaz, örn. ECO-TREE-001"}
+            </Label>
             <Input
-              placeholder="QR kodunu gir"
+              placeholder={staff ? "Fiş kodu" : "QR kodunu gir"}
               value={demoQr}
               onChangeText={setDemoQr}
               autoCapitalize="none"
               autoCorrect={false}
+              onSubmitEditing={() => {
+                if (!pending && demoQr.trim()) void scan(manualCode(demoQr));
+              }}
             />
             <Button
-              title="Demo kodunu doğrula"
+              title={pending ? "QR doğrulanıyor…" : "Kodu doğrula"}
               disabled={pending || !demoQr.trim()}
-              onPress={() => void scan(demoQr)}
+              onPress={() => void scan(manualCode(demoQr))}
             />
-          </Card>
-        </View>
+          </View>
+        </Card>
       )}
-    </ScrollView>
+    </Page>
   );
+}
+
+// Kampüs QR kodları büyük harflidir (ECO-TREE-001); elle yazılan kodu aynı biçime getir.
+function manualCode(text: string) {
+  const code = text.trim();
+  return /^eco-/i.test(code) ? code.toUpperCase() : code;
 }

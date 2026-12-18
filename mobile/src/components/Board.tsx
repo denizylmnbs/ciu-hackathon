@@ -4,6 +4,7 @@ import { ScrollView, StyleSheet, useWindowDimensions, View } from "react-native"
 import { api } from "../api/endpoints";
 import type { Dorm, LeaderboardItem } from "../api/types";
 import { position, summary, supportsV1, type BoardData, type Scope } from "../api/preview";
+import { locale, translate } from "../i18n";
 import { colors as c } from "../theme";
 import { Coin } from "./Art";
 import {
@@ -147,7 +148,7 @@ function PublicProfile({ id }: { id: string }) {
         <Label>
           {q.data.activities
             .slice(0, 5)
-            .map((a) => a.title + " · " + new Date(a.createdAt).toLocaleDateString("tr-TR"))
+            .map((a) => translate(a.title) + " · " + new Date(a.createdAt).toLocaleDateString(locale()))
             .join("\n\n")}
         </Label>
       )}
@@ -172,7 +173,7 @@ function Deadline({ endsAt }: { endsAt: string }) {
   return (
     <Label size={13} color={c.muted}>
       Hafta bitişi ·{" "}
-      {new Date(endsAt).toLocaleString("tr-TR", {
+      {new Date(endsAt).toLocaleString(locale(), {
         timeZone: "Asia/Nicosia",
         weekday: "long",
         day: "numeric",

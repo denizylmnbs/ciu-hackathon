@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { api } from "../../src/api/endpoints";
+import { locale } from "../../src/i18n";
 import { AccessGate } from "../../src/components/AccessGate";
 import { VoucherQr } from "../../src/components/VoucherQr";
 import {
@@ -97,7 +98,7 @@ function Organizer() {
           </Label>
           <Label>
             Son güncelleme ·{" "}
-            {new Date(events.dataUpdatedAt || create.submittedAt).toLocaleTimeString("tr-TR")}
+            {new Date(events.dataUpdatedAt || create.submittedAt).toLocaleTimeString(locale())}
           </Label>
         </Card>
         {events.error && <Failure error={events.error} />}

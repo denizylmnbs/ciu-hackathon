@@ -1,10 +1,12 @@
 import { router } from "expo-router";
 import { allows } from "../../src/api/preview";
 import { useQuery } from "@tanstack/react-query";
-import { ScrollView, Text } from "react-native";
+import { ScrollView } from "react-native";
+import { Text } from "../../src/i18n";
 import { api } from "../../src/api/endpoints";
 import { useAuth } from "../../src/auth/AuthContext";
-import { Button, Card, Failure, Loading } from "../../src/components/ui";
+import { LanguageSwitch } from "../../src/components/LanguageSwitch";
+import { Button, Card, Failure, Label, Loading } from "../../src/components/ui";
 import { USE_MOCKS } from "../../src/config";
 import { colors, spacing } from "../../src/theme";
 
@@ -18,6 +20,12 @@ export default function Profile() {
       <Card>
         <Text style={{ fontWeight: "700", fontSize: 18 }}>{user?.name}</Text>
         <Text style={{ color: colors.muted }}>{user?.email}</Text>
+      </Card>
+      <Card>
+        <Label weight="heavy" style={{ marginBottom: spacing.sm }}>
+          Dil · Language
+        </Label>
+        <LanguageSwitch />
       </Card>
       {me.error && <Failure error={me.error} />}
       {!me.error && allows(me.data, "organizer") && (

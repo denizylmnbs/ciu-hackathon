@@ -12,6 +12,7 @@ Sürüm sırası ve test sonuçları [HEDEFLER.md](HEDEFLER.md) dosyasında, kur
 - `src/mocks/` demo kataloğu, puan hareketleri, ilerleme ve topluluk kuralları. Bu veriler oturum belleğinde tutulur. Gerçek API kipinde demo işlemleri kapalıdır.
 - `src/vouchers/` fiş kodundan QR matrisi üretimi. Ortak bileşenler kodu erişilebilir metin ve QR olarak gösterir.
 - `src/theme.ts` ve `src/components/` ortak renkleri, yazı tiplerini ve bileşenleri tutar. Görev, ödül, Jackpot ve Gold görselleri `assets/illustrations/` içindedir.
+- `src/i18n.tsx` Türkçe/İngilizce arayüz. Ekranlar Türkçe yazılır; İngilizce seçilince `Label`, `Button`, `Heading`, `Input` ve `src/i18n` içindeki `Text` metni sözlükten çevirir. Yeni bir metin eklerken İngilizcesini `en` sözlüğüne ekle; eksik metin Türkçe görünür. Dil seçici Profil ve giriş ekranında.
 
 ## Telefon provası
 

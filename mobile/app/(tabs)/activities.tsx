@@ -2,7 +2,8 @@ import { allows } from "../../src/api/preview";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text, translate, useLang } from "../../src/i18n";
 import { api } from "../../src/api/endpoints";
 import { taskImages } from "../../src/components/illustrations";
 import { Button, Card, Empty, ErrorText, Heading, Input, Label, Loading, Page, row, Tile } from "../../src/components/ui";
@@ -10,6 +11,7 @@ import { USE_MOCKS } from "../../src/config";
 import { colors, spacing } from "../../src/theme";
 
 export default function Activities() {
+  useLang();
   const { title } = useLocalSearchParams<{ title?: string }>();
   const [search, setSearch] = useState(title ?? "");
   useEffect(() => setSearch(title ?? ""), [title]);
@@ -76,7 +78,7 @@ export default function Activities() {
         </Card>
       ))}
       {allows(me.data,"student") && catalog.some(activity => activity.verification !== "report") &&
-        <Link href="/scan" style={{ color: colors.primary, fontWeight: "700", marginVertical: spacing.md }}>QR ekranını aç</Link>}
+        <Link href="/scan" style={{ color: colors.primary, fontWeight: "700", marginVertical: spacing.md }}>{translate("QR ekranını aç")}</Link>}
 
       {catalog.filter(a => a.verification === "report").map(activity => (
         <Card key={activity.code}>

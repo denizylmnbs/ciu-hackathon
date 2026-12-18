@@ -1,7 +1,8 @@
 import { colors } from "../theme";
 import { USE_MOCKS } from "../config";
 import { useMemo } from "react";
-import { Text, View, useWindowDimensions } from "react-native";
+import { View, useWindowDimensions } from "react-native";
+import { Text } from "../i18n";
 import { encodeVoucherQr } from "../vouchers/qr";
 
 const quietZone = 4;

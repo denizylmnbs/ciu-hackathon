@@ -7,6 +7,7 @@ import { useAuth } from "../auth/AuthContext";
 import { USE_MOCKS } from "../config";
 import { colors as c } from "../theme";
 import { CampusArt, Logo } from "./Art";
+import { LanguageSwitch } from "./LanguageSwitch";
 import { Button, ErrorText, Input, Label, panel, row, Tap } from "./ui";
 
 export function AuthForm({ register = false }: { register?: boolean }) {
@@ -58,6 +59,7 @@ export function AuthForm({ register = false }: { register?: boolean }) {
               </View>
             </View>
             <View style={{ padding: 22, gap: 14 }}>
+              <LanguageSwitch />
               <Label weight="black" size={24}>
                 {register ? "Hesap oluştur" : "Tekrar hoş geldin!"}
               </Label>

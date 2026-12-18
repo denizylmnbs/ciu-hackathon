@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { uuid } from "expo";
-import { useState } from "react";
-import { Text, View } from "react-native";
+import { useEffect, useState } from "react";
+import { View } from "react-native";
+import { locale, Text } from "../../src/i18n";
 import { api } from "../../src/api/endpoints";
 import { DormBoard, Leaderboard } from "../../src/components/Board";
 import { Coin } from "../../src/components/Art";
@@ -17,6 +18,7 @@ import {
   Page,
   row,
   Sheet,
+  StatusBanner,
   useWide,
 } from "../../src/components/ui";
 import { USE_MOCKS } from "../../src/config";
@@ -58,8 +60,29 @@ export default function Community() {
     },
   });
 
+  // Sonuç, sayfanın neresinde işlem yapılırsa yapılsın görünsün diye alt kısımda kısa süre gösterilir.
+  useEffect(() => {
+    if (action.status !== "success" && action.status !== "error") return;
+    const timer = setTimeout(() => action.reset(), 4500);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [action.status, action.submittedAt]);
+  const newBalance =
+    action.data && typeof action.data === "object" && "newBalance" in action.data
+      ? (action.data as { newBalance: number }).newBalance
+      : undefined;
+  const done =
+    action.variables?.kind === "dorm"
+      ? "Yurdun seçildi"
+      : newBalance === undefined
+        ? "İşlem tamamlandı."
+        : action.variables?.kind === "enterLottery"
+          ? `Çekilişe katıldın · Yeni bakiyen ${newBalance} EcoPoint`
+          : `Katkın eklendi · Yeni bakiyen ${newBalance} EcoPoint`;
+
   const data = query.data;
   return (
+    <View style={{ flex: 1 }}>
     <Page>
       <Heading title="Topluluk">
         {data && (
@@ -72,12 +95,6 @@ export default function Community() {
           </View>
         )}
       </Heading>
-      {action.isError && <Failure error={action.error} />}
-      {action.isSuccess && (
-        <Text accessibilityRole="alert" style={{ color: colors.primary }}>
-          İşlem tamamlandı.
-        </Text>
-      )}
       <View style={{ flexDirection: wide ? "row" : "column", gap: 24 }}>
         <View style={{ flex: wide ? 1 : undefined, gap: 18 }}>
           <Leaderboard />
@@ -154,6 +171,28 @@ export default function Community() {
                 <Label color={colors.muted} style={{ marginVertical: spacing.sm }}>
                   {draw.cost} EcoPoint
                 </Label>
+                {draw.status === "open" && "closesAt" in draw && !!draw.closesAt && (
+                  <Label size={13} color={colors.mutedStrong} style={{ marginBottom: spacing.sm }}>
+                    Kapanış ·{" "}
+                    {new Date(draw.closesAt).toLocaleString(locale(), {
+                      timeZone: "Asia/Nicosia",
+                      day: "numeric",
+                      month: "long",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                  </Label>
+                )}
+                {draw.status === "closed" && (
+                  <Label
+                    size={13}
+                    weight={draw.won ? "heavy" : "regular"}
+                    color={draw.won ? colors.primary : colors.mutedStrong}
+                    style={{ marginBottom: spacing.sm }}
+                  >
+                    {draw.won ? "Tebrikler! Ödülünü ekipten teslim al." : "Sonuçlandı · Kazanan belirlendi"}
+                  </Label>
+                )}
                 <Button
                   title={
                     draw.won
@@ -187,5 +226,15 @@ export default function Community() {
         </Sheet>
       )}
     </Page>
+      {(action.isSuccess || action.isError) && (
+        <View style={{ position: "absolute", left: 16, right: 16, bottom: 16 }}>
+          {action.isError ? (
+            <StatusBanner kind="err" title="İşlem tamamlanmadı" text={action.error.message} />
+          ) : (
+            <StatusBanner kind="ok" title={done} />
+          )}
+        </View>
+      )}
+    </View>
   );
 }
