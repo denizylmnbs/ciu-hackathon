@@ -25,7 +25,8 @@
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
-    "web": "expo start --web"
+    "web": "expo start --web",
+    "test": "tsc --ignoreConfig --target es2022 --module commonjs --skipLibCheck --outDir node_modules/.cache/ecocampus-test src/api/endpoints.ts && node --test tests/*.test.cjs"
   },
   "private": true
 }

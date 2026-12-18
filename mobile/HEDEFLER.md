@@ -7,8 +7,8 @@ Her sürümde bu dosyadan bir hedef seçilir. Uygulama ve test tamamlanınca son
 | Sürüm | Hedef | Kabul ölçütü | Durum |
 | --- | --- | --- | --- |
 | 0.1 | Geliştirme ortamı | Temiz npm kurulumu, TypeScript kontrolü ve Android/iOS JavaScript paketlemesi | Yerelde doğrulandı |
-| 0.2 | QR ve EcoPoint | Şişe teslimi ve saatlik çöp toplama. Geçersiz ve tekrarlanan tarama puanı değiştirmez. Bakiye ve geçmiş güncellenir. | Seçildi |
-| 0.3 | Fişler ve API bağlantısı | Puanla fiş al, QR göster, kullanıldı işaretle. Mevcut HTTP sözleşmesini doğrula. | Sırada |
+| 0.2 | QR ve EcoPoint | Şişe teslimi ve saatlik çöp toplama. Geçersiz ve tekrarlanan tarama puanı değiştirmez. Bakiye ve geçmiş güncellenir. | Yerelde doğrulandı |
+| 0.3 | Fişler ve API bağlantısı | Puanla fiş al, QR göster, kullanıldı işaretle. Mevcut HTTP sözleşmesini doğrula. | Seçildi |
 | 0.4 | Kampüs aktiviteleri | Kutu, kapak, pil ve ağaç dikme için ortak tarama. Oda, takas ve arıza için doğrulama akışının mobil demosu. | Sırada |
 | 0.5 | Kişisel ilerleme | Eco Jackpot, Eco Streak ve Eco Level aynı doğrulanmış aktivite akışından beslenir. | Sırada |
 | 0.6 | Ortak hedefler | Eco Sponsor, Eco Lottery ve Dorm Wars mobil demosu. Uçtan uca kontrol ve PR. | Sırada |
@@ -31,3 +31,9 @@ Mobil uygulama `docs/API.md` sözleşmesini izler. Puan hesabını, tekrar önle
 - React ile eşleşen `react-dom@19.3.0` sabitlendi. Önceki kilit dosyası kurulumda 19.3.1 için React eş bağımlılık hatası veriyordu.
 - Windows'ta `npm ci`, `npx tsc --noEmit` ve Android/iOS Expo export başarılı. Paketleme cihaz testi yerine geçmez. npm kurulum çıktısında 3 orta seviyeli uyarı raporlandı.
 - Sonraki adım QR ve EcoPoint demo akışı.
+
+### 0.2 — QR ve EcoPoint
+
+- QR ekranı tek tarama isteği yapıyor; demo girişi ve kamera aynı `api.scan` yolunu kullanıyor. Demo katalogunda plastik şişe teslimi ve saatlik çöp toplama var.
+- Demo servisi geçersiz ve daha önce kullanılan kodu reddediyor. Başarılı tarama bakiye ve geçmiş sorgularını yeniliyor. Demo verisi uygulama oturumu boyunca bellekte tutuluyor.
+- `npm test` 2/2, `npx tsc --noEmit` başarılı. Gerçek kamera ve kampüs QR provası sonraki entegrasyon adımında yapılacak.

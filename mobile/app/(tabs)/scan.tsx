@@ -1,49 +1,103 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { CameraView, useCameraPermissions } from "expo-camera";
-import { useState } from "react";
-import { Text, View } from "react-native";
+import { useFocusEffect } from "expo-router";
+import { useCallback, useRef, useState } from "react";
+import { ScrollView, Text, View } from "react-native";
 import { api } from "../../src/api/endpoints";
-import { Button, ErrorText } from "../../src/components/ui";
+import { Button, Card, ErrorText, Input } from "../../src/components/ui";
+import { USE_MOCKS } from "../../src/config";
 import { colors, spacing } from "../../src/theme";
 
-// QR okut → POST /activities/scan → kazanılan puanı göster.
 export default function Scan() {
   const [permission, requestPermission] = useCameraPermissions();
-  const [busy, setBusy] = useState(false);
+  const [cameraOpen, setCameraOpen] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [demoQr, setDemoQr] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const qc = useQueryClient();
+  const locked = useRef(false);
+  const client = useQueryClient();
 
-  if (!permission) return null;
-  if (!permission.granted) {
-    return (
-      <View style={{ flex: 1, justifyContent: "center", padding: spacing.lg }}>
-        <Text style={{ marginBottom: spacing.md }}>QR okutmak için kamera izni gerekli.</Text>
-        <Button title="İzin ver" onPress={requestPermission} />
-      </View>
-    );
-  }
+  useFocusEffect(useCallback(() => () => setCameraOpen(false), []));
 
-  const onScanned = async ({ data }: { data: string }) => {
-    if (busy) return;                 // aynı QR'ı arka arkaya okumasın
-    setBusy(true); setError(""); setMessage("");
+  const openCamera = async () => {
+    setError("");
     try {
-      const r = await api.scan(data);
-      setMessage(`+${r.awarded} EcoPoint kazandın! (${r.activity.title})`);
-      qc.invalidateQueries({ queryKey: ["me"] });
-      qc.invalidateQueries({ queryKey: ["history"] });
-    } catch (e) { setError((e as Error).message); }
+      const current = permission?.granted ? permission : await requestPermission();
+      if (!current.granted) {
+        setError("QR okutmak için kamera izni gerekli. İzni telefon ayarlarından açabilirsin.");
+        return;
+      }
+      setCameraOpen(true);
+    } catch {
+      setError("Kamera açılamadı. Tekrar dene.");
+    }
+  };
+
+  const scan = async (data: string) => {
+    if (locked.current) return;
+    locked.current = true;
+    setPending(true);
+    setCameraOpen(false);
+    setError("");
+    setMessage("");
+    try {
+      const result = await api.scan(data);
+      setMessage(`+${result.awarded} EcoPoint kazandın · ${result.activity.title}`);
+      await Promise.all([
+        client.invalidateQueries({ queryKey: ["me"] }),
+        client.invalidateQueries({ queryKey: ["history"] }),
+      ]);
+    } catch (cause) {
+      setError((cause as Error).message);
+    } finally {
+      locked.current = false;
+      setPending(false);
+    }
   };
 
   return (
-    <View style={{ flex: 1 }}>
-      <CameraView style={{ flex: 1 }} barcodeScannerSettings={{ barcodeTypes: ["qr"] }}
-        onBarcodeScanned={busy ? undefined : onScanned} />
-      <View style={{ padding: spacing.md, backgroundColor: colors.bg }}>
-        {!!message && <Text style={{ color: colors.primary, fontWeight: "700", fontSize: 18 }}>{message}</Text>}
-        {!!error && <ErrorText msg={error} />}
-        {busy && <Button title="Tekrar tara" onPress={() => { setBusy(false); setMessage(""); setError(""); }} />}
-      </View>
-    </View>
+    <ScrollView contentContainerStyle={{ padding: spacing.md, backgroundColor: colors.bg, flexGrow: 1 }}>
+      {cameraOpen ? (
+        <Card>
+          <View style={{ height: 280, marginBottom: spacing.md, overflow: "hidden" }}>
+            <CameraView
+              style={{ flex: 1 }}
+              barcodeScannerSettings={{ barcodeTypes: ["qr"] }}
+              onBarcodeScanned={({ data }) => void scan(data)}
+              onMountError={() => {
+                setCameraOpen(false);
+                setError("Kamera açılamadı. Tekrar dene.");
+              }}
+            />
+          </View>
+          <Button title="Kamerayı kapat" variant="ghost" onPress={() => setCameraOpen(false)} />
+        </Card>
+      ) : (
+        <Button title={pending ? "QR doğrulanıyor…" : "Kamerayı aç"} disabled={pending} onPress={() => void openCamera()} />
+      )}
+      {!!message && <Text accessibilityRole="alert" style={{ color: colors.primary, marginVertical: spacing.md, fontWeight: "700" }}>{message}</Text>}
+      {!!error && <ErrorText msg={error} />}
+      {USE_MOCKS && (
+        <View style={{ marginTop: spacing.md }}>
+          <Card>
+            <Text style={{ color: colors.text, fontWeight: "700", marginBottom: spacing.sm }}>Demo QR kodu</Text>
+            <Text style={{ color: colors.muted, marginBottom: spacing.md }}>ECO-RECYCLE-001 veya ECO-CLEANUP-001</Text>
+            <Input
+              placeholder="QR kodunu gir"
+              value={demoQr}
+              onChangeText={setDemoQr}
+              autoCapitalize="characters"
+              autoCorrect={false}
+            />
+            <Button
+              title="Demo kodunu doğrula"
+              disabled={pending || !demoQr.trim()}
+              onPress={() => void scan(demoQr)}
+            />
+          </Card>
+        </View>
+      )}
+    </ScrollView>
   );
 }
