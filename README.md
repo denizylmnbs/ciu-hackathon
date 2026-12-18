@@ -35,5 +35,7 @@ docs/      Ürün, mimari, API sözleşmesi, görev listesi
 5. PR'ı 1 kişi bakıp merge etsin, uzun review yok. Çakışmayı azaltmak için herkes kendi klasöründe çalışır.
 6. Saat 14:00 sonrası yeni özellik yok, sadece bug fix + sunum.
 
+AI ajanları için kurallar: [`AGENTS.md`](AGENTS.md) (Claude Code için `CLAUDE.md` aynısını içe aktarır).
+
 Detaylar: [`docs/PRODUCT.md`](docs/PRODUCT.md) · [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) ·
 [`docs/API.md`](docs/API.md) · [`docs/TASKS.md`](docs/TASKS.md)
