@@ -26,6 +26,20 @@ select id, location, description from public.reports where status = 'pending';
 select public.review_report('<bildirim-uuid>', true);
 ```
 
+### Operatör komutları
+
+SQL Editor yerine sunucu bilgisayarında `backend/` içinden çalıştırılabilir. Çekiliş komutu için önce Supabase SQL Editor'da `supabase/migrations/0005_operator.sql` dosyasını bir kez çalıştır.
+
+```bash
+npm run op -- reports              # bekleyen arıza bildirimleri
+npm run op -- approve <bildirim-id> # onayla, puanı yaz
+npm run op -- reject <bildirim-id>  # reddet
+npm run op -- lotteries            # çekilişler, katılımcı sayısı, kazanan
+npm run op -- draw matara          # açık çekilişi şimdi kapat, kazananı seç (geri alınamaz)
+```
+
+Canlı çekiliş: öğrenci telefondan çekilişe katılır, `draw` çalıştırılır, Topluluk sekmesi yenilenir. Kazanan tüm katılımcılar arasından rastgele seçilir; demo verisindeki öğrenciler de katılımcıdır.
+
 ## Kontroller
 
 - Lokal PostgreSQL test veritabanında migration'lardan sonra `psql -v ON_ERROR_STOP=1 -f supabase/test_game.sql` çalıştır. Test, geçici kayıtları geri alır.

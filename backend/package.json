@@ -7,6 +7,7 @@
     "start": "tsx --env-file=.env src/server.ts",
     "seed": "tsx --env-file=.env src/seed.ts",
     "seed:demo": "tsx --env-file=.env src/demo.ts",
+    "op": "tsx --env-file=.env src/operator.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
