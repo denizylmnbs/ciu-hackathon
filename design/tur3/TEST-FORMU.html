@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EcoCampus · Tur 3 kullanılabilirlik test formu</title>
+<link rel="stylesheet" href="assets/font/nunito-sans.css">
+<style>
+  :root { --p: #087950; --d: #06583f; --t: #162f27; --m: #5b6b65; --b: #e1e9e3; --bg: #f6f8f5; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Nunito Sans", system-ui, sans-serif; color: var(--t); background: var(--bg); font-size: 14px; }
+  header { background: #fff; border-bottom: 1px solid var(--b); padding: 16px 20px; display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; position: sticky; top: 0; z-index: 2; }
+  h1 { font-size: 20px; margin: 0; font-weight: 900; color: var(--d); flex: 1 1 260px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 10px; }
+  .meta label { display: flex; flex-direction: column; font-size: 12px; font-weight: 800; color: var(--m); gap: 3px; }
+  input, textarea, select { font: inherit; border: 1.5px solid #c9d4ce; border-radius: 10px; padding: 6px 8px; background: #fff; color: var(--t); min-height: 38px; }
+  textarea { width: 100%; min-height: 64px; resize: vertical; }
+  .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  button { font: inherit; font-weight: 800; border: 0; border-radius: 10px; padding: 8px 14px; min-height: 40px; background: var(--p); color: #fff; cursor: pointer; }
+  button.line { background: #fff; color: var(--t); border: 1.5px solid #c9d4ce; }
+  main { padding: 16px 20px 60px; }
+  .note { background: #fff4d6; color: #8a5300; border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; line-height: 1.45; }
+  .sum { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .sum span { background: #fff; border: 1px solid var(--b); border-radius: 99px; padding: 4px 12px; font-weight: 900; }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; background: #fff; border: 1px solid var(--b); border-radius: 14px; overflow: hidden; }
+  th, td { text-align: left; vertical-align: top; padding: 10px; border-bottom: 1px solid var(--b); }
+  th { background: #eef4f0; font-size: 12px; text-transform: uppercase; letter-spacing: .3px; position: sticky; top: 0; }
+  td.g { font-weight: 900; font-size: 15px; min-width: 200px; }
+  td small { display: block; color: var(--m); font-weight: 800; margin-top: 4px; }
+  td.s { min-width: 130px; } td.o { min-width: 220px; }
+  tr.prova td { background: var(--bg); font-weight: 900; color: var(--d); font-size: 13px; }
+  tr[data-s="Geçti"] td.s select { background: #e3f6eb; border-color: var(--p); }
+  tr[data-s="Kaldı"] td.s select { background: #fdecec; border-color: #b83333; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 900; border-radius: 99px; padding: 2px 8px; background: #eef2ef; color: #4b5a55; }
+  .tag.k { background: #fdecec; color: #b83333; } .tag.y { background: #fff4d6; color: #8a5300; }
+  @media print { header { position: static; } button, .btns { display: none; } th { position: static; } body { background: #fff; font-size: 11px; } textarea { border: 1px solid #999; min-height: 40px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>EcoCampus · Tur 3 kullanılabilirlik ve iki telefon provası</h1>
+  <div class="meta">
+    <label>Tarih<input id="m-tarih" type="date"></label>
+    <label>Gözlemci<input id="m-gozlemci" placeholder="Ad"></label>
+    <label>Katılımcı kodu<input id="m-katilimci" placeholder="P1 (gerçek ad yazma)"></label>
+    <label>Cihazlar<input id="m-cihaz" placeholder="Android 360 px, iPhone 390 px"></label>
+    <label>Uygulama / sunucu sürümü<input id="m-surum" placeholder="commit veya build"></label>
+  </div>
+  <div class="btns"><button id="csv">CSV indir</button><button class="line" onclick="window.print()">Yazdır</button><button class="line" id="clear">Formu temizle</button></div>
+</header>
+<main>
+  <div class="note"><b>Önemli:</b> Bu form gerçek cihaz ve test sunucusu ile doldurulur. Sonuç sütunu başta <b>Denenmedi</b>'dir; yapılmayan görevi Geçti yapma. Prototipteki otomatik kontrol saha testinin yerine geçmez. Gerçek ad, e-posta, şifre, fiş kodu yazma; katılımcıya kod ver (P1, P2…). Görev cümlesini katılımcıya aynen oku; düğmenin yerini söyleme. Yazılanlar yalnız bu tarayıcıda saklanır.</div>
+  <div class="sum" id="sum"></div>
+  <table>
+    <thead><tr><th>Görev</th><th>Rol</th><th>Ön koşul</th><th>Adımlar (gözlemci)</th><th>Beklenen</th><th>Gözlenen</th><th>Sonuç</th><th>Önem</th><th>Sorumlu</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+</main>
+<script src="test/gorevler.js"></script>
+<script>
+  const KEY = "ecocampus-tur3-test-formu";
+  const saved = JSON.parse(localStorage.getItem(KEY) || "{}");
+  saved.rows = saved.rows || {}; saved.meta = saved.meta || {};
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const tb = document.getElementById("rows");
+  let last = "";
+  GOREVLER.forEach((g) => {
+    if (g.prova !== last) { last = g.prova; tb.insertAdjacentHTML("beforeend", `<tr class="prova"><td colspan="9">Prova ${esc(g.prova)}</td></tr>`); }
+    const r = saved.rows[g.id] || {};
+    const st = r.sonuc || "Denenmedi";
+    tb.insertAdjacentHTML("beforeend", `<tr data-id="${g.id}" data-s="${st}">
+      <td class="g">${esc(g.gorev)}<small>${g.id}</small></td><td>${esc(g.rol)}</td><td>${esc(g.onKosul)}</td><td>${esc(g.adimlar)}</td><td>${esc(g.beklenen)}</td>
+      <td class="o"><textarea aria-label="${g.id} gözlenen" data-f="gozlenen">${esc(r.gozlenen || "")}</textarea></td>
+      <td class="s"><select aria-label="${g.id} sonuç" data-f="sonuc">${["Denenmedi", "Geçti", "Kaldı"].map((x) => `<option ${x === st ? "selected" : ""}>${x}</option>`).join("")}</select></td>
+      <td><span class="tag ${g.onem === "Kritik" ? "k" : g.onem === "Yüksek" ? "y" : ""}">${esc(g.onem)}</span></td><td>${esc(g.sorumlu)}</td></tr>`);
+  });
+  document.querySelectorAll(".meta input").forEach((i) => { i.value = saved.meta[i.id] || ""; i.addEventListener("input", () => { saved.meta[i.id] = i.value; save(); }); });
+  tb.addEventListener("input", (e) => {
+    const tr = e.target.closest("tr[data-id]"); if (!tr) return;
+    const r = saved.rows[tr.dataset.id] || (saved.rows[tr.dataset.id] = {});
+    r[e.target.dataset.f] = e.target.value;
+    if (e.target.dataset.f === "sonuc") tr.dataset.s = e.target.value;
+    save();
+  });
+  function save() { localStorage.setItem(KEY, JSON.stringify(saved)); summary(); }
+  function summary() {
+    const c = { Geçti: 0, Kaldı: 0, Denenmedi: 0 };
+    GOREVLER.forEach((g) => c[(saved.rows[g.id] || {}).sonuc || "Denenmedi"]++);
+    document.getElementById("sum").innerHTML = `<span>Toplam ${GOREVLER.length}</span><span>Geçti ${c["Geçti"]}</span><span>Kaldı ${c["Kaldı"]}</span><span>Denenmedi ${c["Denenmedi"]}</span>`;
+  }
+  document.getElementById("csv").onclick = () => {
+    const q = (s) => `"${String(s == null ? "" : s).replace(/"/g, '""')}"`;
+    const head = ["Kimlik", "Prova", "Görev", "Rol", "Ön koşul", "Adımlar", "Beklenen", "Gözlenen", "Sonuç", "Önem", "Sorumlu"];
+    const lines = [Object.entries(saved.meta).map(([k, v]) => `${k.slice(2)}: ${v}`).join(" | "), head.map(q).join(";")];
+    GOREVLER.forEach((g) => { const r = saved.rows[g.id] || {}; lines.push([g.id, g.prova, g.gorev, g.rol, g.onKosul, g.adimlar, g.beklenen, r.gozlenen || "", r.sonuc || "Denenmedi", g.onem, g.sorumlu].map(q).join(";")); });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["\ufeff" + lines.join("\n")], { type: "text/csv;charset=utf-8" }));
+    a.download = "ecocampus-tur3-test-sonuclari.csv"; a.click();
+  };
+  document.getElementById("clear").onclick = () => { if (confirm("Formdaki tüm gözlemler silinsin mi?")) { localStorage.removeItem(KEY); location.reload(); } };
+  summary();
+</script>
+</body>
+</html>
