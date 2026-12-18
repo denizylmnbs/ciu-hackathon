@@ -2,6 +2,9 @@ import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { View } from "react-native";
 import { api } from "../../src/api/endpoints";
+import type { HistoryItem } from "../../src/api/types";
+import { ActivityTile, DemoTaskTile, RewardTile } from "../../src/components/CatalogTiles";
+import { USE_MOCKS } from "../../src/config";
 import { locale } from "../../src/i18n";
 import {
   Action,
@@ -19,6 +22,23 @@ import { colors as c } from "../../src/theme";
 
 export default function History() {
   const history = useQuery({ queryKey: ["history"], queryFn: api.history });
+  const rewards = useQuery({ queryKey: ["rewards"], queryFn: api.rewards });
+  const activities = useQuery({ queryKey: ["activities"], queryFn: api.activities });
+  const demo = useQuery({ queryKey: ["demo-tasks"], queryFn: api.demoActivities, enabled: USE_MOCKS });
+
+  // Geçmişte tür kodu yerine işlem anındaki katalog başlığı saklanıyor.
+  function movementTile({ reason, delta }: HistoryItem) {
+    if (delta <= 0) {
+      const reward = rewards.data?.find((item) => item.title === reason);
+      return reward ? <RewardTile type={reward.type} /> : <Tile name="ticket-outline" tint="purple" />;
+    }
+    if (reason.startsWith("Eco Streak")) return <Tile name="fire" tint="orange" />;
+    const activity = activities.data?.find((item) => item.title === reason);
+    if (activity) return <ActivityTile {...activity} />;
+    const task = demo.data?.tasks.find((item) => item.title === reason);
+    return task ? <DemoTaskTile code={task.code} /> : <Tile name="sprout" />;
+  }
+
   return (
     <Page narrow>
       <Heading title="Puan geçmişi">
@@ -34,10 +54,7 @@ export default function History() {
         <View style={{ ...panel, gap: 20 }}>
           {history.data.map((h) => (
             <View key={h.id} style={row}>
-              <Tile
-                name={h.delta > 0 ? "sprout" : "ticket-outline"}
-                tint={h.delta > 0 ? "green" : "purple"}
-              />
+              {movementTile(h)}
               <View style={{ flex: 1, gap: 3 }}>
                 <Label weight="heavy">{h.reason}</Label>
                 <Label color={c.muted} size={13}>

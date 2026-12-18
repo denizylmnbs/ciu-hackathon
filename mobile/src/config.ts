@@ -1,4 +1,7 @@
-export const USE_MOCKS = false;
+// Expo substitutes the public build flag at bundle time. Never enable via URL.
+// @ts-ignore Node types aren't part of the standalone API tests.
+export const JURY = process.env.EXPO_PUBLIC_JURY === "1";
+export const USE_MOCKS = JURY;
 
 // API adresi, öncelik sırasıyla:
 // 1. EXPO_PUBLIC_API_URL (ör. `EXPO_PUBLIC_API_URL=http://192.168.1.20:3000/api npx expo start`)
@@ -29,4 +32,4 @@ function webHost(): string | undefined {
 const fromEnv: string | undefined = typeof process === "undefined" ? undefined : process.env.EXPO_PUBLIC_API_URL;
 const host = devServerHost() ?? webHost();
 
-export const API_URL = fromEnv || (host ? `http://${host}:3000/api` : FALLBACK_API_URL);
+export const API_URL = JURY ? "https://demo.invalid/api" : fromEnv || (host ? `http://${host}:3000/api` : FALLBACK_API_URL);

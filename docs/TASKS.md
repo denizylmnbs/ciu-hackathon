@@ -24,3 +24,6 @@
 - Mobil iskelet hazır ve mock veriyle çalışıyor; plan: `mobile/PLAN.md`. Alp ilk iş telefonda açıp doğrular.
 - Ali kod yazmıyor: tasarımı (renk, font, logo, ekran taslağı) `design/`'a koyar, Alp `theme.ts`'e işler.
 - Backend (Deniz) ve mobil (Alp) arasında tek bağ `docs/API.md`.
+
+- [x] Oda bazında aylık sayaç farkı, toplu EcoPoint ve öğrenci ekranı.
+- [ ] Gerçek yurt listeleri ve sayaç verilerini yetkili kaynaktan aktar.

@@ -1,6 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError } from "../../src/api/client";
-import { uuid } from "expo";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { locale, Text } from "../../src/i18n";
@@ -13,7 +12,6 @@ import {
   Failure,
   Heading,
   Icon,
-  Input,
   Label,
   Loading,
   Page,
@@ -26,7 +24,6 @@ import { USE_MOCKS } from "../../src/config";
 import { colors, spacing } from "../../src/theme";
 
 type Action =
-  | { kind: "contribute"; goalId: string; amount: number }
   | { kind: "enterLottery"; id: string }
   | { kind: "dorm"; id: string };
 
@@ -34,20 +31,12 @@ export default function Community() {
   const wide = useWide();
   const client = useQueryClient();
   const [selection, setSelection] = useState<{ id: string; name: string } | null>(null);
-  const [amounts, setAmounts] = useState<Record<string, string>>({});
   const me = useQuery({ queryKey: ["me"], queryFn: api.me });
   const query = useQuery({ queryKey: ["community"], queryFn: api.community });
-  const [requests] = useState(() => new Map<string, string>());
   const action = useMutation({
     mutationFn: async (input: Action) => {
       if (input.kind === "dorm") return api.chooseDorm(input.id);
-      if (input.kind === "enterLottery") return api.enterLottery(input.id);
-      const key = `${input.goalId}:${input.amount}`;
-      const requestId = requests.get(key) ?? uuid.v4();
-      requests.set(key, requestId);
-      const result = await api.contribute(input.goalId, input.amount, requestId);
-      requests.delete(key);
-      return result;
+      return api.enterLottery(input.id);
     },
     onError: (e) => {
       if (e instanceof ApiError && e.error === "dorm_locked") {
@@ -55,10 +44,7 @@ export default function Community() {
         void client.invalidateQueries({ queryKey: ["competition"] });
       }
     },
-    onSuccess: (_, input) => {
-      if (input.kind === "contribute") {
-        setAmounts((previous) => ({ ...previous, [input.goalId]: "" }));
-      }
+    onSuccess: () => {
       return Promise.all([
         client.invalidateQueries({ queryKey: ["me"] }),
         client.invalidateQueries({ queryKey: ["history"] }),
@@ -84,9 +70,7 @@ export default function Community() {
       ? "Yurdun seçildi"
       : newBalance === undefined
         ? "İşlem tamamlandı."
-        : action.variables?.kind === "enterLottery"
-          ? `Çekilişe katıldın · Yeni bakiyen ${newBalance} EcoPoint`
-          : `Katkın eklendi · Yeni bakiyen ${newBalance} EcoPoint`;
+        : `Çekilişe katıldın · Yeni bakiyen ${newBalance} EcoPoint`;
 
   const data = query.data;
   return (
@@ -127,48 +111,6 @@ export default function Community() {
         </View>
         {data && (
           <View style={{ flex: wide ? 1 : undefined, gap: 10 }}>
-            <Label size={19} weight="black">
-              Eco Sponsor
-            </Label>
-            {data.goals.map((goal) => {
-              const remaining = goal.target - goal.raised;
-              const amount = Number(amounts[goal.id]);
-              return (
-                <Card key={goal.id}>
-                  <Label weight="heavy">{goal.title}</Label>
-                  <Label color={colors.muted} style={{ marginVertical: spacing.sm }}>
-                    {goal.raised} / {goal.target} EcoPoint
-                  </Label>
-                  {remaining > 0 ? (
-                    <View style={{ gap: spacing.sm }}>
-                      <Input
-                        accessibilityLabel={`${goal.title} katkı miktarı`}
-                        placeholder="Katkı miktarı"
-                        keyboardType="number-pad"
-                        value={amounts[goal.id] ?? ""}
-                        maxLength={4}
-                        onChangeText={(value) =>
-                          setAmounts((previous) => ({ ...previous, [goal.id]: value }))
-                        }
-                      />
-                      <Button
-                        title="Katkı yap"
-                        disabled={
-                          action.isPending ||
-                          !Number.isSafeInteger(amount) ||
-                          amount < 1 ||
-                          amount > remaining
-                        }
-                        onPress={() => action.mutate({ kind: "contribute", goalId: goal.id, amount })}
-                      />
-                    </View>
-                  ) : (
-                    <Text style={{ color: colors.primary }}>Hedef tamamlandı</Text>
-                  )}
-                </Card>
-              );
-            })}
-
             <Label size={19} weight="black">
               Eco Lottery
             </Label>

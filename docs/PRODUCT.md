@@ -82,3 +82,6 @@ Eco Jackpot, Eco Streak, Eco Level, Dorm Wars, Eco Sponsor ve Eco Lottery kurall
 
 ## Kapsam dışı
 İşletme paneli, gerçek ödeme, push bildirim, çoklu kampüs.
+
+### Yurt odası elektriği
+Kapanmış ayın son sayaç değerinden ilk değer çıkarılır. Oda toplamı 100 kWh altında kalırsa kayıtlı her öğrenci 50 EcoPoint kazanır. Eşikte ödül yoktur. Yurt yönetimi sınırı ve puanı dönem kaydında değiştirebilir.

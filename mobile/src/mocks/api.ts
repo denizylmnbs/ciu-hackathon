@@ -4,17 +4,23 @@ import type { Access, Scope } from "../api/preview";
 import { ranked, weekEnd } from "./week";
 import type { Activity, HistoryItem, Voucher, Me, Competition, CampusEvent } from "../api/types";
 import { demoQrs, demoTasks, mockHistory, mockLeaderboard, mockRewards, mockUser } from "./data";
-import { createGoals, createDemoCommunity } from "./community";
+import { createDemoCommunity } from "./community";
 import { campusDay, createDemoProgress } from "./progress";
 
-export function createMockApi(now = Date.now) {
+export function createMockApi(now = Date.now, jury = false) {
   const seedTime = now();
   const seedWeek = weekEnd(seedTime);
   let accountSerial = 100;
   const uuid = (group: number, n: number) => group + "0000000-0000-4000-8000-" + String(n).padStart(12, "0");
   const activities = new Map(Object.entries(demoQrs));
-  const goals = createGoals();
   const rewards = mockRewards.map((reward) => ({ ...reward }));
+  const eligible = [...activities.values()].filter(a => !jury || a.code !== "cleanup");
+  const opening = mockHistory(seedTime);
+  if (jury) {
+    const meal = rewards.find(r => r.type === "yemek")!;
+    const cleanup = [...activities.values()].find(a => a.code === "cleanup")!;
+    opening[0].delta = meal.cost - cleanup.points;
+  }
   const events = new Map<
     string,
     {
@@ -50,25 +56,29 @@ export function createMockApi(now = Date.now) {
     const result = {
       user: { id, email, name },
       publicId: uuid(5, n),
-      dorm: null as string | null,
+      settled: false,
+      dorm: jury && email === "a@example.test" ? uuid(6, 1) : null as string | null,
       read: new Set<string>(),
       access: roles.get(email),
-      history: mockHistory(now()),
+      history: jury ? opening.map(item => ({ ...item })) : mockHistory(now()),
       vouchers: [] as Voucher[],
       scanned: new Map<string, number>(),
-      progress: createDemoProgress([...activities.values()]),
+      progress: createDemoProgress(eligible),
       submissions: new Map<string, { note: string; status: "pending" | "approved" }>(),
       verified: [] as { title: string; time: number; points: number }[],
       community: createDemoCommunity(
         { balance, debit: (amount, reason) => addMovement(-amount, reason) },
-        goals,
       ),
     };
     return result;
   }
   function select(address: string, name = mockUser.name) {
     const email = address.trim().toLowerCase();
-    const result = accounts.get(email) ?? account(email, name);
+    const result = accounts.get(email) ?? account(email, jury ? ({
+      "a@example.test": "Deniz Kaya",
+      "organizer@example.test": "Ada Yılmaz",
+      "staff@example.test": "Emre Aydın",
+    } as Record<string, string>)[email] ?? name : name);
     accounts.set(email, result);
     return result;
   }
@@ -203,6 +213,24 @@ export function createMockApi(now = Date.now) {
         throw new ApiError("email_taken", "Bu hesap zaten kayıtlı.", 409);
       current = select(email, name);
       return { token: "mock-token", user: current.user };
+    },
+    async energy() {
+      if (!jury || current.user.email !== "a@example.test") return { room: null };
+      const start = 1240, end = 1312, threshold = 100, points = 50;
+      const date = new Date(now());
+      date.setUTCDate(1);
+      date.setUTCMonth(date.getUTCMonth() - 1);
+      return { room: { dorm: "Kuzey Yurdu", number: "204", residents: 3,
+        month: date.toISOString().slice(0, 10), start, end, used: end - start,
+        threshold, points, awarded: current.settled ? points : 0 } };
+    },
+    async closeMonth() {
+      const account = current;
+      const { room } = await this.energy();
+      if (account === current && room && !current.settled && room.used < room.threshold) {
+        current.settled = true;
+        addMovement(room.points, "Oda enerji tasarrufu");
+      }
     },
     async me(): Promise<Me> {
       return {
@@ -357,9 +385,6 @@ export function createMockApi(now = Date.now) {
         contribution: current.dorm ? weekly() : 0,
         endsAt: new Date(weekEnd(now())).toISOString(),
       };
-    },
-    async contributeToDemoGoal(goalId: string, amount: number) {
-      current.community.contribute(goalId, amount);
     },
     async enterDemoLottery() {
       current.community.enterLottery();

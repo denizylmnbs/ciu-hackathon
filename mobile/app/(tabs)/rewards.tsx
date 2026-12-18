@@ -8,8 +8,8 @@ import { Text, translate, useLang } from "../../src/i18n";
 import { api } from "../../src/api/endpoints";
 import type { Reward } from "../../src/api/types";
 import { Coin } from "../../src/components/Art";
-import { rewardImages, voucherImage } from "../../src/components/illustrations";
-import { Button, Card, Empty, ErrorText, Heading, Label, Loading, row, Sheet, Tile } from "../../src/components/ui";
+import { RewardTile } from "../../src/components/CatalogTiles";
+import { Button, Card, Empty, ErrorText, Heading, Label, Loading, row, Sheet } from "../../src/components/ui";
 import { colors, spacing } from "../../src/theme";
 
 export default function Rewards() {
@@ -19,7 +19,10 @@ export default function Rewards() {
     </AccessGate>
   );
 }
+import { useGuide } from "../../src/jury/Jury";
+import { Coach } from "../../src/components/ui";
 function StudentView() {
+  const { live, jury, t } = useGuide();
   useLang();
   const client = useQueryClient();
   const [selected, select] = useState<Reward>();
@@ -35,7 +38,9 @@ function StudentView() {
     onError: (error) => {
       if (error instanceof ApiError && error.uncertain) void client.invalidateQueries();
     },
-    onSuccess: async () => {
+    onSuccess: async (result) => {
+      if (live?.stage === "reward" && selected?.type === "yemek")
+        jury?.setLive({ ...live, stage: "voucher", code: result.voucher.code });
       select(undefined);
       await Promise.all([
         client.invalidateQueries({ queryKey: ["me"] }),
@@ -73,9 +78,11 @@ function StudentView() {
           <Text accessibilityRole="alert" style={{ color: colors.primary, marginBottom: spacing.sm }}>
             Fiş alındı · Kalan bakiye {redeem.data.newBalance} EcoPoint
           </Text>
-          <Link href="/vouchers" style={{ color: colors.primary, fontWeight: "700" }}>
+          <Coach hint={live?.stage === "voucher" ? t("Open your new voucher.", "Yeni fişini aç.") : undefined}>
+          <Link href="/vouchers" style={{ color: colors.primary, fontWeight: "700", padding: 10 }}>
             {translate("Fişlerime git")}
           </Link>
+          </Coach>
         </Card>
       )}
       <FlatList
@@ -89,11 +96,7 @@ function StudentView() {
           return (
           <Card>
             <View style={{ ...row, marginBottom: spacing.md }}>
-              <Tile
-                name="ticket-outline"
-                tint={item.type === "yemek" ? "orange" : "blue"}
-                image={rewardImages[item.type] ?? voucherImage}
-              />
+              <RewardTile type={item.type} />
               <View style={{ flex: 1 }}>
                 <Label weight="heavy" size={16}>
                   {item.title}
@@ -109,6 +112,7 @@ function StudentView() {
                 redeem.reset();
                 select(item);
               }}
+              hint={live?.stage === "reward" && item.type === "yemek" ? t("Choose the meal voucher.", "Yemek fişini seç.") : undefined}
               disabled={redeem.isPending || item.stock <= 0 || short > 0}
             />
           </Card>
@@ -133,6 +137,7 @@ function StudentView() {
             />
           )}
           <Button
+            hint={live?.stage === "reward" && selected.type === "yemek" ? t("Confirm to spend your EcoPoints.", "EcoPoint harcamasını onayla.") : undefined}
             title={redeem.isPending ? "Alınıyor…" : "Satın almayı onayla"}
             disabled={redeem.isPending || (redeem.error instanceof ApiError && redeem.error.uncertain)}
             onPress={() => {

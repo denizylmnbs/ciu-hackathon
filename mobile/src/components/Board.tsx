@@ -6,15 +6,16 @@ import { useClock, useForeground } from "./visibility";
 import { api } from "../api/endpoints";
 import type { Dorm, LeaderboardItem } from "../api/types";
 import { position, summary, supportsV1, type BoardData, type Scope } from "../api/preview";
-import { locale, translate } from "../i18n";
-import { colors as c } from "../theme";
-import { Coin } from "./Art";
+import { locale, useLang } from "../i18n";
+import { colors as c, radius, spacing } from "../theme";
+import { Coin, ProfileLandscape } from "./Art";
 import { medalImages, trophyImage } from "./illustrations";
 import {
   Action,
   between,
   Empty,
   Failure,
+  Icon,
   Label,
   Loading,
   panel,
@@ -102,7 +103,7 @@ function Avatar({ name, large = false }: { name: string; large?: boolean }) {
     .map((part) => part[0])
     .join("")
     .toLocaleUpperCase("tr");
-  const size = large ? 84 : 34;
+  const size = large ? 80 : 34;
   return (
     <View
       style={{
@@ -112,10 +113,12 @@ function Avatar({ name, large = false }: { name: string; large?: boolean }) {
         borderRadius: size / 2,
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: c.infoBg,
+        backgroundColor: large ? c.pale : c.infoBg,
+        borderColor: c.card,
+        borderWidth: large ? 4 : 0,
       }}
     >
-      <Label weight="black" size={large ? 28 : 13} color={c.info}>
+      <Label weight="black" size={large ? 28 : 13} color={large ? c.dark : c.info} lines={1} fit>
         {initials}
       </Label>
     </View>
@@ -139,36 +142,55 @@ function StudentRow({ item, mine }: { item: LeaderboardItem; mine: boolean }) {
   );
 }
 
-function PublicProfile({ id }: { id: string }) {
+function PublicProfile({ id, rank }: { id: string; rank?: number }) {
+  useLang();
   const q = useQuery({ queryKey: ["publicProfile", id], queryFn: () => api.profile(id) });
   if (q.error) return <Failure error={q.error} />;
   if (!q.data) return <Loading />;
+  const { name, points, activities } = q.data;
+  const recent = activities.slice(0, 5);
   return (
     <>
-      <Avatar name={q.data.name} large />
-      <Label weight="black" size={21}>
-        {q.data.name}
-      </Label>
-      <Label>Bu hafta {q.data.points} EcoPoint</Label>
-      <Label weight="heavy">Son doğrulanmış aktiviteler</Label>
-      {!q.data.activities.length ? (
+      <View style={styles.profile}>
+        <ProfileLandscape />
+        <View style={{ marginTop: -52 }}>
+          <Avatar name={name} large />
+          {rank != null && rank >= 1 && rank <= 3 && (
+            <Image source={medalImages[rank - 1]} style={styles.profileMedal} accessibilityLabel={`#${rank}`} />
+          )}
+        </View>
+        <Label weight="black" size={22} style={styles.profileName}>{name}</Label>
+        <View style={styles.profileScore}>
+          <Coin size={21} />
+          <Label weight="heavy" size={15} color={c.dark} style={{ flexShrink: 1, textAlign: "center" }}>
+            Bu hafta {points} EcoPoint
+          </Label>
+        </View>
+      </View>
+      <Label weight="black" size={16}>Son doğrulanmış aktiviteler</Label>
+      {!recent.length ? (
         <Empty text="Henüz doğrulanmış aktivite yok." />
       ) : (
-        <Label>
-          {q.data.activities
-            .slice(0, 5)
-            .map(
-              (a) =>
-                translate(a.title) +
-                " · " +
-                new Date(a.createdAt).toLocaleString(locale(), {
-                  timeZone: "Asia/Nicosia",
-                  dateStyle: "short",
-                  timeStyle: "short",
-                }),
-            )
-            .join("\n\n")}
-        </Label>
+        <View>
+          {recent.map((activity, index) => (
+            <View key={activity.createdAt + index} style={styles.activity}>
+              <View style={{ alignItems: "center" }}>
+                <View style={styles.verified}><Icon name="check-decagram" size={21} /></View>
+                {index < recent.length - 1 && <View style={styles.connector} />}
+              </View>
+              <View style={{ flex: 1, gap: spacing.xs, paddingBottom: index < recent.length - 1 ? spacing.md : 0 }}>
+                <Label weight="heavy">{activity.title}</Label>
+                <Label size={13} color={c.mutedStrong}>
+                  {new Date(activity.createdAt).toLocaleString(locale(), {
+                    timeZone: "Asia/Nicosia",
+                    dateStyle: "medium",
+                    timeStyle: "short",
+                  })}
+                </Label>
+              </View>
+            </View>
+          ))}
+        </View>
       )}
     </>
   );
@@ -353,11 +375,9 @@ export function Leaderboard({ compact = false }: { compact?: boolean }) {
     );
   }
   const title = data.weekly ? (compact ? "Bu haftanın yarışı" : "Haftalık sıralama") : "Liderlik tablosu";
-  function back() {
-    if (profile) {
-      setReturnTo(profile);
-      setProfile(undefined);
-    } else setOpen(false);
+  function backToRanking() {
+    setReturnTo(profile);
+    setProfile(undefined);
   }
   return (
     <View style={styles.section}>
@@ -377,12 +397,20 @@ export function Leaderboard({ compact = false }: { compact?: boolean }) {
         {!open && content(false)}
       </View>
       {(open || profile) && (
-        <Sheet scrollRef={scroll} title={profile ? "Öğrenci profili" : title} close={back}>
+        <Sheet
+          scrollRef={scroll}
+          title={profile ? "Öğrenci profili" : title}
+          back={profile ? { label: "Sıralamaya dön", onPress: backToRanking } : undefined}
+          close={() => {
+            setProfile(undefined);
+            setOpen(false);
+          }}
+        >
           {profile ? (
-            <>
-              <Action title="Sıralamaya dön" onPress={back} />
-              <PublicProfile id={profile} />
-            </>
+            <PublicProfile
+              id={profile}
+              rank={data.weekly ? data.rows.find((r) => r.publicId === profile)?.rank : undefined}
+            />
           ) : (
             <>
               <View style={between}>
@@ -534,6 +562,28 @@ export function DormBoard({
 }
 
 const styles = StyleSheet.create({
+  profile: {
+    alignItems: "center",
+    overflow: "hidden",
+    borderRadius: radius.lg,
+    backgroundColor: c.bg,
+    paddingBottom: spacing.md,
+  },
+  profileName: { marginTop: spacing.sm, paddingHorizontal: spacing.md, textAlign: "center" },
+  profileMedal: { position: "absolute", width: 34, height: 34, right: -5, bottom: 0 },
+  profileScore: {
+    ...row,
+    gap: spacing.sm,
+    marginTop: spacing.sm,
+    marginHorizontal: spacing.sm,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    backgroundColor: c.pale,
+    borderRadius: radius.lg,
+  },
+  activity: { ...row, alignItems: "stretch", gap: 12 },
+  verified: { width: 34, height: 34, borderRadius: 17, backgroundColor: c.pale, alignItems: "center", justifyContent: "center" },
+  connector: { width: 2, flex: 1, backgroundColor: c.border },
   section: { gap: 10 },
   title: { ...row, flex: 1, gap: 7 },
   card: { ...panel, padding: 12, gap: 5 },

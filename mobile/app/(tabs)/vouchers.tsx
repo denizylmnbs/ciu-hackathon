@@ -6,6 +6,9 @@ import { Text, AppState, Image, View } from "react-native";
 import { rewardImages, voucherImage } from "../../src/components/illustrations";
 import { VoucherQr } from "../../src/components/VoucherQr";
 import { api } from "../../src/api/endpoints";
+import { colors, radius, spacing } from "../../src/theme";
+import { groupVouchers } from "../../src/vouchers/group";
+import { translate } from "../../src/i18n";
 import {
   Button,
   Card,
@@ -25,7 +28,9 @@ export default function Vouchers() {
     </AccessGate>
   );
 }
+import { Handoff, useGuide } from "../../src/jury/Jury";
 function StudentView() {
+  const { live, jury, t } = useGuide();
   const [visible, setVisible] = useState(false);
   const [id, setId] = useState<string>();
   useFocusEffect(
@@ -47,8 +52,11 @@ function StudentView() {
     refetchInterval: (q) =>
       visible && id && q.state.data?.some((v) => v.id === id && v.status === "active") ? 3000 : false,
   });
-  const selected = vouchers.data?.find((v) => v.id === id);
   if (!visible || vouchers.isPending) return <Skeleton />;
+  const groups = groupVouchers(vouchers.data ?? []);
+  const stack = groups.find((group) => group.some((v) => v.id === id));
+  const index = stack?.findIndex((v) => v.id === id) ?? -1;
+  const selected = stack?.[index];
   return (
     <Page narrow>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
@@ -76,6 +84,7 @@ function StudentView() {
           {selected.status === "active" && !vouchers.error ? (
             <>
               <VoucherQr code={selected.code} />
+              {live?.stage === "voucher" && selected.code === live.code && <Handoff role="staff" />}
               <Text
                 selectable
                 style={{
@@ -88,6 +97,13 @@ function StudentView() {
               >
                 {selected.code}
               </Text>
+              {stack && stack.length > 1 && (
+                <Button
+                  variant="ghost"
+                  title={`${translate("Sonraki fiş")} (${index + 1}/${stack.length})`}
+                  onPress={() => setId(stack[(index + 1) % stack.length].id)}
+                />
+              )}
               <StatusBanner
                 kind="info"
                 title="Onay bekleniyor"
@@ -118,8 +134,8 @@ function StudentView() {
               <Button title="Ödüllere git" onPress={() => router.navigate("/rewards")} />
             </>
           )}
-          {vouchers.data?.map((item) => (
-            <Card key={item.id}>
+          {groups.map(([item, ...others]) => (
+            <Card key={`${item.status}:${item.reward.id}`}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
                 <Image
                   source={rewardImages[item.reward.type] ?? voucherImage}
@@ -129,9 +145,24 @@ function StudentView() {
                 <Label weight="heavy" size={16} style={{ flex: 1 }}>
                   {item.reward.title}
                 </Label>
+                {others.length > 0 && (
+                  <View
+                    style={{
+                      backgroundColor: item.status === "active" ? colors.pale : colors.usedBg,
+                      borderRadius: radius.md,
+                      paddingHorizontal: spacing.sm,
+                      paddingVertical: spacing.xs,
+                    }}
+                  >
+                    <Label weight="heavy" color={item.status === "active" ? colors.dark : colors.used}>
+                      ×{others.length + 1}
+                    </Label>
+                  </View>
+                )}
               </View>
               {item.status === "active" ? (
                 <Button
+                  hint={live?.stage === "voucher" && item.code === live.code ? t("Show the QR for this meal.", "Yemek fişinin QR kodunu aç.") : undefined}
                   title="Fişi göster"
                   disabled={!!vouchers.error}
                   onPress={() => {
@@ -140,7 +171,13 @@ function StudentView() {
                   }}
                 />
               ) : (
-                <StatusBanner kind="used" title="Kullanıldı" />
+                <>
+                  <StatusBanner kind="used" title="Kullanıldı" />
+                  {live?.stage === "finish" && live.code === item.code && <Button
+                    hint={t("All three roles complete. This voucher can’t be spent again.", "Üç rolü tamamladın. Bu fiş tekrar kullanılamaz.")}
+                    title={t("Explore freely", "Uygulamayı keşfet")} icon="check"
+                    onPress={() => void jury?.explore()} />}
+                </>
               )}
             </Card>
           ))}

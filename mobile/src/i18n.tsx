@@ -7,7 +7,7 @@ import { Platform, Text as RNText, type TextProps } from "react-native";
 
 export type Lang = "tr" | "en";
 const KEY = "ecocampus_lang";
-let current: Lang = "tr";
+let current: Lang = "en";
 const listeners = new Set<() => void>();
 
 const subscribe = (listener: () => void) => {
@@ -45,6 +45,8 @@ export const locale = () => (current === "en" ? "en-GB" : "tr-TR");
 
 // Anahtarlardaki {0}, {1} metindeki sayıların yerini tutar (ör. "Yeni bakiyen · {0} EcoPoint").
 const en: Record<string, string> = {
+  "Oda elektriği": "Room energy",
+  "Oda enerji tasarrufu": "Room energy savings",
   // Sekmeler ve genel
   "Ana sayfa": "Home",
   Görevler: "Tasks",
@@ -196,6 +198,7 @@ const en: Record<string, string> = {
   "Henüz fişin yok.": "You don't have any vouchers yet.",
   "Ödüllere git": "Go to rewards",
   "Fişi göster": "Show voucher",
+  "Sonraki fiş": "Next voucher",
   "QR gösterilemedi. Tekrar dene.": "Couldn't display the QR. Try again.",
   // Topluluk
   "Demo ·": "Demo ·",

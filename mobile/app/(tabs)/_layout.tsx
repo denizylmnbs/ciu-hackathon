@@ -20,6 +20,7 @@ import {
   useWide,
 } from "../../src/components/ui";
 import { colors as c } from "../../src/theme";
+import { JuryMenu, JuryScreen, useJury } from "../../src/jury/Jury";
 
 const tabs = [
   ["/", "Ana sayfa", "home"],
@@ -36,6 +37,8 @@ export default function TabsLayout() {
   const dimensions = useWindowDimensions();
   const path = usePathname();
   const wide = useWide();
+  const jury = useJury();
+  if (jury?.guided) return <JuryScreen />;
 
   if (me.error || (me.data && (!supportsV1(me.data) || me.data.user.id !== user?.id)))
     return (
@@ -62,6 +65,8 @@ export default function TabsLayout() {
     if (href === "/scan" && allows(me.data, "staff")) [href, name] = ["/verify", "Fiş tara"];
     const active = path === href || (path === "/vouchers" && href === "/rewards");
     const qr = icon === "qrcode-scan";
+    const highlight = !active && ((jury?.live?.stage === "join" && href === "/scan") ||
+      (jury?.live?.stage === "reward" && href === "/rewards"));
     const color = active ? c.primary : c.muted;
     return (
       <Tap
@@ -80,6 +85,7 @@ export default function TabsLayout() {
               }
             : {
                 flexGrow: 1,
+                ...(highlight ? { backgroundColor: c.warnBg, borderRadius: 14, borderWidth: 2, borderColor: "#edaa28" } : {}),
                 flexShrink: 1,
                 flexBasis: wrapTabs ? "33%" : 0,
                 minWidth: 0,
@@ -99,7 +105,7 @@ export default function TabsLayout() {
                   padding: wrapTabs ? 5 : 14,
                   marginTop: wrapTabs ? 0 : -20,
                   borderWidth: 4,
-                  borderColor: c.card,
+                  borderColor: highlight ? "#edaa28" : c.card,
                 }
               : undefined
           }
@@ -125,6 +131,7 @@ export default function TabsLayout() {
   }
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: c.card }}>
+      {jury && <JuryMenu />}
       <View style={{ borderBottomWidth: 1, borderColor: c.border }}>
         <View
           style={{

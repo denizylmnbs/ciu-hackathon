@@ -129,7 +129,39 @@ export function Tap({
     </Pressable>
   );
 }
+type PageRef = React.ComponentRef<typeof ScrollView>;
+const PageScroll = React.createContext<React.RefObject<PageRef | null> | null>(null);
+
+export function Coach({ hint, children }: { hint?: string; children: ReactNode }) {
+  const page = React.useContext(PageScroll);
+  const target = React.useRef<React.ComponentRef<typeof View>>(null);
+  React.useEffect(() => {
+    if (!hint || !page?.current) return;
+    const timer = setTimeout(() => {
+      const scroll = page.current;
+      if (!scroll || !target.current) return;
+      const element = target.current as typeof target.current & { scrollIntoView?: (options: {block: string}) => void };
+      if (element.scrollIntoView) element.scrollIntoView({ block: "nearest" });
+      else {
+        const inner = scroll.getInnerViewRef();
+        if (inner) element.measureLayout(inner, (_x, y) => {
+          scroll.scrollTo({ y: Math.max(0, y - 160), animated: true });
+        });
+      }
+    }, 200);
+    return () => clearTimeout(timer);
+  }, [hint, page]);
+  if (!hint) return <>{children}</>;
+  return <View ref={target} collapsable={false} style={{ borderWidth: 2, borderColor: "#edaa28", backgroundColor: "#fff6d9", borderRadius: 19, padding: 6, gap: 6 }}>
+    <View style={{ ...row, gap: 6, paddingHorizontal: 4, paddingVertical: 3 }}>
+      <Icon name="arrow-down-circle" color={c.warn} size={21} />
+      <Label size={14} weight="heavy" color={c.warn} style={{ flex: 1 }}>{hint}</Label>
+    </View>
+    {children}
+  </View>;
+}
 export function Button({
+  hint,
   title,
   onPress,
   disabled,
@@ -137,6 +169,7 @@ export function Button({
   icon,
 }: {
   title: string;
+  hint?: string;
   onPress: () => void;
   disabled?: boolean;
   variant?: "primary" | "ghost";
@@ -145,6 +178,7 @@ export function Button({
   const ghost = variant === "ghost";
   const color = ghost ? c.primary : c.card;
   return (
+    <Coach hint={hint}>
     <Tap
       onPress={onPress}
       disabled={disabled}
@@ -162,6 +196,7 @@ export function Button({
         {title}
       </Label>
     </Tap>
+    </Coach>
   );
 }
 export function Action({ title, onPress }: { title: string; onPress: () => void }) {
@@ -175,11 +210,13 @@ export function Action({ title, onPress }: { title: string; onPress: () => void 
   );
 }
 export function Page({ children, narrow = false }: { children: ReactNode; narrow?: boolean }) {
+  const scroll = React.useRef<PageRef>(null);
   const wide = useWide();
   const qc = useQueryClient();
   const [refresh, setRefresh] = useState(false);
   return (
-    <ScrollView
+    <PageScroll.Provider value={scroll}>
+    <ScrollView ref={scroll}
       style={{ flex: 1, backgroundColor: c.bg }}
       keyboardShouldPersistTaps="handled"
       refreshControl={
@@ -204,6 +241,7 @@ export function Page({ children, narrow = false }: { children: ReactNode; narrow
     >
       {children}
     </ScrollView>
+    </PageScroll.Provider>
   );
 }
 export function Heading({ title, children }: { title: string; children?: ReactNode }) {
@@ -226,16 +264,18 @@ export function Heading({ title, children }: { title: string; children?: ReactNo
 export function Sheet({
   title,
   close,
+  back,
   children,
   scrollRef,
 }: {
+  back?: { label: string; onPress: () => void };
   scrollRef?: React.Ref<React.ComponentRef<typeof ScrollView>>;
   title: string;
   close: () => void;
   children: ReactNode;
 }) {
   return (
-    <Modal transparent animationType="fade" onRequestClose={close}>
+    <Modal transparent animationType="fade" onRequestClose={back?.onPress ?? close}>
       <View
         style={{
           flex: 1,
@@ -247,9 +287,14 @@ export function Sheet({
       >
         <Pressable style={StyleSheet.absoluteFill} onPress={close} />
         <View style={{ ...panel, width: "100%", maxWidth: 450, maxHeight: "90%", padding: 22 }}>
-          <ScrollView ref={scrollRef} contentContainerStyle={{ gap: 16 }}>
+          <ScrollView key={back ? "detail" : "main"} ref={scrollRef} contentContainerStyle={{ gap: 16 }}>
             <View style={between}>
-              <Label weight="heavy" size={22} style={{ flex: 1 }}>
+              {back && (
+                <Tap label={back.label} onPress={back.onPress} style={{ padding: 11 }}>
+                  <Icon name="arrow-left" />
+                </Tap>
+              )}
+              <Label weight="heavy" size={back ? 18 : 22} style={{ flex: 1, textAlign: back ? "center" : "left" }}>
                 {title}
               </Label>
               <Tap label="Kapat" onPress={close} style={{ padding: 11 }}>

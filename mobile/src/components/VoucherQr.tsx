@@ -7,7 +7,7 @@ import { encodeVoucherQr } from "../vouchers/qr";
 
 const quietZone = 4;
 
-export function VoucherQr({ code, event = false }: { code: string; event?: boolean }) {
+export function VoucherQr({ code, event = false, compact = false }: { code: string; event?: boolean; compact?: boolean }) {
   const available = useWindowDimensions().width - 128;
   const qr = useMemo(() => {
     try {
@@ -19,7 +19,7 @@ export function VoucherQr({ code, event = false }: { code: string; event?: boole
 
   if (!qr) return <Text accessibilityRole="alert">QR gösterilemedi. Tekrar dene.</Text>;
   const fullSize = qr.size + quietZone * 2;
-  const pixel = Math.max(1, Math.floor(Math.min(available, event ? 248 : 210) / fullSize));
+  const pixel = Math.max(1, Math.floor(Math.min(available, compact ? 110 : event ? 248 : 210) / fullSize));
   const width = fullSize * pixel;
 
   return (
@@ -31,10 +31,10 @@ export function VoucherQr({ code, event = false }: { code: string; event?: boole
         borderColor: colors.text,
         borderWidth: 2,
         borderRadius: 18,
-        padding: 18,
+        padding: compact ? 6 : 18,
       }}
     >
-      {USE_MOCKS && <Text style={{ color: colors.warn, backgroundColor: colors.warnBg }}>DEMO</Text>}
+      {USE_MOCKS && !compact && <Text style={{ color: colors.warn, backgroundColor: colors.warnBg }}>DEMO</Text>}
       <View
         accessible
         accessibilityRole="image"

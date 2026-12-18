@@ -33,7 +33,8 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "test": "tsc --ignoreConfig --target es2022 --module commonjs --esModuleInterop --skipLibCheck --outDir node_modules/.cache/ecocampus-test src/api/endpoints.ts src/api/time.ts src/vouchers/qr.ts && node --test tests/*.test.cjs"
+    "jury": "node scripts/jury.cjs",
+    "test": "tsc --ignoreConfig --target es2022 --module commonjs --esModuleInterop --skipLibCheck --outDir node_modules/.cache/ecocampus-test src/api/endpoints.ts src/api/time.ts src/vouchers/qr.ts src/jury/tour.ts && node --test tests/*.test.cjs"
   },
   "private": true
 }

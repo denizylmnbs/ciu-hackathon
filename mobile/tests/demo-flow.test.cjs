@@ -26,8 +26,9 @@ test("mobil ekranların kullandığı API kayıt, QR, fiş ve topluluk demo akı
   await api.login("alp@campus.edu");
   assert.equal((await api.vouchers())[0].status, "used");
 
-  const community = await api.demoCommunity();
-  await api.contributeToDemoGoal(community.goals[0].id, 5);
-  await api.enterDemoLottery();
-  assert.equal((await api.me()).balance, redemption.newBalance - community.lottery.cost - 5);
+  const community = await api.community();
+  assert.equal("goals" in community, false);
+  const [draw] = community.lotteries;
+  await api.enterLottery(draw.id);
+  assert.equal((await api.me()).balance, redemption.newBalance - draw.cost);
 });
