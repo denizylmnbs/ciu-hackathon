@@ -113,20 +113,25 @@ begin
 
   -- Weekly board: ties share a rank, ordered by publicId; gap to the next higher score.
   insert into public.point_ledger(user_id,delta,kind,reason) values (a,5,'bonus','Test');
-  insert into public.point_ledger(user_id,delta,kind,reason) values (b,5,'bonus','Test');
+  -- B reaches the same score one second later: A stays above B.
+  insert into public.point_ledger(user_id,delta,kind,reason,created_at) values (b,5,'bonus','Test',now()+interval '1 second');
   insert into public.point_ledger(user_id,delta,kind,reason) values (a,-20,'redeem','Spent');
   insert into public.point_ledger(user_id,delta,kind,reason,created_at)
     values (c,100,'bonus','Last week',last_week+interval '1 hour');
   assert (select points from public.weekly_board('Test-'||nonce) where "publicId"=pub_a)
        = (select points from public.weekly_board('Test-'||nonce) b2 join public.profiles p on p.public_id=b2."publicId" where p.id=b);
-  assert (select count(*)=2 and min(rank)=1 and max(rank)=1 and bool_and(gap is null)
+  -- Unique ranks: equal points -> whoever reached the score first is above; gap 0 to the row above.
+  assert (select array_agg("publicId" order by rank)=array[pub_a,(select public_id from public.profiles where id=b)]
+      and array_agg(rank order by rank)=array[1,2]::bigint[] and (array_agg(gap order by rank))[1] is null
+      and (array_agg(gap order by rank))[2]=0
     from public.weekly_board('Test-'||nonce));
+  assert (select count(*)=count(distinct rank) from public.weekly_board());
   assert (select points=0 and gap>0 from public.weekly_board() where "publicId"=pub_c);
   assert not exists (select 1 from public.weekly_board() w join public.profiles p on p.public_id=w."publicId"
     where p.id in (org,staff));
 
   comp := public.competition(a,true);
-  assert jsonb_array_length(comp->'top')=2;
+  assert jsonb_array_length(comp->'top')=2 and comp->'top'->1->>'rank'='2';
   assert comp->'me'->>'publicId'=pub_a::text and comp->'dorm'='null' and comp->'contribution'='0';
   assert comp->'previousWinners'->'people' = '[]';  -- faculty list had no points last week
   assert public.competition(c,true)->'me'->>'rank' is not null;  -- no faculty: campus list
@@ -141,8 +146,8 @@ begin
   comp := public.competition(a,false);
   assert comp->'dorm'->>'id'=room::text and comp->'dorm'->>'students'='1';
   assert (comp->>'contribution')::int=(comp->'me'->>'points')::int;
-  assert (select gap is null and rank is not null from public.dorm_wars() where id=room) or
-         (select gap > 0 from public.dorm_wars() where id=room);
+  assert (select rank is not null and (gap is null or gap >= 0) from public.dorm_wars() where id=room);
+  assert (select count(rank)=count(distinct rank) from public.dorm_wars());
 
   -- Public profile: weekly points and recent verified activities only.
   result := public.public_profile(pub_a);

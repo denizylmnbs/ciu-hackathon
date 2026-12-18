@@ -15,8 +15,10 @@ export function summary(rows: Student[], mine: string) {
 export function position(scores: number[], score: number, gap?: number | null, count?: number) {
   const tied = (count ?? scores.filter((n) => n === score).length) > 1;
   const above = gap === undefined ? Math.min(...scores.filter((n) => n > score)) - score : gap;
-  if (above == null || !Number.isFinite(above)) return tied ? "Liderlik paylaşılıyor" : "Lider";
-  return (tied ? "Berabere · " : "") + "Üst sırayla fark " + above.toLocaleString("tr-TR");
+  // Ranks are unique: on equal points whoever reached the score first is above.
+  if (above == null || !Number.isFinite(above)) return tied ? "Lider · eşit puana önce ulaştı" : "Lider";
+  if (above === 0) return "Eşit puan · önce ulaşan üstte";
+  return "Üst sırayla fark " + above.toLocaleString("tr-TR");
 }
 
 export function supportsV1(me?: Me) {

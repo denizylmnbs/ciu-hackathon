@@ -64,7 +64,7 @@ test("iki görevli aynı fişi önizler, yalnız biri onaylar, bakiye korunur", 
   assert.equal((await d.me()).balance, newBalance);
   assert.equal((await d.vouchers())[0].status, "used");
 });
-test("yurt ortalaması ve kilit, fakülteden bağımsız katkı, eşit liderler", async () => {
+test("yurt ortalaması ve kilit, fakülteden bağımsız katkı, tek geçen hafta birincisi", async () => {
   const d = createMockApi();
   const [first, second, empty] = d.dorms();
   assert.deepEqual([first.average, second.average, second.gap], [20, 15, 5]);
@@ -77,8 +77,9 @@ test("yurt ortalaması ve kilit, fakülteden bağımsız katkı, eşit liderler"
   assert.equal(week.contribution, awarded);
   assert.equal(week.dorm.students, 1);
   assert.deepEqual(week.dorm, (await d.competition("faculty")).dorm);
-  assert.equal(week.previousWinners.people.length, 2);
-  assert.equal(week.previousWinners.dorms.length, 2);
+  // Unique ranks: last week has exactly one winning student and one winning dorm.
+  assert.equal(week.previousWinners.people.length, 1);
+  assert.equal(week.previousWinners.dorms.length, 1);
   await d.login(b);
   assert.equal((await d.competition("campus")).dorm, null);
   assert.equal(d.dorms().find((r) => r.id === empty.id).points, awarded);
@@ -148,7 +149,7 @@ test("403 rol doğrulamasını tetikler, önceki hesabın gecikmiş 401 yanıtı
   await assert.rejects(pending, { status: 401 });
   assert.equal(expired, 0);
 });
-test("hafta değiştiğinde eşit birinciler korunur, puansız hafta kazanan üretmez", async () => {
+test("hafta değiştiğinde eşit puanda tek birinci kalır, puansız hafta kazanan üretmez", async () => {
   let now = Date.now();
   const d = createMockApi(() => now);
   now = Date.parse((await d.competition("campus")).weekEndsAt);
@@ -158,7 +159,8 @@ test("hafta değiştiğinde eşit birinciler korunur, puansız hafta kazanan ür
   }
   now = Date.parse((await d.competition("campus")).weekEndsAt);
   const week = await d.competition("campus");
-  assert.equal(week.previousWinners.people.length, 2);
+  // Unique ranks: equal points still produce exactly one winner.
+  assert.equal(week.previousWinners.people.length, 1);
   assert.equal(week.me.points, 0);
   now = Date.parse(week.weekEndsAt);
   assert.deepEqual((await d.competition("campus")).previousWinners, { people: [], dorms: [] });

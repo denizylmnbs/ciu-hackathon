@@ -254,10 +254,10 @@ const en: Record<string, string> = {
   "✓ Fakültem": "✓ My faculty",
   "Öğrenci profili": "Student profile",
   "Sıralamaya dön": "Back to ranking",
-  "Liderlik paylaşılıyor": "Sharing the lead",
+  "Lider · eşit puana önce ulaştı": "Leader · reached this score first",
+  "Eşit puan · önce ulaşan üstte": "Tied on points · first to reach ranks higher",
   Lider: "Leader",
   "Üst sırayla fark {0}": "{0} behind the next rank",
-  "Berabere · Üst sırayla fark {0}": "Tied · {0} behind the next rank",
   // Etkinlikler (organizatör)
   Başlamadı: "Not started",
   "Sona erdi": "Ended",
@@ -415,6 +415,19 @@ const en: Record<string, string> = {
   Onayla: "Confirm",
   "Etkinlik QR kodu": "Event QR code",
   "Aktif fişin QR kodu": "Active voucher QR code",
+  // Sunucudan gelen bildirim ve hata metinleri (backend/src, supabase/migrations)
+  "Etkinlik başladı.": "The event has started.",
+  "Yeni etkinlik duyuruldu.": "A new event was announced.",
+  "Etkinliğin süresi doldu.": "The event has ended.",
+  "Bu etkinlikten zaten puan aldın.": "You already earned points from this event.",
+  "Etkinlik durumu değişti. Listeyi yenile.": "The event status changed. Refresh the list.",
+  "Bu fiş zaten kullanılmış. Ödülü verme.": "This voucher was already used. Don't hand out the reward.",
+  "Şifre en az 6 karakter olmalı.": "The password must be at least 6 characters.",
+  "Geçerli bir başlangıç ve daha ileri bir bitiş gir.": "Enter a valid start and a later end.",
+  "Aktivite seç.": "Choose an activity.",
+  "Bildirim aşaması geçersiz.": "Invalid notification phase.",
+  "Fişi yalnız görevli onaylayabilir.": "Only staff can confirm a voucher.",
+  "Fiş kodu boş veya geçersiz.": "The voucher code is empty or invalid.",
 };
 
 // Metin içinde ad veya seviye geçen kalıplar.
@@ -427,6 +440,13 @@ const patterns: [RegExp, (m: RegExpMatchArray) => string][] = [
   [/^(.+) katkı miktarı$/, (m) => `${translate(m[1])} amount`],
   [/^Kıbrıs saati · (.+)$/, (m) => `Cyprus time · ${m[1]}`],
   [/^Başlangıç · (.+) \(Kıbrıs\)$/, (m) => `Starts · ${m[1]} (Cyprus)`],
+  // Dorm Wars özet bandı: "<yurt> · 2. sıra" ve "62,92 puan / kişi · 12 üye · Katkın 100 EP"
+  [/^(.+) · (\d+)\. sıra$/, (m) => `${m[1]} · #${m[2]}`],
+  [/^(.+) · Sıralama dışı$/, (m) => `${m[1]} · Unranked`],
+  [
+    /^([\d.,]+) puan \/ kişi · (\d+) üye(?: · Katkın (\d+) EP)?$/,
+    (m) => `${m[1]} points / person · ${m[2]} members` + (m[3] ? ` · Your share ${m[3]} EP` : ""),
+  ],
 ];
 
 const NUMBER = /\d+(?:[.,]\d+)*/g;

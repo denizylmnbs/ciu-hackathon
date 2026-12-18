@@ -8,11 +8,13 @@ const org = "organizer@example.test",
 const a = "a@example.test",
   b = "b@example.test";
 
-test("14. sırada iki Ece, yenileme ve sıralama değişiminde kimliklerini korur", async () => {
+test("eşit puanlı iki Ece ayrı sıralarda (14, 15), yenileme ve sıralama değişiminde kimliklerini korur", async () => {
   const demo = createMockApi();
   const { rows, mine } = await demo.leaderboard();
-  const tied = rows.filter((r) => r.rank === 14);
+  const tied = rows.filter((r) => r.points === rows[13].points);
   assert.equal(tied.length, 2);
+  assert.deepEqual(tied.map((r) => r.rank), [14, 15]);
+  assert.equal(tied[1].gap, 0);
   assert.equal(rows[15].rank, 16);
   assert.deepEqual(tied, (await demo.leaderboard()).rows.slice(13, 15));
   assert.equal(tied[0].name, tied[1].name);
@@ -24,8 +26,10 @@ test("14. sırada iki Ece, yenileme ve sıralama değişiminde kimliklerini koru
   assert.equal(summary(rows, mine).length, 4);
   assert.equal(summary(rows, rows[1].publicId).length, 3);
   await demo.scan("ECO-TREE-001");
-  const refreshed = (await demo.leaderboard()).rows.filter((r) => r.rank === 15).reverse();
-  assert.deepEqual(await titles(refreshed), before.reverse());
+  const ids = tied.map((r) => r.publicId);
+  const refreshed = (await demo.leaderboard()).rows.filter((r) => ids.includes(r.publicId));
+  assert.deepEqual(refreshed.map((r) => r.rank), [15, 16]);
+  assert.deepEqual(await titles(refreshed), before);
   assert.ok((await demo.leaderboard("faculty")).rows.length < rows.length);
 });
 
@@ -115,11 +119,16 @@ test("doğrulanmış son beş aktivite, gizlilik, harcama ve Kıbrıs hafta geç
   assert.equal(weekEnd(Date.parse("2026-10-25T21:59:59Z")), Date.parse("2026-10-25T22:00:00Z"));
 });
 
-test("eşit yurt ortalamaları aynı sırada ve fark üst puana göre", () => {
+test("sıralar benzersiz: eşit puan ayrı sıra alır, fark bir üst satıra göre", () => {
   assert.deepEqual(
     ranked([5, 5, 3, 3].map((points) => ({ points }))).map((r) => r.rank),
-    [1, 1, 3, 3],
+    [1, 2, 3, 4],
   );
-  assert.match(position([5, 5, 3], 5), /paylaşılıyor/);
-  assert.match(position([5, 5, 3, 3], 3), /Berabere.*2/);
+  assert.deepEqual(
+    ranked([5, 5, 3].map((points) => ({ points }))).map((r) => r.gap),
+    [null, 0, 2],
+  );
+  assert.match(position([5, 5, 3], 5), /önce ulaştı/);
+  assert.match(position([5, 5, 3], 5, 0), /Eşit puan/);
+  assert.match(position([5, 5, 3, 3], 3, 2), /fark 2/);
 });

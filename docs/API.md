@@ -79,10 +79,10 @@ mobil kök ekranı buna göre seçer. Rol sadece operatör komutuyla verilir: `n
   Etkinlik puanı aktivitenin günlük limitine takılmaz; Jackpot ×3 sadece kampüs QR'larında. Seri (streak) etkinlikleri de sayar.
 - **Bildirimler**: bitmemiş ve öğrencinin katılmadığı her etkinlik listelenir. `phase` = `upcoming` (başlamadı) / `started`. Okundu bilgisi öğrenci + `phase` başına; listeyi açmak okundu yapmaz. Öğrenci olmayan için `{unreadCount:0, items:[]}`.
 - **Hafta**: Pazartesi 00:00 `Asia/Nicosia`. Haftalık puan = o hafta doğrulanan kazanımlar (scan, report, event, seri bonusu); harcama düşürmez. Sadece öğrenciler sıralanır.
-- **Sıralama satırı** = `{publicId, name, points, rank, gap}`. Eşit puan aynı sırayı alır (1, 2, 2, 4), eşitler `publicId`'ye göre sıralanır. `gap` = bir üst puana fark, lider için `null`.
+- **Sıralama satırı** = `{publicId, name, points, rank, gap}`. Sıralar benzersizdir (1, 2, 3, 4): eşit puanda **o puana bu hafta önce ulaşan** üstte, sonra `publicId`. `gap` = hemen üstteki satırın puanına fark (eşitse 0), lider için `null`. Madalyalar `rank` 1-2-3'e göre.
   `scope=faculty` kullanıcının fakültesi; fakültesi yoksa genel liste döner.
-- **Dorm Wars** haftalıktır: `points` haftalık toplam, `students` kayıtlı öğrenci, `average` = points/students (2 ondalık), `gap` üstteki ortalamaya fark. Üyesiz yurtta `average/rank/gap = null`.
-  `competition.contribution` = kullanıcının bu haftaki puanı (yurdu yoksa 0). `previousWinners` geçen haftanın 1.'leri (puanı 0 olanlar hariç).
+- **Dorm Wars** haftalıktır: `points` haftalık toplam, `students` kayıtlı öğrenci, `average` = points/students (2 ondalık), `gap` hemen üstteki yurdun ortalamasına fark. Sıra benzersiz: eşit ortalamada haftalık toplamı yüksek olan, sonra ada göre. Üyesiz yurtta `average/rank/gap = null`.
+  `competition.contribution` = kullanıcının bu haftaki puanı (yurdu yoksa 0). `previousWinners` geçen haftanın 1.'si (tek kişi / tek yurt; puanı 0 ise boş).
 - **Fişler**: yeni kodlar 32 karakter (büyük harf hex); eski 8 karakterli kodlar geçerli. Görevli kodu büyük/küçük harf duyarsız girebilir. Kendi fişini önizleyemez/onaylayamaz (`403`).
 - **Yetki**: rol uymayan istek `403 forbidden` (ör. öğrenci `/events`, görevli `/rewards/:id/redeem`, organizatör `/activities/scan`). Fiş alma ve yurt seçme sadece öğrenci.
 

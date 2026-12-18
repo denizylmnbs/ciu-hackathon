@@ -6,8 +6,9 @@ Sözleşme: `../docs/API.md`. Plan, kurulum ve sıra: [`PLAN.md`](PLAN.md).
 ```bash
 cp .env.example .env   # Supabase URL/key'lerini doldur
 npm ci
-# Supabase SQL Editor'da supabase/migrations/ altındaki dosyaları sırayla çalıştır (0001 → 0006).
-# Daha önce 0005'e kadar kurduysan sadece 0006_v1.sql'i çalıştır (roller, etkinlikler, haftalık yarış).
+# Supabase SQL Editor'da supabase/migrations/ altındaki dosyaları sırayla çalıştır (0001 → 0007).
+# Daha önce kurduysan eksik olanları çalıştır: 0006_v1.sql (roller, etkinlikler, haftalık yarış),
+# 0007_rank_tiebreak.sql (eşit puanda önce ulaşan üstte, sıralar benzersiz).
 npm run seed && npm run dev
 ```
 

@@ -17,13 +17,11 @@ export function weekEnd(time: number) {
   return localDay(monday - 3 * 3600000) === monday ? monday - 3 * 3600000 : monday - 2 * 3600000;
 }
 
+// Unique ranks like the server: equal points never share a place. The server puts whoever
+// reached the score first above; the mock has no timestamps and falls back to publicId.
 export function ranked<T extends { points: number; publicId?: string; id?: string }>(rows: T[]) {
   const sorted = [...rows].sort(
     (a, b) => b.points - a.points || (a.publicId ?? a.id ?? "").localeCompare(b.publicId ?? b.id ?? ""),
   );
-  let rank = 0;
-  return sorted.map((r, i) => {
-    if (sorted[i - 1]?.points !== r.points) rank = i + 1;
-    return { ...r, rank, gap: rank === 1 ? null : sorted[rank - 2].points - r.points };
-  });
+  return sorted.map((r, i) => ({ ...r, rank: i + 1, gap: i === 0 ? null : sorted[i - 1].points - r.points }));
 }

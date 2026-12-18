@@ -247,7 +247,7 @@ export function createMockApi(now = Date.now) {
         contribution: dorm ? weekly() : 0,
         previousWinners:
           previous < seedWeek
-            ? { people: mockLeaderboard.slice(0, 2).map((r) => r.publicId), dorms: [uuid(6, 1), uuid(6, 2)] }
+            ? { people: [mockLeaderboard[0].publicId], dorms: [uuid(6, 1)] }
             : { people, dorms: winners },
       };
     },
