@@ -13,19 +13,20 @@ Tek kodla Android + iOS çıkarmak şart.
 > Karar kesin: Expo / React Native. Mobil iskelet `mobile/` altında hazır (`mobile/PLAN.md`).
 
 ## Backend
-- **Node.js + TypeScript (Fastify veya Express) + SQLite.** Kurulum gerektirmez, tek dosya DB.
-- **Hosting lokal:** API bilgisayarda `0.0.0.0:3000` üzerinde çalışır. Telefonlar ve bilgisayar
+- **Node.js + TypeScript + Fastify + Supabase (Postgres + Auth).** Fastify ince REST katmanı (`docs/API.md` sözleşmesi aynı kalır);
+  veri ve kullanıcılar Supabase'de, atomik iş mantığı (QR okutma, fiş alma) Postgres fonksiyonlarında. Detay: `backend/PLAN.md`.
+- **Hosting lokal (Fastify):** API bilgisayarda `0.0.0.0:3000` üzerinde çalışır. Telefonlar ve bilgisayar
   **aynı Wi-Fi'da** olur, mobil uygulama `http://<bilgisayar-IP>:3000/api` adresine bağlanır.
   IP'yi `.env` / app config'den değiştirilebilir yap. Sorun çıkarsa telefonun hotspot'una bağlanın.
-- JWT ile auth. Puan işlemleri **sadece sunucuda** yapılır (istemciye güvenme).
+- Supabase Auth (JWT). Puan işlemleri **sadece sunucuda** yapılır (istemciye güvenme).
 
-## Veri modeli (taslak)
+## Veri modeli (Postgres; gerçek şema: `backend/supabase/migrations/0001_init.sql`)
 
 ```
-users            id, email, name, faculty, created_at
+profiles         id (= auth.users.id), email, name, faculty, created_at
 activity_types   id, code, title, points, cooldown_sec, daily_limit
 qr_codes         id, activity_type_id, location, secret, is_active
-point_ledger     id, user_id, delta, reason, ref_id, created_at   -- bakiye = SUM(delta)
+point_ledger     id, user_id, delta, kind(scan|redeem|bonus), reason, ref_id, created_at   -- bakiye = SUM(delta)
 rewards          id, title, type(yemek|camasirhane|...), cost, stock, is_active
 vouchers         id, user_id, reward_id, code, status(active|used), created_at, used_at
 ```
