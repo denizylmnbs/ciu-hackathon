@@ -1,15 +1,19 @@
-import { useState } from "react";
+import { router } from "expo-router";
 import { Image, View, useWindowDimensions } from "react-native";
 import { colors as c } from "../theme";
 import { CampusArt, Coin } from "./Art";
 import { goldImage, jackpotImage } from "./illustrations";
 import { between, Icon, Label, row, Tap, useWide } from "./ui";
-import { Campus, TaskSheet } from "./Tasks";
-import type { Activity } from "../api/types";
+import type { api } from "../api/endpoints";
 
-export function Balance({ balance, campus }: { balance: number; campus: Campus }) {
+type Progress = Awaited<ReturnType<typeof api.progress>>;
+
+export function Balance({ balance, progress }: { balance: number; progress?: Progress }) {
   const wide = useWide();
   const small = useWindowDimensions().width < 380;
+  const target = progress?.nextLevel?.threshold;
+  const remaining = target && progress ? Math.max(0, target - progress.verifiedPoints) : 0;
+  const percentage = target ? Math.min(100, ((progress?.verifiedPoints ?? 0) / target) * 100) : 100;
   return (
     <View
       style={{
@@ -41,7 +45,7 @@ export function Balance({ balance, campus }: { balance: number; campus: Campus }
         >
           {balance.toLocaleString("tr-TR")}
         </Label>
-        {campus && (
+        {progress && (
           <>
             <View
               style={{
@@ -54,13 +58,13 @@ export function Balance({ balance, campus }: { balance: number; campus: Campus }
                 gap: 4,
               }}
             >
-              {campus.level === "Gold" ? (
+              {progress.level === "Gold" ? (
                 <Image source={goldImage} accessible={false} style={{ width: 17, height: 17 }} />
               ) : (
                 <Icon name="crown" color="#d88808" size={17} />
               )}
               <Label weight="heavy" color="#815006" size={13}>
-                {campus.level}
+                {progress.level}
               </Label>
             </View>
             <View style={{ gap: 6, marginTop: wide ? 8 : 3, maxWidth: 240 }}>
@@ -68,14 +72,16 @@ export function Balance({ balance, campus }: { balance: number; campus: Campus }
                 <View
                   style={{
                     height: 7,
-                    width: `${campus.progress * 100}%`,
+                    width: `${percentage}%`,
                     backgroundColor: "#c0f372",
                     borderRadius: 6,
                   }}
                 />
               </View>
               <Label color="#ebfff4" size={wide ? 14 : 12} weight="bold">
-                {campus.next ? `${campus.next} için ${campus.remaining} puan` : "En yüksek seviyedesin!"}
+                {progress.nextLevel
+                  ? `${progress.nextLevel.name} için ${remaining} puan`
+                  : "En yüksek seviyedesin!"}
               </Label>
             </View>
           </>
@@ -84,9 +90,9 @@ export function Balance({ balance, campus }: { balance: number; campus: Campus }
     </View>
   );
 }
-export function Streak({ series }: { series: NonNullable<Campus>["series"] }) {
+export function Streak({ days, award }: { days: number; award: number }) {
   const wide = useWide();
-  const progress = series.count ? ((series.count - 1) % 7) + 1 : 0;
+  const progress = Math.min(days, 7);
   return (
     <View
       style={{
@@ -105,17 +111,17 @@ export function Streak({ series }: { series: NonNullable<Campus>["series"] }) {
         <View style={{ ...row, gap: 5 }}>
           <Icon name="fire" color={c.orange} size={26} />
           <Label weight="black" size={17}>
-            {series.count ? series.count + " günlük seri" : "Serini başlat"}
+            {days ? days + " günlük seri" : "Serini başlat"}
           </Label>
         </View>
         <Label color="#9e5316" weight="heavy" size={13}>
-          {progress === 7 ? "Bonus alındı" : "7. gün +50"}
+          {progress === 7 ? "7 gün tamamlandı" : `7. gün +${award}`}
         </Label>
       </View>
       <View style={{ ...between, gap: 0 }}>
         {Array.from({ length: 7 }, (_, i) => {
           const done = i < progress;
-          const current = !series.today && i === progress;
+          const current = i === progress;
           return (
             <View
               key={i}
@@ -147,53 +153,48 @@ export function Streak({ series }: { series: NonNullable<Campus>["series"] }) {
     </View>
   );
 }
-export function Jackpot({ task, campus }: { task: Activity; campus: NonNullable<Campus> }) {
-  const [open, setOpen] = useState(false);
+export function Jackpot({ title }: { title: string }) {
   const wide = useWide();
   const giftSize = wide ? 94 : 68;
-  const info = campus.details[task.code];
   return (
-    <>
-      <Tap
-        onPress={() => setOpen(true)}
-        style={{
-          ...row,
-          backgroundColor: "#efe9ff",
-          padding: wide ? 20 : 14,
-          gap: wide ? 15 : 9,
-          borderRadius: 22,
-          flexGrow: 1,
-        }}
-      >
-        <Image
-          source={jackpotImage}
-          accessible={false}
-          resizeMode="contain"
-          style={{ width: giftSize, height: giftSize }}
-        />
-        <View style={{ flex: 1, gap: 4 }}>
-          <View style={{ ...row, gap: 7, flexWrap: "wrap" }}>
-            <Label weight="black" color="#59319c" size={wide ? 19 : 16}>
-              Eco Jackpot
+    <Tap
+      onPress={() => router.navigate({ pathname: "/activities", params: { title } })}
+      style={{
+        ...row,
+        backgroundColor: "#efe9ff",
+        padding: wide ? 20 : 14,
+        gap: wide ? 15 : 9,
+        borderRadius: 22,
+        flexGrow: 1,
+      }}
+    >
+      <Image
+        source={jackpotImage}
+        accessible={false}
+        resizeMode="contain"
+        style={{ width: giftSize, height: giftSize }}
+      />
+      <View style={{ flex: 1, gap: 4 }}>
+        <View style={{ ...row, gap: 7, flexWrap: "wrap" }}>
+          <Label weight="black" color="#59319c" size={wide ? 19 : 16}>
+            Eco Jackpot
+          </Label>
+          <View
+            style={{ backgroundColor: c.purple, borderRadius: 9, paddingHorizontal: 7, paddingVertical: 2 }}
+          >
+            <Label weight="black" size={12} color="white">
+              3×
             </Label>
-            <View
-              style={{ backgroundColor: c.purple, borderRadius: 9, paddingHorizontal: 7, paddingVertical: 2 }}
-            >
-              <Label weight="black" size={12} color="white">
-                3×
-              </Label>
-            </View>
           </View>
-          <Label weight="heavy" size={15}>
-            {task.title}
-          </Label>
-          <Label weight="bold" color={c.purple} size={13}>
-            {info.done ? "Bugün tamamlandı" : `+${info.award} puan · Gece yarısına kadar`}
-          </Label>
         </View>
-        <Icon name="chevron-right" color={c.purple} />
-      </Tap>
-      {open && <TaskSheet task={task} campus={campus} close={() => setOpen(false)} />}
-    </>
+        <Label weight="heavy" size={15}>
+          {title}
+        </Label>
+        <Label weight="bold" color={c.purple} size={13}>
+          Bugünün görevi
+        </Label>
+      </View>
+      <Icon name="chevron-right" color={c.purple} />
+    </Tap>
   );
 }

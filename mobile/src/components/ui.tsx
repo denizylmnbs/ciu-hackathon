@@ -30,6 +30,9 @@ export const panel: ViewStyle = {
   borderWidth: 1,
   borderColor: c.border,
 };
+export function Card({ children }: { children: ReactNode }) {
+  return <View style={{ ...panel, marginBottom: spacing.sm }}>{children}</View>;
+}
 export function Label({
   children,
   size = 15,

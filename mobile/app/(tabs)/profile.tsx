@@ -1,65 +1,55 @@
 import { useQuery } from "@tanstack/react-query";
-import { router } from "expo-router";
-import { View } from "react-native";
+import { ScrollView, Text } from "react-native";
 import { api } from "../../src/api/endpoints";
 import { useAuth } from "../../src/auth/AuthContext";
-import {
-  Action,
-  Button,
-  Failure,
-  Heading,
-  Label,
-  Loading,
-  Page,
-  panel,
-  row,
-  Tile,
-} from "../../src/components/ui";
-import { colors as c } from "../../src/theme";
+import { Button, Card, Empty, ErrorText, Loading } from "../../src/components/ui";
+import { USE_MOCKS } from "../../src/config";
+import { colors, spacing } from "../../src/theme";
 
 export default function Profile() {
   const { user, signOut } = useAuth();
-  const me = useQuery({ queryKey: ["me"], queryFn: api.me });
-  const campus = useQuery({ queryKey: ["campus"], queryFn: api.campus });
+  const board = useQuery({ queryKey: ["leaderboard"], queryFn: api.leaderboard });
+  const progress = useQuery({ queryKey: ["progress"], queryFn: api.progress, refetchInterval: 60_000 });
+
   return (
-    <Page narrow>
-      <Heading title="Profilim" />
-      <View style={{ ...panel, gap: 18 }}>
-        <View style={row}>
-          <Tile name="account-outline" />
-          <View style={{ flex: 1 }}>
-            <Label weight="black" size={20}>
-              {user?.name}
-            </Label>
-            <Label color={c.muted}>{user?.email}</Label>
-          </View>
-        </View>
-        {me.error ? (
-          <Failure error={me.error} />
-        ) : me.isPending ? (
-          <Loading />
-        ) : (
-          <Label weight="heavy">Kullanılabilir bakiye · {me.data.balance} EcoPoints</Label>
-        )}
-        {campus.data && (
-          <>
-            <Label weight="heavy">
-              {campus.data.level} · Toplam {campus.data.earned} EcoPoints kazandın
-            </Label>
-            <Label color={c.muted}>
-              Seviyen toplam kazanımına göre belirlenir. Fiş aldığında seviyen düşmez.
-            </Label>
-          </>
-        )}
-        <Action title="Puan geçmişi" onPress={() => router.navigate("/history")} />
-        <Action title="Fişlerim" onPress={() => router.navigate("/vouchers")} />
-      </View>
-      {api.demo && (
-        <Label color={c.muted}>
-          Demo modundasın. Örnek veriler uygulama yeniden başlatıldığında sıfırlanır.
-        </Label>
+    <ScrollView contentContainerStyle={{ flexGrow: 1, padding: spacing.md, backgroundColor: colors.bg }}>
+      <Card>
+        <Text style={{ fontWeight: "700", fontSize: 18 }}>{user?.name}</Text>
+        <Text style={{ color: colors.muted }}>{user?.email}</Text>
+      </Card>
+      {progress.isLoading && <Loading />}
+      {progress.isError && <ErrorText msg={progress.error.message} />}
+      {progress.data && (
+        <>
+          <Text style={{ color: colors.muted, marginVertical: spacing.sm }}>Eco ilerlemesi{USE_MOCKS && " · Demo"}</Text>
+          {progress.data.jackpot && (
+            <Card>
+              <Text style={{ fontWeight: "700" }}>Eco Jackpot</Text>
+              <Text>{progress.data.jackpot.title} · Bugün 3× EcoPoint</Text>
+            </Card>
+          )}
+          <Card>
+            <Text style={{ fontWeight: "700" }}>Eco Streak · {progress.data.streak} gün</Text>
+            <Text>Arka arkaya 7 gün tamamla, {progress.data.streakAward} EcoPoint kazan.</Text>
+          </Card>
+          <Card>
+            <Text style={{ fontWeight: "700" }}>Eco Level · {progress.data.level}</Text>
+            <Text>{progress.data.verifiedPoints} doğrulanmış EcoPoint</Text>
+            {progress.data.nextLevel && (
+              <Text>Sonraki seviye {progress.data.nextLevel.name} · {progress.data.nextLevel.threshold} EcoPoint</Text>
+            )}
+          </Card>
+        </>
       )}
-      <Button title="Çıkış yap" variant="ghost" onPress={signOut} />
-    </Page>
+
+      <Text style={{ fontWeight: "700", marginVertical: spacing.sm }}>Liderlik tablosu</Text>
+      {board.isLoading && <Loading />}
+      {board.isError && <ErrorText msg={board.error.message} />}
+      {board.isSuccess && board.data.length === 0 && <Empty text="Henüz puan sıralaması yok." />}
+      {board.data?.map((item) => (
+        <Card key={item.rank}><Text>#{item.rank} {item.name} — {item.points} puan</Text></Card>
+      ))}
+      <Button title="Çıkış yap" onPress={() => void signOut()} />
+    </ScrollView>
   );
 }

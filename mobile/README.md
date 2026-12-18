@@ -1,33 +1,27 @@
-# EcoCampus mobil
+# EcoCampus mobil (Alp)
 
-Expo SDK 58, React Native, TypeScript ve Expo Router kullanılır. Komutları `mobile/` içinde çalıştır.
+Expo, React Native ve TypeScript. Çalışma sırası ile doğrulama sonuçları [HEDEFLER.md](HEDEFLER.md) dosyasında.
 
 ```bash
 npm ci
+npm test
+npx tsc --noEmit
 npx expo start
 ```
 
-Telefonu bilgisayarla aynı Wi-Fi ağına bağla ve Expo Go ile terminaldeki QR kodunu okut. Web için `npm run web` kullan.
+Expo Go ile bilgisayarla aynı Wi-Fi'daki telefonda Expo QR kodunu okut.
 
-## Demo
+## Demo modu
 
-Uygulama örnek hesapla açılır. **Eco Jackpot → QR kodunu tara → Demo QR okut → Ödüllere git → Fiş al** yolunu izle. Satın almayı onayladığında fişin QR kodu açılır. Fişlerim ekranından aktif fişlerini tekrar gösterebilirsin.
+Demo için `mobile/src/config.ts` içinde `USE_MOCKS = true` ayarla ve Expo’yu yeniden başlat. Giriş yaptıktan sonra QR sekmesinde demo kodunu gir veya aynı metni içeren bir QR okut.
 
-- Kamera ile örnek tarama için içeriği tam olarak `eco:seat` olan QR kodu Last Seat Hero görevini doğrular. Kod biçimi yalnızca demo içindir.
-- Her görev günde bir kere puan verir. Jackpot görevi üç kat puan verir. Örnek hesapta altı günlük seriyle başlarsın. Yedinci günün ilk görevine ayrıca 50 puan eklenir.
-- Görevler, yerler, puan tarifesi, seviye eşikleri ve yurt verileri örnektir. Oda doluluğu veya yönetim sistemi bağlantısı yoktur.
-- Profil simgesinden çıkış yapıp kayıt ekranını deneyebilirsin. Demo şifre istemez. Uygulamayı yeniden yükleyince tüm örnek hesaplar ve işlemler sıfırlanır.
+- `ECO-RECYCLE-001` — plastik şişe teslimi
+- `ECO-CLEANUP-001` — saatlik çöp toplama
+
+Bakiyeyi ve hareketi ana ekranda kontrol et. Fişler sekmesinden fiş al, Fişlerim'de QR'ını göster ve kullanıldı olarak işaretle. Demo işlemleri bellekte tutulur.
 
 ## Gerçek API
 
-[API sözleşmesi](../docs/API.md) için [config.ts](src/config.ts) içinde `USE_MOCKS = false` yap ve `API_URL` değerine sunucunun yerel ağ adresini yaz. Mobilde token SecureStore'da, web'de yalnızca bellekte tutulur. Gerçek modda oturum açma zorunludur ve sunucunun döndürdüğü puanlar gösterilir. Sözleşmede henüz bulunmayan görev detayları, seri, seviye, Jackpot ve yurt verileri gizlenir.
+Uygulama `src/config.ts` içinde `USE_MOCKS = false` ile Fastify sunucusuna bağlanır. Sunucu bilgisayarının IP adresi değişirse aynı dosyadaki `API_URL` değerini güncelle. Telefon tarayıcısında `http://172.16.133.170:3000/health` açılmalı. Supabase anahtarları yalnızca sunucuda tutulur.
 
-## Kontroller
-
-```bash
-npx tsc --noEmit
-npx expo install --check
-npx expo export --platform all
-```
-
-Paket çıktıları `dist/` içine yazılır. Gerçek kamera ve yerel sunucu bağlantısı için ayrıca cihaz testi gerekir.
+Android ve iOS JavaScript paketini kontrol etmek için `npx expo export --platform android --platform ios` çalıştır. Fiziksel kamerayı ayrıca Expo Go'da dene.

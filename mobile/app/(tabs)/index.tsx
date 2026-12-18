@@ -1,85 +1,127 @@
 import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
-import { View, useWindowDimensions } from "react-native";
+import { View } from "react-native";
 import { api } from "../../src/api/endpoints";
+import { Coin } from "../../src/components/Art";
 import { Board } from "../../src/components/Board";
 import { Balance, Jackpot, Streak } from "../../src/components/Highlights";
-import { TaskList, useTasks } from "../../src/components/Tasks";
+import { taskImages } from "../../src/components/illustrations";
 import {
   Action,
   between,
+  Empty,
+  ErrorText,
   Failure,
   Heading,
   Icon,
   Label,
   Loading,
   Page,
+  panel,
   row,
   Tap,
+  Tile,
   useWide,
 } from "../../src/components/ui";
 import { colors as c } from "../../src/theme";
 
 export default function Home() {
   const wide = useWide();
-  const compact = useWindowDimensions().width < 360;
   const me = useQuery({ queryKey: ["me"], queryFn: api.me });
-  const { tasks, campus, loading, error } = useTasks();
-  const jackpot = tasks.find((t) => t.code === campus?.jackpot);
-  const recommended = tasks
-    .filter((t) => t !== jackpot)
-    .sort((a, b) => Number(!!campus?.details[a.code].done) - Number(!!campus?.details[b.code].done));
-  if (me.error || error) return <Failure error={(me.error ?? error)!} />;
-  if (me.isPending || loading) return <Loading />;
+  const progress = useQuery({ queryKey: ["progress"], queryFn: api.progress, refetchInterval: 60_000 });
+  const activities = useQuery({ queryKey: ["activities"], queryFn: api.activities });
+  const community = useQuery({ queryKey: ["community"], queryFn: api.community });
+  const suggestions = activities.data
+    ?.filter((task) => task.code !== progress.data?.jackpot?.code)
+    .slice(0, 3);
+  const dorms = community.data?.standings.flatMap((dorm) =>
+    dorm.rank === null || dorm.average === null
+      ? []
+      : [
+          {
+            rank: dorm.rank,
+            name: dorm.name,
+            points: dorm.average,
+            mine: community.data?.ownDorm === dorm.id,
+          },
+        ],
+  );
+
+  if (me.error) return <Failure error={me.error} />;
+  if (me.isPending) return <Loading />;
+
   return (
     <Page>
-      <Heading title={`Merhaba, ${me.data.user.name.split(" ")[0]}!`}>
-        <Tap
-          label="Puan geçmişi"
-          onPress={() => router.navigate("/history")}
-          style={{ ...row, gap: 7, padding: 9 }}
-        >
-          <Icon name="history" size={23} />
-          <Label weight="heavy" size={14} color={c.primary}>
-            {wide ? "Puan geçmişi" : "Geçmiş"}
-          </Label>
-        </Tap>
+      <Heading title={`Merhaba, ${me.data.user.name.trim().split(/\s+/)[0]}!`}>
+        <Action title={wide ? "Puan geçmişi" : "Geçmiş"} onPress={() => router.navigate("/history")} />
       </Heading>
       <View style={{ flexDirection: wide ? "row" : "column", gap: wide ? 24 : 14 }}>
-        <View style={wide ? { flex: 1.45 } : null}>
-          <Balance balance={me.data.balance} campus={campus} />
+        <View style={wide ? { flex: 1.45 } : undefined}>
+          <Balance balance={me.data.balance} progress={progress.data} />
         </View>
-        {campus && (
-          <View style={{ flex: wide ? 1 : undefined, gap: wide ? 18 : 14 }}>
-            <Streak series={campus.series} />
-            {jackpot && <Jackpot task={jackpot} campus={campus} />}
-          </View>
-        )}
+        <View style={{ flex: wide ? 1 : undefined, gap: 14 }}>
+          {progress.isLoading && <Loading />}
+          {progress.error && <ErrorText msg={progress.error.message} />}
+          {progress.data && <Streak days={progress.data.streak} award={progress.data.streakAward} />}
+          {progress.data?.jackpot && <Jackpot title={progress.data.jackpot.title} />}
+        </View>
       </View>
       <View style={{ flexDirection: wide ? "row" : "column", gap: 24 }}>
         <View style={{ flex: wide ? 1.45 : undefined, gap: 11 }}>
           <View style={between}>
-            <Label size={compact ? 18 : 21} weight="black">
+            <Label size={19} weight="black" style={{ flexShrink: 1 }}>
               Önerilen görevler
             </Label>
-            <Action title={compact ? "Tümü" : "Tümünü gör"} onPress={() => router.navigate("/tasks")} />
+            <Action title="Tümünü gör" onPress={() => router.navigate("/activities")} />
           </View>
-          <TaskList tasks={recommended.slice(0, 3)} campus={campus} />
-        </View>
-        {campus && (
-          <View style={{ flex: wide ? 1 : undefined, gap: 11 }}>
-            <View style={between}>
-              <View style={row}>
-                <Icon name="trophy" color="#ecaa21" size={25} />
-                <Label size={21} weight="black">
-                  Dorm Wars
-                </Label>
-              </View>
-              <Action title="Sıralama" onPress={() => router.navigate("/community")} />
+          {activities.isLoading && <Loading />}
+          {activities.error && <ErrorText msg={activities.error.message} />}
+          {suggestions?.length === 0 && <Empty text="Şu an uygun görev yok." />}
+          {!!suggestions?.length && (
+            <View style={{ ...panel, paddingVertical: 1 }}>
+              {suggestions.map((task, index) => (
+                <Tap
+                  key={task.code}
+                  onPress={() => router.navigate({ pathname: "/activities", params: { title: task.title } })}
+                  style={{
+                    ...row,
+                    paddingVertical: 15,
+                    borderTopWidth: index ? 1 : 0,
+                    borderColor: c.border,
+                  }}
+                >
+                  <Tile name="sprout" image={taskImages[task.code]} />
+                  <Label weight="heavy" style={{ flex: 1 }}>
+                    {task.title}
+                  </Label>
+                  <Coin size={19} />
+                  <Label weight="heavy" color={c.primary}>
+                    +{task.points}
+                  </Label>
+                  <Icon name="chevron-right" color={c.muted} size={19} />
+                </Tap>
+              ))}
             </View>
-            <Board rows={campus.dorms} dorms />
+          )}
+        </View>
+        <View style={{ flex: wide ? 1 : undefined, gap: 11 }}>
+          <View style={between}>
+            <View style={row}>
+              <Icon name="trophy" color="#ecaa21" size={25} />
+              <Label size={21} weight="black">
+                Dorm Wars
+              </Label>
+            </View>
+            <Action title="Sıralama" onPress={() => router.navigate("/community")} />
           </View>
-        )}
+          {community.isLoading && <Loading />}
+          {community.error && <ErrorText msg={community.error.message} />}
+          {dorms?.length ? (
+            <Board rows={dorms} dorms />
+          ) : (
+            community.isSuccess && <Empty text="Sıralama henüz oluşmadı." />
+          )}
+        </View>
       </View>
     </Page>
   );

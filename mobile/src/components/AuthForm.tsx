@@ -4,6 +4,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { api } from "../api/endpoints";
 import { useAuth } from "../auth/AuthContext";
+import { USE_MOCKS } from "../config";
 import { colors as c } from "../theme";
 import { CampusArt, Logo } from "./Art";
 import { Button, ErrorText, Input, Label, panel, row, Tap } from "./ui";
@@ -19,10 +20,10 @@ export function AuthForm({ register = false }: { register?: boolean }) {
     setBusy(true);
     setError("");
     try {
-      const address = demo && api.demo ? api.demo.email : email.trim();
+      const address = demo ? "demo@campus.edu" : email.trim();
       if (!/^\S+@\S+\.\S+$/.test(address)) throw new Error("Geçerli bir e-posta adresi yaz.");
       if (register && !name.trim()) throw new Error("Adını ve soyadını yaz.");
-      if (!api.demo && !password) throw new Error("Şifreni yaz.");
+      if (!USE_MOCKS && !password) throw new Error("Şifreni yaz.");
       const auth = register
         ? await api.register(address, password, name.trim())
         : await api.login(address, password);
@@ -60,7 +61,7 @@ export function AuthForm({ register = false }: { register?: boolean }) {
               <Label weight="black" size={24}>
                 {register ? "Hesap oluştur" : "Tekrar hoş geldin!"}
               </Label>
-              {api.demo && (
+              {USE_MOCKS && (
                 <Label size={14} color={c.muted}>
                   Demo modunda işlem yapıyorsun. Örnek bir e-posta kullanabilirsin. Şifre gerekmez.
                 </Label>
@@ -76,7 +77,7 @@ export function AuthForm({ register = false }: { register?: boolean }) {
                 value={email}
                 onChangeText={setEmail}
               />
-              {!api.demo && (
+              {!USE_MOCKS && (
                 <Input placeholder="Şifre" secureTextEntry value={password} onChangeText={setPassword} />
               )}
               {!!error && <ErrorText msg={error} />}
@@ -85,7 +86,7 @@ export function AuthForm({ register = false }: { register?: boolean }) {
                 onPress={() => submit()}
                 disabled={busy}
               />
-              {api.demo && !register && (
+              {USE_MOCKS && !register && (
                 <Button
                   title="Demo hesabıyla gir"
                   variant="ghost"

@@ -1,102 +1,80 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { router } from "expo-router";
+import { Link } from "expo-router";
 import { useState } from "react";
-import { View } from "react-native";
+import { FlatList, Text, View } from "react-native";
 import { api } from "../../src/api/endpoints";
 import type { Reward } from "../../src/api/types";
-import { Coin } from "../../src/components/Art";
 import { rewardImages } from "../../src/components/illustrations";
-import {
-  Action,
-  Button,
-  Empty,
-  ErrorText,
-  Failure,
-  Heading,
-  Label,
-  Loading,
-  Page,
-  panel,
-  row,
-  Sheet,
-  Tile,
-} from "../../src/components/ui";
-import { colors as c } from "../../src/theme";
+import { Button, Card, Empty, ErrorText, Label, Loading, row, Sheet, Tile } from "../../src/components/ui";
+import { colors, spacing } from "../../src/theme";
 
 export default function Rewards() {
-  const qc = useQueryClient();
-  const me = useQuery({ queryKey: ["me"], queryFn: api.me });
-  const rewards = useQuery({ queryKey: ["rewards"], queryFn: api.rewards });
+  const client = useQueryClient();
   const [selected, select] = useState<Reward>();
+  const rewards = useQuery({ queryKey: ["rewards"], queryFn: api.rewards });
   const redeem = useMutation({
     mutationFn: api.redeem,
-    onSuccess: async (r) => {
-      await qc.invalidateQueries();
+    onSuccess: async () => {
       select(undefined);
-      router.navigate({ pathname: "/vouchers", params: { id: r.voucher.id } });
+      await Promise.all([
+      client.invalidateQueries({ queryKey: ["me"] }),
+      client.invalidateQueries({ queryKey: ["history"] }),
+      client.invalidateQueries({ queryKey: ["rewards"] }),
+      client.invalidateQueries({ queryKey: ["vouchers"] }),
+      client.invalidateQueries({ queryKey: ["community"] }),
+      ]);
     },
   });
-  if (me.error || rewards.error) return <Failure error={(me.error ?? rewards.error)!} />;
-  if (me.isPending || rewards.isPending) return <Loading />;
+
+  if (rewards.isLoading) return <Loading />;
   return (
-    <Page narrow>
-      <Heading title="Ödüller">
-        <Action title="Fişlerim" onPress={() => router.navigate("/vouchers")} />
-      </Heading>
-      <View style={{ ...row, ...panel, backgroundColor: c.dark, padding: 22 }}>
-        <Coin />
-        <Label weight="black" size={20} color="white">
-          {me.data.balance.toLocaleString("tr-TR")} EcoPoints
-        </Label>
-      </View>
-      {!rewards.data.length && <Empty text="Şu an fiş yok." />}
-      {rewards.data.map((r) => {
-        const unavailable = r.stock <= 0 ? "Stok tükendi" : me.data.balance < r.cost ? "Yetersiz bakiye" : "";
-        return (
-          <View key={r.id} style={{ ...panel, gap: 16 }}>
-            <View style={row}>
-              <Tile
-                name={r.type === "yemek" ? "silverware-fork-knife" : "washing-machine"}
-                tint={r.type === "yemek" ? "orange" : "blue"}
-                image={rewardImages[r.type]}
-              />
+    <View style={{ flex: 1, padding: spacing.md, backgroundColor: colors.bg }}>
+      {rewards.isError && (
+        <Card>
+          <ErrorText msg={rewards.error.message} />
+          <Button title="Tekrar dene" onPress={() => void rewards.refetch()} />
+        </Card>
+      )}
+      {redeem.isSuccess && (
+        <Card>
+          <Text accessibilityRole="alert" style={{ color: colors.primary, marginBottom: spacing.sm }}>
+            Fiş alındı · Kalan bakiye {redeem.data.newBalance} EcoPoint
+          </Text>
+          <Link href="/vouchers" style={{ color: colors.primary, fontWeight: "700" }}>Fişlerime git</Link>
+        </Card>
+      )}
+      <FlatList
+        data={rewards.data ?? []}
+        keyExtractor={(item) => item.id}
+        refreshing={rewards.isRefetching}
+        onRefresh={() => void rewards.refetch()}
+        ListEmptyComponent={rewards.isError ? undefined : <Empty text="Şu an fiş yok." />}
+        renderItem={({ item }) => (
+          <Card>
+            <View style={{ ...row, marginBottom: spacing.md }}>
+              <Tile name="ticket-outline" tint={item.type === "yemek" ? "orange" : "blue"} image={rewardImages[item.type]} />
               <View style={{ flex: 1 }}>
-                <Label weight="heavy" size={18}>
-                  {r.title}
-                </Label>
-                <Label color={c.muted}>{r.stock} adet kaldı</Label>
+                <Label weight="heavy" size={16}>{item.title}</Label>
+                <Label color={colors.muted}>{item.cost} EcoPoints · Stok {item.stock}</Label>
               </View>
-              <Label weight="heavy" color={c.primary}>
-                {r.cost} puan
-              </Label>
             </View>
             <Button
-              title={unavailable || "Fiş al"}
-              disabled={!!unavailable}
+              title={item.stock <= 0 ? "Stok tükendi" : "Fiş al"}
               onPress={() => {
                 redeem.reset();
-                select(r);
+                select(item);
               }}
+              disabled={redeem.isPending || item.stock <= 0}
             />
-          </View>
-        );
-      })}
-      {selected && (
-        <Sheet
-          title={selected.title}
-          close={() => {
-            if (!redeem.isPending) select(undefined);
-          }}
-        >
-          <Label>Bu fişi aldığında bakiyenden {selected.cost} EcoPoints düşülecek.</Label>
-          {redeem.error && <ErrorText msg={redeem.error.message} />}
-          <Button
-            title={redeem.isPending ? "Alınıyor…" : "Satın almayı onayla"}
-            disabled={redeem.isPending}
-            onPress={() => redeem.mutate(selected.id)}
-          />
-        </Sheet>
-      )}
-    </Page>
+          </Card>
+        )}
+      />
+      {selected && <Sheet title={selected.title} close={() => { if (!redeem.isPending) select(undefined); }}>
+        <Label>Bu fişi aldığında bakiyenden {selected.cost} EcoPoints düşülecek.</Label>
+        {redeem.error && <ErrorText msg={redeem.error.message} />}
+        <Button title={redeem.isPending ? "Alınıyor…" : "Satın almayı onayla"}
+          disabled={redeem.isPending} onPress={() => redeem.mutate(selected.id)} />
+      </Sheet>}
+    </View>
   );
 }

@@ -8,7 +8,7 @@ import { colors as c } from "../../src/theme";
 
 const tabs = [
   ["/", "Ana sayfa", "home"],
-  ["/tasks", "Görevler", "clipboard-check"],
+  ["/activities", "Görevler", "clipboard-check"],
   ["/scan", "QR Tara", "qrcode-scan"],
   ["/rewards", "Ödüller", "gift"],
   ["/community", "Topluluk", "account-group"],
