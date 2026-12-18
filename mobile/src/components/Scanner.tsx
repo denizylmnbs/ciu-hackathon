@@ -1,0 +1,344 @@
+import type { ScanResult } from "../api/types";
+import { supportsV1 } from "../api/preview";
+import { useQueryClient, useQuery } from "@tanstack/react-query";
+import { CameraView, useCameraPermissions } from "expo-camera";
+import { router, useFocusEffect } from "expo-router";
+import { useCallback, useRef, useState } from "react";
+import { AppState, Linking, ScrollView, Text, View } from "react-native";
+import { api } from "../api/endpoints";
+import {
+  Button,
+  Card,
+  Input,
+  Failure,
+  Loading,
+  Page,
+  Heading,
+  Label,
+  StatusBanner,
+  Icon,
+} from "../components/ui";
+import { USE_MOCKS } from "../config";
+import { colors, spacing } from "../theme";
+
+export function Scanner({ staff = false }: { staff?: boolean }) {
+  const [preview, setPreview] = useState<{ title: string; code: string }>();
+  const me = useQuery({ queryKey: ["me"], queryFn: api.me });
+  const participation = useQuery({
+    queryKey: ["participation"],
+    queryFn: api.participation,
+    enabled: supportsV1(me.data) && !staff,
+    staleTime: 0,
+  });
+  const active = useRef(false);
+  const cameraReady = useRef(false);
+  const [award, setAward] = useState<ScanResult>();
+  const [torch, setTorch] = useState(false);
+  const [cancelled, setCancelled] = useState(false);
+  const [, requestPermission, getPermission] = useCameraPermissions();
+  const [cameraOpen, setCameraOpen] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [demoQr, setDemoQr] = useState("");
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const locked = useRef(false);
+  const client = useQueryClient();
+
+  function clearResult() {
+    setMessage("");
+    setError("");
+    setAward(undefined);
+    setCancelled(false);
+    setTorch(false);
+  }
+  useFocusEffect(
+    useCallback(() => {
+      if (!error.includes("kamera izni")) return;
+      const listener = AppState.addEventListener("change", (state) => {
+        if (state === "active")
+          void getPermission()
+            .then((p) => {
+              if (p.granted) setError("");
+            })
+            .catch(() => {});
+      });
+      return () => listener.remove();
+    }, [error, getPermission]),
+  );
+
+  useFocusEffect(
+    useCallback(() => {
+      active.current = true;
+      return () => {
+        active.current = false;
+        cameraReady.current = false;
+        setCameraOpen(false);
+        setPreview(undefined);
+        setDemoQr("");
+        clearResult();
+      };
+    }, []),
+  );
+
+  async function confirm() {
+    if (!preview || locked.current) return;
+    locked.current = true;
+    setPending(true);
+    setError("");
+    try {
+      const result = await api.confirm(preview.code);
+      if (active.current && result.status === "used") setMessage("Fiş kullanımı onaylandı.");
+      await client.invalidateQueries({ queryKey: ["vouchers"] });
+    } catch (cause) {
+      if (active.current) setError((cause as Error).message + " Durumu kontrol etmek için tekrar tara.");
+    } finally {
+      setPreview(undefined);
+      locked.current = false;
+      setPending(false);
+    }
+  }
+
+  const openCamera = async () => {
+    setError("");
+    try {
+      const permission = await getPermission();
+      const current = permission.granted || !permission.canAskAgain ? permission : await requestPermission();
+      if (!current.granted) {
+        setError("QR okutmak için kamera izni gerekli. İzni telefon ayarlarından açabilirsin.");
+        return;
+      }
+      if (!active.current) return;
+      cameraReady.current = true;
+      setMessage("");
+      setCameraOpen(true);
+    } catch {
+      setError("Kamera açılamadı. Tekrar dene.");
+    }
+  };
+
+  const scan = async (data: string) => {
+    if (!active.current || locked.current || preview) return;
+    cameraReady.current = false;
+    locked.current = true;
+    setPending(true);
+    setCameraOpen(false);
+    setError("");
+    setMessage("");
+    try {
+      setDemoQr("");
+      if (staff) {
+        const result = await api.preview(data.trim());
+        if (result.status !== "active") throw new Error("Bu fiş zaten kullanıldı.");
+        if (active.current) setPreview({ title: result.reward.title, code: data.trim() });
+        return;
+      }
+      const result = await api.scan(data);
+      if (active.current) {
+        setAward(result);
+        setMessage("Katılımın doğrulandı");
+      }
+      await Promise.all([
+        client.invalidateQueries({ queryKey: ["me"] }),
+        client.invalidateQueries({ queryKey: ["history"] }),
+        client.invalidateQueries({ queryKey: ["progress"] }),
+        client.invalidateQueries({ queryKey: ["community"] }),
+        client.invalidateQueries({ queryKey: ["leaderboard"] }),
+        client.invalidateQueries({ queryKey: ["competition"] }),
+        client.invalidateQueries({ queryKey: ["publicProfile"] }),
+        client.invalidateQueries({ queryKey: ["participation"] }),
+      ]);
+    } catch (cause) {
+      if (active.current) setError((cause as Error).message);
+      if (!staff) void client.invalidateQueries({ queryKey: ["participation"] });
+    } finally {
+      locked.current = false;
+      setPending(false);
+    }
+  };
+
+  if (message || error) {
+    const denied = error.includes("kamera izni");
+    return (
+      <Page narrow>
+        <Heading title={staff ? "Fiş kontrolü" : "Tarama sonucu"} />
+        <View
+          style={{
+            alignSelf: "center",
+            backgroundColor: error ? colors.warnBg : colors.pale,
+            padding: 20,
+            borderRadius: 48,
+          }}
+        >
+          <Icon
+            name={
+              denied ? "camera-off-outline" : error ? "information-outline" : cancelled ? "close" : "check"
+            }
+            size={44}
+            color={error ? colors.warn : colors.primary}
+          />
+        </View>
+        {error ? (
+          <StatusBanner
+            kind={denied ? "err" : "warn"}
+            title={denied ? "Kamera izni kapalı" : staff ? "Ödülü verme" : "Tarama tamamlanmadı"}
+            text={error}
+          />
+        ) : (
+          <StatusBanner
+            kind={cancelled ? "used" : "ok"}
+            title={message}
+            text={staff ? (cancelled ? "Fiş kullanılmadı." : "Ödülü verebilirsin.") : undefined}
+          />
+        )}
+        {award && (
+          <>
+            <Label weight="black" size={36} color={colors.primary} style={{ textAlign: "center" }}>
+              +{award.awarded} EcoPoint
+            </Label>
+            <Label weight="heavy" style={{ textAlign: "center" }}>
+              {award.activity.title}
+            </Label>
+            <Card>
+              <Label weight="heavy">Yeni bakiyen · {award.newBalance} EcoPoint</Label>
+            </Card>
+            {award.used && (
+              <StatusBanner
+                kind="used"
+                title="Kullanıldı"
+                text="Bu etkinlikten puanını aldın. Diğer öğrenciler katılabilir."
+              />
+            )}
+          </>
+        )}
+        {denied && (
+          <Button
+            title="Ayarları aç"
+            onPress={() =>
+              void Linking.openSettings().catch(() =>
+                setError("Ayarlar açılamadı. Kamera iznini elle açabilirsin."),
+              )
+            }
+          />
+        )}
+        <Button
+          title={denied ? "Tekrar dene" : staff ? "Başka fiş tara" : "Yeni QR okut"}
+          disabled={pending}
+          onPress={() => {
+            clearResult();
+            if (!USE_MOCKS) void openCamera();
+          }}
+        />
+        <Button title="Ana sayfaya dön" variant="ghost" onPress={() => router.navigate("/")} />
+      </Page>
+    );
+  }
+
+  return (
+    <ScrollView contentContainerStyle={{ padding: spacing.md, backgroundColor: colors.bg, flexGrow: 1 }}>
+      <Text style={{ fontSize: 20, fontWeight: "700", marginBottom: spacing.md }}>
+        {staff ? "Fiş doğrula" : "QR tara"}
+      </Text>
+      {preview ? (
+        <Card>
+          <StatusBanner kind="ok" title="Aktif · Kullanılabilir" />
+          <Label size={22} weight="black">
+            {preview.title}
+          </Label>
+          <Label>Fiş kodu · {preview.code}</Label>
+          <Text>Ödülü kontrol et. Onayladığında fiş tüketilecek.</Text>
+          <Button
+            title={pending ? "Onaylanıyor…" : "Kullanımı onayla"}
+            disabled={pending}
+            onPress={() => void confirm()}
+          />
+          <Button
+            title="Vazgeç"
+            variant="ghost"
+            disabled={pending}
+            onPress={() => {
+              setPreview(undefined);
+              setCancelled(true);
+              setMessage("Vazgeçildi");
+            }}
+          />
+        </Card>
+      ) : cameraOpen ? (
+        <Card>
+          <View style={{ height: 280, marginBottom: spacing.md, overflow: "hidden" }}>
+            <CameraView
+              style={{ flex: 1 }}
+              enableTorch={torch}
+              barcodeScannerSettings={{ barcodeTypes: ["qr"] }}
+              onBarcodeScanned={({ data }) => {
+                if (cameraReady.current) void scan(data);
+              }}
+              onMountError={() => {
+                setCameraOpen(false);
+                setError("Kamera açılamadı. Tekrar dene.");
+              }}
+            />
+          </View>
+          <Button
+            title={torch ? "Feneri kapat" : "Feneri aç"}
+            variant="ghost"
+            onPress={() => setTorch(!torch)}
+          />
+          <Button
+            title="Kamerayı kapat"
+            variant="ghost"
+            onPress={() => {
+              cameraReady.current = false;
+              setCameraOpen(false);
+            }}
+          />
+        </Card>
+      ) : (
+        <Card>
+          <Icon name="camera-outline" size={42} />
+          <Label weight="heavy" size={18}>
+            {staff ? "Öğrencinin fişini tara" : "Etkinlik QR’ını okut, EcoPoint kazan"}
+          </Label>
+          <Label color={colors.mutedStrong}>
+            {staff
+              ? "Tarama fişi kullanmaz. Önce ödülü kontrol edeceksin."
+              : "Kamera yalnızca QR okumak için kullanılır."}
+          </Label>
+          <Button
+            title={pending ? "QR doğrulanıyor…" : "Kamerayı aç"}
+            disabled={pending}
+            onPress={() => void openCamera()}
+          />
+        </Card>
+      )}
+      {participation.isLoading && <Loading />}
+      {participation.error && <Failure error={participation.error} />}
+      {participation.data?.map((e) => (
+        <Text key={e.eventId}>Etkinlik …{e.eventId.slice(-8)} · Kullanıldı</Text>
+      ))}
+      {USE_MOCKS && !preview && !cameraOpen && (
+        <View style={{ marginTop: spacing.md }}>
+          <Card>
+            <Text style={{ color: colors.text, fontWeight: "700", marginBottom: spacing.sm }}>
+              Demo QR kodu
+            </Text>
+            <Text style={{ color: colors.muted, marginBottom: spacing.md }}>
+              {staff ? "Öğrencinin fiş kodunu gir." : "Etkinlik kodu veya ECO-RECYCLE-001"}
+            </Text>
+            <Input
+              placeholder="QR kodunu gir"
+              value={demoQr}
+              onChangeText={setDemoQr}
+              autoCapitalize="none"
+              autoCorrect={false}
+            />
+            <Button
+              title="Demo kodunu doğrula"
+              disabled={pending || !demoQr.trim()}
+              onPress={() => void scan(demoQr)}
+            />
+          </Card>
+        </View>
+      )}
+    </ScrollView>
+  );
+}

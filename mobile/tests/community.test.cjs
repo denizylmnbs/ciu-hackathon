@@ -25,7 +25,7 @@ test("Sponsor ve Lottery aynı bakiyeyi kullanır ve tekrarlı katılım ikinci 
 
 test("Dorm Wars yalnızca doğrulanmış aktivite puanlarını yurt nüfusuna böler", async () => {
   const demo = createMockApi();
-  const score = (state) => state.standings.find(({ name }) => name === state.ownDorm);
+  const score = (state) => state.standings.find(({ id }) => id === state.ownDorm);
   const before = score(await demo.demoCommunity());
   const scan = await demo.scan("ECO-TREE-001");
   await demo.enterDemoLottery();

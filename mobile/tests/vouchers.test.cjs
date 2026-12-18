@@ -16,7 +16,10 @@ test("QR puanından sonra fiş alınır, bakiye, geçmiş ve stok güncellenir",
   const [voucher] = await demo.vouchers();
   assert.equal(voucher.code, redemption.voucher.code);
   assert.equal(voucher.status, "active");
-  await demo.useVoucher(voucher.id);
+  await demo.login("staff@example.test");
+  await demo.preview(voucher.code);
+  await demo.confirm(voucher.code);
+  await demo.login("alp@campus.edu");
   assert.equal((await demo.vouchers())[0].status, "used");
 });
 
@@ -28,7 +31,7 @@ test("yetersiz puan veya geçersiz fiş bakiyeyi ve stoğu değiştirmez", async
 
   await assert.rejects(demo.redeem("r1"), /Yetersiz/);
   await assert.rejects(demo.redeem("bilinmeyen"), /bulunamadı/);
-  await assert.rejects(demo.useVoucher("bilinmeyen"), /bulunamadı/);
+  await assert.rejects(demo.confirm("bilinmeyen"), /yetkin/);
   assert.deepEqual(await demo.rewards(), rewards);
   assert.deepEqual(await demo.history(), history);
 });

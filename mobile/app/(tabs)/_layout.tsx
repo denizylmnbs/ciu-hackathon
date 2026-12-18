@@ -1,3 +1,6 @@
+import { useQuery } from "@tanstack/react-query";
+import { api } from "../../src/api/endpoints";
+import { allows } from "../../src/api/preview";
 import { router, Slot, usePathname } from "expo-router";
 import { View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -15,6 +18,7 @@ const tabs = [
 ];
 
 export default function TabsLayout() {
+  const me = useQuery({ queryKey: ["me"], queryFn: api.me });
   const path = usePathname();
   const wide = useWide();
   const { user } = useAuth();
@@ -26,8 +30,10 @@ export default function TabsLayout() {
     .join("")
     .toLocaleUpperCase("tr");
   function tab([href, name, icon]: string[]) {
+    if (href === "/scan" && allows(me.data, "organizer")) [href, name] = ["/events", "Etkinlikler"];
+    if (href === "/scan" && allows(me.data, "staff")) [href, name] = ["/verify", "Fiş tara"];
     const active = path === href || (path === "/vouchers" && href === "/rewards");
-    const qr = href === "/scan";
+    const qr = icon === "qrcode-scan";
     const color = active ? c.primary : c.muted;
     return (
       <Tap
@@ -44,7 +50,7 @@ export default function TabsLayout() {
                 borderRadius: 14,
                 backgroundColor: qr ? c.primary : active ? c.pale : "transparent",
               }
-            : { flex: 1, alignItems: "center", gap: 4, justifyContent: "flex-end", paddingBottom: 7 }
+            : { flex: 1, minWidth: 0, alignItems: "center", gap: 4, justifyContent: "flex-end", paddingBottom: 7 }
         }
       >
         <View
@@ -67,7 +73,7 @@ export default function TabsLayout() {
             size={wide ? 21 : qr ? 26 : 24}
           />
         </View>
-        <Label color={wide && qr ? "white" : color} weight="heavy" size={wide ? 15 : 11}>
+        <Label lines={1} style={{ maxWidth: "100%" }} color={wide && qr ? "white" : color} weight="heavy" size={wide ? 15 : 11}>
           {name}
         </Label>
       </Tap>

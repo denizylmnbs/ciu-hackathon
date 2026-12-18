@@ -1,9 +1,32 @@
+import type { Scope } from "./preview";
+import type {
+  Me,
+  Competition,
+  PublicProfile,
+  CampusEvent,
+  Participation,
+  VoucherPreview,
+  EventInput,
+} from "./types";
 import { USE_MOCKS } from "../config";
 import { createMockApi } from "../mocks/api";
 import { request } from "./client";
 import type {
-  Contribution, Dorm, EcoProgress, Lottery, LotteryEntry, RepairReport, SponsorGoal,
-  Activity, AuthResult, HistoryItem, LeaderboardItem, RedeemResult, Reward, ScanResult, User, Voucher,
+  Contribution,
+  Dorm,
+  EcoProgress,
+  Lottery,
+  LotteryEntry,
+  RepairReport,
+  SponsorGoal,
+  Activity,
+  AuthResult,
+  HistoryItem,
+  LeaderboardItem,
+  RedeemResult,
+  Reward,
+  ScanResult,
+  Voucher,
 } from "./types";
 
 const demo = createMockApi();
@@ -22,14 +45,47 @@ export const api = {
     if (USE_MOCKS) return demo.register(email, name);
     return request("POST", "/auth/register", { email, password, name });
   },
-  me(): Promise<{ user: User; balance: number }> {
+  me(): Promise<Me> {
     return USE_MOCKS ? demo.me() : request("GET", "/me");
   },
   history(): Promise<HistoryItem[]> {
     return USE_MOCKS ? demo.history() : request("GET", "/points/history?limit=20");
   },
-  leaderboard(): Promise<LeaderboardItem[]> {
-    return USE_MOCKS ? demo.leaderboard() : request("GET", "/leaderboard?scope=faculty");
+  async leaderboard(scope: Scope = "campus") {
+    if (USE_MOCKS) return (await demo.leaderboard(scope)).rows;
+    return request<LeaderboardItem[]>(
+      "GET",
+      scope === "faculty" ? "/leaderboard?scope=faculty" : "/leaderboard",
+    );
+  },
+  competition(scope: Scope): Promise<Competition> {
+    return USE_MOCKS
+      ? demo.competition(scope)
+      : request("GET", "/competition?scope=" + (scope === "campus" ? "global" : "faculty"));
+  },
+  profile(publicId: string): Promise<PublicProfile> {
+    return USE_MOCKS ? demo.profile(publicId) : request("GET", "/profiles/" + encodeURIComponent(publicId));
+  },
+  events(): Promise<CampusEvent[]> {
+    return USE_MOCKS ? demo.events() : request("GET", "/events");
+  },
+  participation(): Promise<Participation[]> {
+    return USE_MOCKS ? demo.participation() : request("GET", "/me/events");
+  },
+  async createEvent(input: EventInput): Promise<CampusEvent> {
+    return USE_MOCKS
+      ? demo.createEvent(input.activityCode, Date.parse(input.startsAt), Date.parse(input.endsAt))
+      : request("POST", "/events", input);
+  },
+  preview(code: string): Promise<VoucherPreview> {
+    return USE_MOCKS ? demo.preview(code) : request("POST", "/vouchers/preview", { code });
+  },
+  async confirm(code: string) {
+    const result = USE_MOCKS
+      ? await demo.confirm(code)
+      : await request<{ status: "used" }>("POST", "/vouchers/confirm", { code });
+    if (result.status !== "used") throw new Error("Fiş durumu doğrulanamadı.");
+    return result;
   },
   activities(): Promise<Activity[]> {
     return USE_MOCKS ? demo.activities() : request("GET", "/activities");
@@ -42,8 +98,11 @@ export const api = {
     if (USE_MOCKS) return demo.demoProgress();
     const p = await request<EcoProgress>("GET", "/progress");
     return {
-      jackpot: p.jackpot, streak: p.streakDays, streakAward: p.streakBonus,
-      verifiedPoints: p.earned, level: p.level,
+      jackpot: p.jackpot,
+      streak: p.streakDays,
+      streakAward: p.streakBonus,
+      verifiedPoints: p.earned,
+      level: p.level,
       nextLevel: p.nextLevel ? { name: p.nextLevel, threshold: p.nextAt } : null,
     };
   },
@@ -55,12 +114,11 @@ export const api = {
     if (USE_MOCKS) {
       const data = await demo.demoCommunity();
       return {
-        balance: data.balance, ownDorm: data.ownDorm,
-        goals: data.goals.map(g => ({ ...g, raised: g.collected })),
+        balance: data.balance,
+        ownDorm: data.ownDorm,
+        goals: data.goals.map((g) => ({ ...g, raised: g.collected })),
         lotteries: [{ ...data.lottery, id: "demo", status: "open", won: false }],
-        standings: data.standings.map((d, i) => ({
-          id: d.name, name: d.name, rank: i + 1, average: d.pointsPerResident,
-        })),
+        standings: demo.dorms(),
       };
     }
     const [{ balance }, { dorm }, goals, lotteries, standings] = await Promise.all([
@@ -74,7 +132,10 @@ export const api = {
   },
   async contribute(id: string, points: number, requestId: string) {
     if (USE_MOCKS) return demo.contributeToDemoGoal(id, points);
-    return request<Contribution>("POST", `/sponsors/${encodeURIComponent(id)}/contribute`, { points, requestId });
+    return request<Contribution>("POST", `/sponsors/${encodeURIComponent(id)}/contribute`, {
+      points,
+      requestId,
+    });
   },
   async enterLottery(id: string) {
     if (USE_MOCKS) return demo.enterDemoLottery();
@@ -110,9 +171,5 @@ export const api = {
   },
   vouchers(): Promise<Voucher[]> {
     return USE_MOCKS ? demo.vouchers() : request("GET", "/vouchers");
-  },
-  useVoucher(id: string): Promise<{ status: "used" }> {
-    if (USE_MOCKS) return demo.useVoucher(id);
-    return request("POST", `/vouchers/${encodeURIComponent(id)}/use`);
   },
 };

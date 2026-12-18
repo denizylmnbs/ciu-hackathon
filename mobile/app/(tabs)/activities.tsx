@@ -1,3 +1,4 @@
+import { allows } from "../../src/api/preview";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
@@ -13,6 +14,7 @@ export default function Activities() {
   const [search, setSearch] = useState(title ?? "");
   useEffect(() => setSearch(title ?? ""), [title]);
   const client = useQueryClient();
+  const me = useQuery({ queryKey:["me"],queryFn:api.me });
   const activities = useQuery({ queryKey: ["activities"], queryFn: api.activities });
   const demo = useQuery({ queryKey: ["demo-tasks"], queryFn: api.demoActivities, enabled: USE_MOCKS });
   const reports = useQuery({ queryKey: ["reports"], queryFn: api.reports, enabled: !USE_MOCKS });
@@ -40,6 +42,8 @@ export default function Activities() {
       client.invalidateQueries({ queryKey: ["progress"] }),
       client.invalidateQueries({ queryKey: ["community"] }),
       client.invalidateQueries({ queryKey: ["leaderboard"] }),
+      client.invalidateQueries({ queryKey: ["competition"] }),
+      client.invalidateQueries({ queryKey: ["publicProfile"] }),
     ]),
   });
 
@@ -71,7 +75,7 @@ export default function Activities() {
           </View>
         </Card>
       ))}
-      {catalog.some(activity => activity.verification !== "report") &&
+      {allows(me.data,"student") && catalog.some(activity => activity.verification !== "report") &&
         <Link href="/scan" style={{ color: colors.primary, fontWeight: "700", marginVertical: spacing.md }}>QR ekranını aç</Link>}
 
       {catalog.filter(a => a.verification === "report").map(activity => (

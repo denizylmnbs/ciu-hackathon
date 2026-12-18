@@ -8,7 +8,7 @@ import { Coin } from "../../src/components/Art";
 import {
   Button,
   Card,
-  ErrorText,
+  Failure,
   Heading,
   Icon,
   Input,
@@ -53,6 +53,7 @@ export default function Community() {
         client.invalidateQueries({ queryKey: ["me"] }),
         client.invalidateQueries({ queryKey: ["history"] }),
         client.invalidateQueries({ queryKey: ["community"] }),
+        client.invalidateQueries({ queryKey: ["competition"] }),
       ]);
     },
   });
@@ -71,7 +72,7 @@ export default function Community() {
           </View>
         )}
       </Heading>
-      {action.isError && <ErrorText msg={action.error.message} />}
+      {action.isError && <Failure error={action.error} />}
       {action.isSuccess && (
         <Text accessibilityRole="alert" style={{ color: colors.primary }}>
           İşlem tamamlandı.
@@ -88,7 +89,7 @@ export default function Community() {
               </Label>
             </View>
             {query.isPending && <Loading />}
-            {query.error && <ErrorText msg={query.error.message} />}
+            {query.error && <Failure error={query.error} />}
             {data && (
               <DormBoard
                 standings={data.standings}
@@ -175,7 +176,7 @@ export default function Community() {
         <Sheet title={selection.name} close={() => setSelection(null)}>
           <Label>Yurt seçimini sonradan değiştiremezsin.</Label>
           <Button
-            title="Yurdumu seç"
+            title={selection.name + " yurdunu seç"}
             disabled={action.isPending}
             onPress={() => {
               action.mutate({ kind: "dorm", id: selection.id });

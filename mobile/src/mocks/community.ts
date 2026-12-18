@@ -4,12 +4,12 @@ type Wallet = {
 };
 
 const dorms = [
-  { name: "Kuzey Yurdu", residents: 10, points: 460 },
-  { name: "Güney Yurdu", residents: 12, points: 600 },
-  { name: "Merkez Yurdu", residents: 16, points: 704 },
+  { id: "north", name: "Kuzey Yurdu", residents: 10, points: 460 },
+  { id: "south", name: "Güney Yurdu", residents: 12, points: 600 },
+  { id: "center", name: "Merkez Yurdu", residents: 16, points: 704 },
 ];
 
-const ownDorm = "Kuzey Yurdu";
+const ownDorm = "north";
 const drawCost = 20;
 
 export function createDemoCommunity(wallet: Wallet) {
@@ -28,10 +28,11 @@ export function createDemoCommunity(wallet: Wallet) {
   return {
     snapshot(verifiedPoints: number) {
       const standings = dorms
-        .map(({ name, residents, points }) => ({
+        .map(({ id, name, residents, points }) => ({
+          id,
           name,
           residents,
-          pointsPerResident: (points + (name === ownDorm ? verifiedPoints : 0)) / residents,
+          pointsPerResident: (points + (id === ownDorm ? verifiedPoints : 0)) / residents,
         }))
         .sort((left, right) => right.pointsPerResident - left.pointsPerResident);
 

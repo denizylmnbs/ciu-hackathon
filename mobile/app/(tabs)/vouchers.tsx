@@ -1,58 +1,112 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { FlatList, Text, View } from "react-native";
+import { useQuery } from "@tanstack/react-query";
+import { router, useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
+import { AppState } from "react-native";
 import { VoucherQr } from "../../src/components/VoucherQr";
 import { api } from "../../src/api/endpoints";
-import { Button, Card, Empty, ErrorText, Loading } from "../../src/components/ui";
-import { colors, spacing } from "../../src/theme";
+import {
+  Button,
+  Card,
+  Empty,
+  Failure,
+  Heading,
+  Label,
+  Page,
+  Skeleton,
+  StatusBanner,
+} from "../../src/components/ui";
 
 export default function Vouchers() {
-  const client = useQueryClient();
-  const vouchers = useQuery({ queryKey: ["vouchers"], queryFn: api.vouchers });
-  const useVoucher = useMutation({
-    mutationFn: api.useVoucher,
-    onSuccess: () => client.invalidateQueries({ queryKey: ["vouchers"] }),
+  const [visible, setVisible] = useState(false);
+  const [id, setId] = useState<string>();
+  useFocusEffect(
+    useCallback(() => {
+      setVisible(true);
+      const sub = AppState.addEventListener("change", (state) => setVisible(state === "active"));
+      return () => {
+        sub.remove();
+        setVisible(false);
+        setId(undefined);
+      };
+    }, []),
+  );
+  const vouchers = useQuery({
+    queryKey: ["vouchers"],
+    queryFn: api.vouchers,
+    enabled: visible,
+    staleTime: 0,
+    refetchInterval: (q) =>
+      visible && id && q.state.data?.some((v) => v.id === id && v.status === "active") ? 3000 : false,
   });
-
-  if (vouchers.isLoading) return <Loading />;
+  const selected = vouchers.data?.find((v) => v.id === id);
+  if (!visible || vouchers.isPending) return <Skeleton />;
   return (
-    <View style={{ flex: 1, padding: spacing.md, backgroundColor: colors.bg }}>
-      {vouchers.isError && (
-        <Card>
-          <ErrorText msg={vouchers.error.message} />
-          <Button title="Tekrar dene" onPress={() => void vouchers.refetch()} />
-        </Card>
+    <Page narrow>
+      <Heading title={selected?.reward.title ?? "Fişlerim"} />
+      {vouchers.error && (
+        <>
+          <StatusBanner
+            kind="warn"
+            title="Fiş durumu güncellenemedi"
+            text="Bağlantını kontrol et. Kullanımı doğrulamadan ödülü teslim alma."
+          />
+          <Failure error={vouchers.error} />
+        </>
       )}
-      {useVoucher.isError && <ErrorText msg={useVoucher.error.message} />}
-      <FlatList
-        data={vouchers.data ?? []}
-        keyExtractor={(item) => item.id}
-        refreshing={vouchers.isRefetching}
-        onRefresh={() => void vouchers.refetch()}
-        ListEmptyComponent={vouchers.isError ? undefined : <Empty text="Henüz fişin yok. Fişler sekmesinden alabilirsin." />}
-        renderItem={({ item }) => (
-          <Card>
-            <Text style={{ fontWeight: "700", fontSize: 16 }}>{item.reward.title}</Text>
-            <Text selectable style={{ fontSize: 20, letterSpacing: 2, marginVertical: spacing.sm }}>{item.code}</Text>
-            {item.status === "active" ? (
-              <>
-                {!!item.code && (
-                  <View accessibilityLabel="Fiş QR kodu" style={{ alignItems: "center", marginVertical: spacing.sm }}>
-                    <VoucherQr code={item.code} />
-                  </View>
-                )}
+      {selected ? (
+        <>
+          {selected.status === "active" && !vouchers.error ? (
+            <>
+              <VoucherQr code={selected.code} />
+              <Label style={{ textAlign: "center", letterSpacing: 1 }} weight="black">
+                {selected.code}
+              </Label>
+              <StatusBanner
+                kind="info"
+                title="Onay bekleniyor"
+                text="Görevliye göster. Fiş, görevli onayladığında kapanır."
+              />
+            </>
+          ) : (
+            selected.status === "used" && (
+              <StatusBanner
+                kind="used"
+                title="Kullanıldı"
+                text="Görevli onayladı. Bu fiş tekrar kullanılamaz."
+              />
+            )
+          )}
+          <Button title="Fişlerime dön" variant="ghost" onPress={() => setId(undefined)} />
+        </>
+      ) : (
+        <>
+          {!vouchers.error && !vouchers.data?.length && (
+            <>
+              <Empty text="Henüz fişin yok." />
+              <Button title="Ödüllere git" onPress={() => router.navigate("/rewards")} />
+            </>
+          )}
+          {vouchers.data?.map((item) => (
+            <Card key={item.id}>
+              <Label weight="heavy" size={16}>
+                {item.reward.title}
+              </Label>
+              {item.status === "active" ? (
                 <Button
-                  title="Kullanıldı olarak işaretle"
-                  variant="ghost"
-                  disabled={useVoucher.isPending}
-                  onPress={() => useVoucher.mutate(item.id)}
+                  title="Fişi göster"
+                  disabled={!!vouchers.error}
+                  onPress={() => {
+                    setId(item.id);
+                    void vouchers.refetch();
+                  }}
                 />
-              </>
-            ) : (
-              <Text style={{ color: colors.muted }}>Kullanıldı</Text>
-            )}
-          </Card>
-        )}
-      />
-    </View>
+              ) : (
+                <StatusBanner kind="used" title="Kullanıldı" />
+              )}
+            </Card>
+          ))}
+        </>
+      )}
+    </Page>
   );
 }

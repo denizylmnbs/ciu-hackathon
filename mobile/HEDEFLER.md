@@ -40,7 +40,7 @@ Mobil uygulama `docs/API.md` sözleşmesini izler. Puan hesabını, tekrar önle
 
 ### 0.3 — Fişler ve API bağlantısı
 
-- Fiş alımı sonrası bakiye, geçmiş, stok ve fişler yenileniyor. Aktif fişin QR kodu gösteriliyor ve fiş kullanıldı olarak işaretlenebiliyor.
+- Fiş alımı sonrası bakiye, geçmiş, stok ve fişler yenileniyor. Aktif fişin QR kodu gösteriliyor ve yalnız görevli onayıyla kapanıyor.
 - Gerçek mod `EXPO_PUBLIC_API_URL` ile seçiliyor. Demo ve gerçek oturum anahtarları ayrı. API'nin süresi dolmuş oturum yanıtı girişe döndürüyor.
 - `npm test` 6/6, TypeScript ve Android/iOS Expo export başarılı. QR matrisi bağımsız çözücüyle doğrulandı. Geçici HTTP sunucusu yöntem, adres, gövde, Bearer ve hata davranışını doğruladı.
 - Deniz'in ulaşılabilir demo API adresi ve fiziksel telefon testi bekleniyor.

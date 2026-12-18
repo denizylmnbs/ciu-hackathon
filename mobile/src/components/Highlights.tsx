@@ -1,14 +1,17 @@
+import { useQuery } from "@tanstack/react-query";
+import { allows } from "../api/preview";
 import { router } from "expo-router";
 import { Image, View, useWindowDimensions } from "react-native";
 import { colors as c } from "../theme";
 import { CampusArt, Coin } from "./Art";
 import { goldImage, jackpotImage } from "./illustrations";
 import { between, Icon, Label, row, Tap, useWide } from "./ui";
-import type { api } from "../api/endpoints";
+import { api } from "../api/endpoints";
 
 type Progress = Awaited<ReturnType<typeof api.progress>>;
 
 export function Balance({ balance, progress }: { balance: number; progress?: Progress }) {
+  const me = useQuery({ queryKey: ["me"], queryFn: api.me });
   const wide = useWide();
   const small = useWindowDimensions().width < 380;
   const target = progress?.nextLevel?.threshold;
@@ -26,7 +29,7 @@ export function Balance({ balance, progress }: { balance: number; progress?: Pro
       }}
     >
       <View
-        style={{ position: "absolute", right: 0, bottom: 0, width: small ? "58%" : "62%", height: "100%" }}
+        style={{ position: "absolute", right: 0, bottom: allows(me.data, "student") ? 58 : 0, top: 0, width: small ? "58%" : "62%" }}
       >
         <CampusArt />
       </View>
@@ -87,6 +90,26 @@ export function Balance({ balance, progress }: { balance: number; progress?: Pro
           </>
         )}
       </View>
+      {allows(me.data, "student") && (
+        <Tap
+          label="QR okut"
+          onPress={() => router.navigate("/scan")}
+          style={{
+            ...row,
+            justifyContent: "center",
+            minHeight: 44,
+            backgroundColor: c.card,
+            marginHorizontal: 16,
+            marginBottom: 16,
+            borderRadius: 14,
+          }}
+        >
+          <Icon name="qrcode-scan" />
+          <Label weight="heavy" color={c.primary}>
+            QR okut
+          </Label>
+        </Tap>
+      )}
     </View>
   );
 }

@@ -23,7 +23,7 @@ function Gate() {
   });
   if (loading || (!ready && !error)) return <Loading />;
   return (
-    <Stack screenOptions={{ headerShown: false, animation: "none" }}>
+    <Stack key={user?.id ?? "guest"} screenOptions={{ headerShown: false, animation: "none" }}>
       <Stack.Protected guard={!!user}>
         <Stack.Screen name="(tabs)" />
       </Stack.Protected>

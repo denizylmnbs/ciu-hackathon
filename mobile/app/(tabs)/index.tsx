@@ -10,7 +10,6 @@ import {
   Action,
   between,
   Empty,
-  ErrorText,
   Failure,
   Heading,
   Icon,
@@ -37,18 +36,20 @@ export default function Home() {
   if (me.error) return <Failure error={me.error} />;
   if (me.isPending) return <Loading />;
 
+  const first = me.data.user.name.trim().split(/\s+/)[0];
   return (
     <Page>
-      <Heading title={`Merhaba, ${me.data.user.name.trim().split(/\s+/)[0]}!`}>
+      <Heading title={`Merhaba, ${first.length > 15 ? first.slice(0, 14) + "…" : first}!`}>
         <Action title={wide ? "Puan geçmişi" : "Geçmiş"} onPress={() => router.navigate("/history")} />
       </Heading>
       <View style={{ flexDirection: wide ? "row" : "column", gap: wide ? 24 : 14 }}>
-        <View style={wide ? { flex: 1.45 } : undefined}>
+        <View style={{ flex: wide ? 1.45 : undefined, gap: 16 }}>
           <Balance balance={me.data.balance} progress={progress.data} />
+          <Leaderboard compact />
         </View>
         <View style={{ flex: wide ? 1 : undefined, gap: 14 }}>
           {progress.isLoading && <Loading />}
-          {progress.error && <ErrorText msg={progress.error.message} />}
+          {progress.error && <Failure error={progress.error} />}
           {progress.data && <Streak days={progress.data.streak} award={progress.data.streakAward} />}
           {progress.data?.jackpot && <Jackpot title={progress.data.jackpot.title} />}
         </View>
@@ -62,7 +63,7 @@ export default function Home() {
             <Action title="Tümünü gör" onPress={() => router.navigate("/activities")} />
           </View>
           {activities.isLoading && <Loading />}
-          {activities.error && <ErrorText msg={activities.error.message} />}
+          {activities.error && <Failure error={activities.error} />}
           {suggestions?.length === 0 && <Empty text="Şu an uygun görev yok." />}
           {!!suggestions?.length && (
             <View style={{ ...panel, paddingVertical: 1 }}>
@@ -92,17 +93,18 @@ export default function Home() {
           )}
         </View>
         <View style={{ flex: wide ? 1 : undefined, gap: 18 }}>
-          <Leaderboard />
           <View style={{ gap: 10 }}>
             <View style={between}>
               <View style={row}>
                 <Icon name="office-building" size={23} />
-                <Label size={19} weight="black">Dorm Wars</Label>
+                <Label size={19} weight="black">
+                  Dorm Wars
+                </Label>
               </View>
               <Action title="Topluluk" onPress={() => router.navigate("/community")} />
             </View>
             {community.isLoading && <Loading />}
-            {community.error && <ErrorText msg={community.error.message} />}
+            {community.error && <Failure error={community.error} />}
             {community.data && (
               <DormBoard standings={community.data.standings} ownDorm={community.data.ownDorm} />
             )}

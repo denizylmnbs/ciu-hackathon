@@ -1,13 +1,16 @@
+import { router } from "expo-router";
+import { allows } from "../../src/api/preview";
 import { useQuery } from "@tanstack/react-query";
 import { ScrollView, Text } from "react-native";
 import { api } from "../../src/api/endpoints";
 import { useAuth } from "../../src/auth/AuthContext";
-import { Button, Card, ErrorText, Loading } from "../../src/components/ui";
+import { Button, Card, Failure, Loading } from "../../src/components/ui";
 import { USE_MOCKS } from "../../src/config";
 import { colors, spacing } from "../../src/theme";
 
 export default function Profile() {
   const { user, signOut } = useAuth();
+  const me = useQuery({ queryKey: ["me"], queryFn: api.me });
   const progress = useQuery({ queryKey: ["progress"], queryFn: api.progress, refetchInterval: 60_000 });
 
   return (
@@ -16,11 +19,20 @@ export default function Profile() {
         <Text style={{ fontWeight: "700", fontSize: 18 }}>{user?.name}</Text>
         <Text style={{ color: colors.muted }}>{user?.email}</Text>
       </Card>
+      {me.error && <Failure error={me.error} />}
+      {!me.error && allows(me.data, "organizer") && (
+        <Button title="Etkinlik yönetimi" onPress={() => router.push("/events")} />
+      )}
+      {!me.error && allows(me.data, "staff") && (
+        <Button title="Fiş doğrula" onPress={() => router.push("/verify")} />
+      )}
       {progress.isLoading && <Loading />}
-      {progress.isError && <ErrorText msg={progress.error.message} />}
+      {progress.isError && <Failure error={progress.error} />}
       {progress.data && (
         <>
-          <Text style={{ color: colors.muted, marginVertical: spacing.sm }}>Eco ilerlemesi{USE_MOCKS && " · Demo"}</Text>
+          <Text style={{ color: colors.muted, marginVertical: spacing.sm }}>
+            Eco ilerlemesi{USE_MOCKS && " · Demo"}
+          </Text>
           {progress.data.jackpot && (
             <Card>
               <Text style={{ fontWeight: "700" }}>Eco Jackpot</Text>
@@ -35,7 +47,9 @@ export default function Profile() {
             <Text style={{ fontWeight: "700" }}>Eco Level · {progress.data.level}</Text>
             <Text>{progress.data.verifiedPoints} doğrulanmış EcoPoint</Text>
             {progress.data.nextLevel && (
-              <Text>Sonraki seviye {progress.data.nextLevel.name} · {progress.data.nextLevel.threshold} EcoPoint</Text>
+              <Text>
+                Sonraki seviye {progress.data.nextLevel.name} · {progress.data.nextLevel.threshold} EcoPoint
+              </Text>
             )}
           </Card>
         </>

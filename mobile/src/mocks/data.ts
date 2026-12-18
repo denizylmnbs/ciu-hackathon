@@ -1,4 +1,4 @@
-import type { Activity, HistoryItem, LeaderboardItem, Reward, User } from "../api/types";
+import type { Activity, HistoryItem, Reward, User } from "../api/types";
 
 export const mockUser: User = { id: "u1", email: "demo@campus.edu", name: "Demo Öğrenci" };
 
@@ -16,10 +16,30 @@ export const demoQrs = {
 } satisfies Record<string, Activity>;
 
 export const demoTasks = [
-  { code: "last-seat", title: "Last Seat Hero", points: 10, prompt: "Aktif odadaki son boş masanın oda ve masa numarasını yaz." },
-  { code: "small-room", title: "Gruba uygun çalışma odası", points: 10, prompt: "Grup büyüklüğünü ve seçilen odayı yaz." },
-  { code: "swap", title: "Eşya ödünç veya takas", points: 15, prompt: "Ödünç verilen veya takas edilen eşyayı kısaca belirt." },
-  { code: "repair", title: "Yurt arıza bildirimi", points: 15, prompt: "Arızanın türünü ve ortak alan konumunu belirt." },
+  {
+    code: "last-seat",
+    title: "Last Seat Hero",
+    points: 10,
+    prompt: "Aktif odadaki son boş masanın oda ve masa numarasını yaz.",
+  },
+  {
+    code: "small-room",
+    title: "Gruba uygun çalışma odası",
+    points: 10,
+    prompt: "Grup büyüklüğünü ve seçilen odayı yaz.",
+  },
+  {
+    code: "swap",
+    title: "Eşya ödünç veya takas",
+    points: 15,
+    prompt: "Ödünç verilen veya takas edilen eşyayı kısaca belirt.",
+  },
+  {
+    code: "repair",
+    title: "Yurt arıza bildirimi",
+    points: 15,
+    prompt: "Arızanın türünü ve ortak alan konumunu belirt.",
+  },
 ];
 
 export const mockRewards: Reward[] = [
@@ -27,7 +47,25 @@ export const mockRewards: Reward[] = [
   { id: "r2", title: "Çamaşırhane fişi", type: "camasirhane", cost: 60, stock: 10 },
 ];
 
-export const mockLeaderboard: LeaderboardItem[] = [
-  { rank: 1, name: "Ayşe K.", points: 540 },
-  { rank: 2, name: "Demo Öğrenci", points: 120 },
-];
+export const mockLeaderboard = [
+  ["p-a", "Ayşe K."],
+  ["p-b", "Hasan B."],
+  ["p-c", "Ekin C."],
+  ["p-d", "Can D."],
+  ["p-e", "Defne E."],
+  ["p-f", "Ada F."],
+  ["p-g", "Pelin G."],
+  ["p-h", "Deniz H."],
+  ["p-i", "Su I."],
+  ["p-j", "Bora J."],
+  ["p-k", "Burcu K."],
+  ["p-l", "Efe L."],
+  ["p-m", "Umut M."],
+  ["p-n", "Ece Y."],
+  ["p-o", "Ece Y."],
+].map(([publicId, name], i) => ({
+  publicId,
+  name,
+  points: Math.max(20, 540 - i * 40),
+  faculty: i < 9 || i >= 13,
+}));

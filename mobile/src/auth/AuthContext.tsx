@@ -27,12 +27,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setToken(null);
     setUser(null);
     client.clear();
-    if (Platform.OS !== "web") await SecureStore.deleteItemAsync(KEY).catch(() => {});
+    if (!USE_MOCKS && Platform.OS !== "web") await SecureStore.deleteItemAsync(KEY).catch(() => {});
   }, [client]);
 
   useEffect(() => {
     let active = true;
-    const savedSession = Platform.OS === "web" ? Promise.resolve(null) : SecureStore.getItemAsync(KEY);
+    const savedSession = USE_MOCKS || Platform.OS === "web" ? Promise.resolve(null) : SecureStore.getItemAsync(KEY);
     savedSession
       .then((raw) => {
         if (!active || !raw) return;
@@ -53,7 +53,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [signOut]);
 
   const signIn = async (result: AuthResult) => {
-    if (Platform.OS !== "web") await SecureStore.setItemAsync(KEY, JSON.stringify(result));
+    if (!USE_MOCKS && Platform.OS !== "web") await SecureStore.setItemAsync(KEY, JSON.stringify(result));
     client.clear();
     setToken(result.token);
     setUser(result.user);

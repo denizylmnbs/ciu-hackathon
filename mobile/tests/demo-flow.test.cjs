@@ -20,7 +20,10 @@ test("mobil ekranların kullandığı API kayıt, QR, fiş ve topluluk demo akı
   assert.equal(redemption.newBalance, scan.newBalance - reward.cost);
   const active = (await api.vouchers()).find(({ id }) => id === redemption.voucher.id);
   assert.equal(active.status, "active");
-  await api.useVoucher(active.id);
+  await api.login("staff@example.test");
+  await api.preview(active.code);
+  await api.confirm(active.code);
+  await api.login("alp@campus.edu");
   assert.equal((await api.vouchers())[0].status, "used");
 
   const community = await api.demoCommunity();

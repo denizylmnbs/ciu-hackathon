@@ -1,12 +1,27 @@
-import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
-import { StyleSheet, useWindowDimensions, View } from "react-native";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState, useEffect, useRef } from "react";
+import { ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import { api } from "../api/endpoints";
 import type { Dorm, LeaderboardItem } from "../api/types";
-import { useAuth } from "../auth/AuthContext";
+import { position, summary, supportsV1, type BoardData, type Scope } from "../api/preview";
 import { colors as c } from "../theme";
 import { Coin } from "./Art";
-import { Action, between, Empty, ErrorText, Icon, Label, Loading, panel, row, Sheet, Tap } from "./ui";
+import {
+  Action,
+  between,
+  Empty,
+  Failure,
+  Icon,
+  Label,
+  Loading,
+  panel,
+  row,
+  Sheet,
+  Tap,
+  Skeleton,
+  StatusBanner,
+  Button,
+} from "./ui";
 
 const medals = [
   { surface: "#fff4cf", ring: "#f6bb31", ink: "#805000" },
@@ -25,7 +40,7 @@ function Rank({ rank }: { rank: number | null }) {
   );
 }
 
-function PodiumPlace({ item, mine }: { item: LeaderboardItem; mine: boolean }) {
+function PodiumPlace({ item, mine, onPress }: { onPress: () => void; item: LeaderboardItem; mine: boolean }) {
   const { name, rank, points } = item;
   const { surface, ring, ink } = medals[rank - 1];
   const compact = useWindowDimensions().width < 380;
@@ -35,10 +50,10 @@ function PodiumPlace({ item, mine }: { item: LeaderboardItem; mine: boolean }) {
   const displayName = compact && last ? `${parts[0]} ${last}.` : name;
   const size = rank === 1 ? 54 : 44;
   return (
-    <View
-      accessible
-      accessibilityLabel={`${rank}. sıra, ${name}${mine ? ", sen" : ""}, ${points} EcoPoint`}
-      style={[styles.place, { backgroundColor: surface, paddingBottom: [32, 17, 8][rank - 1] }]}
+    <Tap
+      onPress={onPress}
+      label={`${rank}. sıra, ${name}${mine ? ", sen" : ""}, ${points} EcoPoint`}
+      style={{ ...styles.place, backgroundColor: surface, paddingBottom: [32, 17, 8][rank - 1] }}
     >
       <View style={[styles.avatar, { width: size, height: size, borderColor: ring, marginTop: -size / 2 }]}>
         <Label size={rank === 1 ? 19 : 16} weight="black" color={ink}>
@@ -65,6 +80,34 @@ function PodiumPlace({ item, mine }: { item: LeaderboardItem; mine: boolean }) {
           {points.toLocaleString("tr-TR")}
         </Label>
       </View>
+    </Tap>
+  );
+}
+
+function Avatar({ name, large = false }: { name: string; large?: boolean }) {
+  const initials = name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toLocaleUpperCase("tr");
+  const size = large ? 84 : 34;
+  return (
+    <View
+      style={{
+        width: size,
+        height: size,
+        alignSelf: "center",
+        borderRadius: size / 2,
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: c.infoBg,
+      }}
+    >
+      <Label weight="black" size={large ? 28 : 13} color={c.info}>
+        {initials}
+      </Label>
     </View>
   );
 }
@@ -73,9 +116,10 @@ function StudentRow({ item, mine }: { item: LeaderboardItem; mine: boolean }) {
   return (
     <View style={[styles.line, mine && styles.mine]}>
       <Rank rank={item.rank} />
-      <Label weight="heavy" style={{ flex: 1 }} color={mine ? c.primary : c.text}>
+      <Avatar name={item.name} />
+      <Label lines={1} weight="heavy" style={{ flex: 1 }} color={mine ? c.primary : c.text}>
+        {mine && "Sen · "}
         {item.name}
-        {mine && " (Sen)"}
       </Label>
       <Coin size={17} />
       <Label weight="black" color={c.dark}>
@@ -85,66 +129,255 @@ function StudentRow({ item, mine }: { item: LeaderboardItem; mine: boolean }) {
   );
 }
 
-export function Leaderboard() {
-  const { user } = useAuth();
+function PublicProfile({ id }: { id: string }) {
+  const q = useQuery({ queryKey: ["publicProfile", id], queryFn: () => api.profile(id) });
+  if (q.error) return <Failure error={q.error} />;
+  if (!q.data) return <Loading />;
+  return (
+    <>
+      <Avatar name={q.data.name} large />
+      <Label weight="black" size={21}>
+        {q.data.name}
+      </Label>
+      <Label>Bu hafta {q.data.points} EcoPoint</Label>
+      <Label weight="heavy">Son doğrulanmış aktiviteler</Label>
+      {!q.data.activities.length ? (
+        <Empty text="Henüz doğrulanmış aktivite yok." />
+      ) : (
+        <Label>
+          {q.data.activities
+            .slice(0, 5)
+            .map((a) => a.title + " · " + new Date(a.createdAt).toLocaleDateString("tr-TR"))
+            .join("\n\n")}
+        </Label>
+      )}
+    </>
+  );
+}
+
+function Deadline({ endsAt }: { endsAt: string }) {
+  const client = useQueryClient();
+  useEffect(() => {
+    const delay = Date.parse(endsAt) - Date.now();
+    if (!Number.isFinite(delay)) return;
+    const timer = setTimeout(
+      () => {
+        for (const key of ["community", "competition", "leaderboard", "publicProfile"])
+          void client.invalidateQueries({ queryKey: [key] });
+      },
+      Math.max(0, delay) + 500,
+    );
+    return () => clearTimeout(timer);
+  }, [endsAt, client]);
+  return (
+    <Label size={13} color={c.muted}>
+      Hafta bitişi ·{" "}
+      {new Date(endsAt).toLocaleString("tr-TR", {
+        timeZone: "Asia/Nicosia",
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        hour: "2-digit",
+        minute: "2-digit",
+      })}{" "}
+      (Kıbrıs)
+    </Label>
+  );
+}
+
+function useCompetition(scope: Scope) {
+  const me = useQuery({ queryKey: ["me"], queryFn: api.me });
+  return useQuery({
+    queryKey: ["competition", scope],
+    queryFn: () => api.competition(scope),
+    enabled: supportsV1(me.data),
+    refetchInterval: 60000,
+  });
+}
+
+export function Leaderboard({ compact = false }: { compact?: boolean }) {
+  const [scope, setScope] = useState<Scope>("campus");
   const [open, setOpen] = useState(false);
-  const board = useQuery({ queryKey: ["leaderboard"], queryFn: api.leaderboard, refetchInterval: 60_000 });
-  const students = board.data ?? [];
-  // The endpoint returns names without IDs. Avoid marking ambiguous matches.
-  const matches = students.filter((item) => item.name === user?.name);
-  const mine = matches.length === 1 ? matches[0] : undefined;
-  const top = students.slice(0, 3);
-  // Keep equal ranks on equal footing, including ties for third place.
-  const podium = top.length === 3 && top.every((item, i) => item.rank === i + 1) && students[3]?.rank !== 3;
-  const showMine = mine && !top.includes(mine);
-
-  function rows(items: LeaderboardItem[]) {
-    return items.map((item, i) => <StudentRow key={i} item={item} mine={item === mine} />);
+  const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const [returnTo, setReturnTo] = useState<string>();
+  useEffect(() => {
+    if (!returnTo) return;
+    const timer = setTimeout(() => setReturnTo(undefined), 1200);
+    return () => clearTimeout(timer);
+  }, [returnTo]);
+  const [profile, setProfile] = useState<string>();
+  const { width, fontScale } = useWindowDimensions();
+  const board = useQuery({
+    queryKey: ["leaderboard", scope],
+    queryFn: () => api.leaderboard(scope),
+    refetchInterval: 60000,
+  });
+  const competition = useCompetition(scope);
+  const week = competition.data;
+  const students = (!open && week ? week.top : board.data) ?? [];
+  const mine = week?.me;
+  const identified =
+    students.every((s) => !!s.publicId) && new Set(students.map((s) => s.publicId)).size === students.length;
+  const data: BoardData =
+    week && identified
+      ? {
+          weekly: true,
+          endsAt: week.weekEndsAt,
+          mine: mine?.publicId ?? "",
+          rows: (mine && !students.some((r) => r.publicId === mine.publicId)
+            ? [...students, mine]
+            : students
+          ).map((r) => ({
+            ...r,
+            badge: week.previousWinners.people.some(
+              (w) => (typeof w === "string" ? w : w.publicId) === r.publicId,
+            )
+              ? "Geçen haftanın lideri"
+              : undefined,
+          })),
+        }
+      : { weekly: false, rows: students };
+  function content(full: boolean) {
+    if ((full || !week) && board.error) return <Failure error={board.error} />;
+    if (competition.error) return <Failure error={competition.error} />;
+    if ((!week && !board.data) || competition.isLoading) return <Skeleton />;
+    if (full && !board.data) return <Skeleton />;
+    if (!data.rows.length) return <Empty text="Henüz puan sıralaması yok." />;
+    if (!data.weekly) {
+      // Legacy rows cannot be identified, even by a unique-looking name.
+      const visible = full ? data.rows : data.rows.slice(0, 3);
+      return (
+        <Label weight="bold">
+          {visible.map((r) => r.rank + ".  " + r.name + "  ·  " + r.points + " EP").join("\n\n")}
+        </Label>
+      );
+    }
+    const rows = full ? data.rows : summary(data.rows, data.mine);
+    const podium =
+      !compact &&
+      !full &&
+      width >= 360 &&
+      fontScale <= 1.15 &&
+      rows.length >= 3 &&
+      rows.slice(0, 3).every((s, i) => s.rank === i + 1) &&
+      board.data?.[3]?.rank !== 3;
+    const mine = data.rows.find((s) => s.publicId === data.mine);
+    const scores = (board.data ?? data.rows).map((r) => r.points);
+    const counts = new Map<number, number>();
+    for (const score of scores) counts.set(score, (counts.get(score) ?? 0) + 1);
+    return (
+      <>
+        <Deadline endsAt={data.endsAt} />
+        {podium && (
+          <View style={styles.podium}>
+            {[rows[1], rows[0], rows[2]].map((item) => (
+              <PodiumPlace
+                key={item.publicId}
+                item={item}
+                mine={item.publicId === data.mine}
+                onPress={() => setProfile(item.publicId)}
+              />
+            ))}
+          </View>
+        )}
+        {rows.slice(podium ? 3 : 0).map((item) => (
+          <View
+            key={item.publicId}
+            style={returnTo === item.publicId ? { backgroundColor: c.infoBg } : undefined}
+            onLayout={
+              full && (returnTo ?? data.mine) === item.publicId
+                ? (e) => {
+                    const y = e.nativeEvent.layout.y;
+                    requestAnimationFrame(() =>
+                      scroll.current?.scrollTo({ y: Math.max(0, y - 115), animated: false }),
+                    );
+                  }
+                : undefined
+            }
+          >
+            <Tap
+              label={item.name + ", " + item.rank + ". sıra, " + item.points + " EcoPoint"}
+              onPress={() => setProfile(item.publicId)}
+            >
+              <StudentRow item={item} mine={item.publicId === data.mine} />
+              {(full || (counts.get(item.points) ?? 0) > 1) && (
+                <Label size={13} color={c.mutedStrong}>
+                  {position(scores, item.points, item.gap, counts.get(item.points))}
+                  {item.badge && " · " + item.badge}
+                </Label>
+              )}
+            </Tap>
+          </View>
+        ))}
+        {!full && mine && (
+          <Label size={13}>
+            Sıran {mine.rank} · {position(scores, mine.points, mine.gap)}
+            {mine.badge && " · " + mine.badge}
+          </Label>
+        )}
+      </>
+    );
   }
-
+  const title = data.weekly ? (compact ? "Bu haftanın yarışı" : "Haftalık sıralama") : "Liderlik tablosu";
+  function back() {
+    if (profile) {
+      setReturnTo(profile);
+      setProfile(undefined);
+    } else setOpen(false);
+  }
   return (
     <View style={styles.section}>
       <View style={between}>
         <View style={styles.title}>
           <Icon name="trophy" color="#e9a019" size={23} />
-          <Label size={19} weight="black" style={{ flexShrink: 1 }}>
-            Liderlik tablosu
+          <Label size={compact ? 16 : 19} weight="black" style={{ flexShrink: 1 }}>
+            {title}
           </Label>
         </View>
-        {students.length > 0 && <Action title="Tümü" onPress={() => setOpen(true)} />}
+        <Action title="Tümünü gör" onPress={() => setOpen(true)} />
       </View>
       <View style={styles.card}>
-        {board.isPending ? (
-          <Loading />
-        ) : !board.data && board.error ? (
-          <ErrorText msg={board.error.message} />
-        ) : !students.length ? (
-          <Empty text="Henüz puan sıralaması yok." />
-        ) : (
-          <>
-            {podium ? (
-              <View style={styles.podium}>
-                {[top[1], top[0], top[2]].map((item) => (
-                  <PodiumPlace key={item.rank} item={item} mine={item === mine} />
-                ))}
-              </View>
-            ) : (
-              rows(top)
-            )}
-            {showMine && <StudentRow item={mine} mine />}
-          </>
-        )}
+        <Label size={13} color={c.muted}>
+          {scope === "campus" ? "Kampüs" : "Fakültem"}
+        </Label>
+        {content(false)}
       </View>
-      {open && (
-        <Sheet title="Liderlik tablosu" close={() => setOpen(false)}>
-          <View style={{ gap: 3 }}>{rows(students)}</View>
+      {(open || profile) && (
+        <Sheet scrollRef={scroll} title={profile ? "Öğrenci profili" : title} close={back}>
+          {profile ? (
+            <>
+              <Action title="Sıralamaya dön" onPress={back} />
+              <PublicProfile id={profile} />
+            </>
+          ) : (
+            <>
+              <View style={between}>
+                <Action
+                  title={scope === "campus" ? "✓ Kampüs" : "Kampüs"}
+                  onPress={() => setScope("campus")}
+                />
+                <Action
+                  title={scope === "faculty" ? "✓ Fakültem" : "Fakültem"}
+                  onPress={() => setScope("faculty")}
+                />
+              </View>
+              <Action
+                title="Yenile"
+                onPress={() => {
+                  void board.refetch();
+                  if (week) void competition.refetch();
+                }}
+              />
+              {content(true)}
+            </>
+          )}
         </Sheet>
       )}
     </View>
   );
 }
 
-type Standing = Pick<Dorm, "id" | "name" | "rank" | "average">;
+type Standing = Dorm;
 
 export function DormBoard({
   standings,
@@ -157,15 +390,64 @@ export function DormBoard({
   onSelect?: (dorm: Standing) => void;
   disabled?: boolean;
 }) {
+  const [choosing, setChoosing] = useState(false);
+  const competition = useCompetition("campus");
+  const own = competition.data?.dorm ?? standings.find((d) => d.id === ownDorm);
+  const endsAt = competition.data?.weekEndsAt;
+  const contribution = competition.data?.contribution;
+  if (competition.error) return <Failure error={competition.error} />;
   const highest = Math.max(1, ...standings.map((d) => d.average ?? 0));
   return (
     <View style={styles.card}>
       <Label size={13} weight="bold" color={c.muted} style={{ marginHorizontal: 7, marginBottom: 3 }}>
         Öğrenci başına doğrulanmış EcoPoint
       </Label>
+      {endsAt && <Deadline endsAt={endsAt} />}
+      {!ownDorm && (
+        <>
+          <StatusBanner
+            kind="info"
+            title="Henüz yurt seçmedin"
+            text="Seçim yaptıktan sonra doğrulanmış puanların yurduna katkı sağlar."
+          />
+          {onSelect && <Button title="Yurdunu seç" onPress={() => setChoosing(true)} />}
+          {choosing && onSelect && (
+            <Sheet title="Yurdunu seç" close={() => setChoosing(false)}>
+              {standings.map((d) => (
+                <Button
+                  key={d.id}
+                  title={d.name}
+                  variant="ghost"
+                  disabled={disabled}
+                  onPress={() => {
+                    setChoosing(false);
+                    onSelect(d);
+                  }}
+                />
+              ))}
+            </Sheet>
+          )}
+        </>
+      )}
+      {own && (
+        <StatusBanner
+          kind="ok"
+          title={own.name + (own.rank ? " · " + own.rank + ". sıra" : " · Sıralama dışı")}
+          text={
+            (own.average ?? 0).toLocaleString("tr-TR") +
+            " puan / kişi · " +
+            own.students +
+            " üye" +
+            (contribution != null ? " · Katkın " + contribution + " EP" : "")
+          }
+        />
+      )}
       {!standings.length && <Empty text="Sıralama henüz oluşmadı." />}
       {standings.map((dorm) => {
         const mine = dorm.id === ownDorm;
+        const winner = competition.data?.previousWinners.dorms.some(
+          (w) => (typeof w === "string" ? w : w.id) === dorm.id,
+        );
         return (
           <View key={dorm.id} style={[styles.line, mine && styles.mine]}>
             <Rank rank={dorm.rank} />
@@ -181,9 +463,21 @@ export function DormBoard({
                   </Label>
                 )}
               </View>
-              {dorm.average == null ? (
+              <Label size={13}>
+                {dorm.points} puan · {dorm.students} üye{winner && " · Geçen haftanın lideri"}
+              </Label>
+              {dorm.average != null && dorm.students > 0 && (
+                <Label size={13}>
+                  {position(
+                    standings.flatMap((d) => (d.students && d.average != null ? [d.average] : [])),
+                    dorm.average,
+                    dorm.gap,
+                  )}
+                </Label>
+              )}
+              {dorm.average == null || !dorm.students ? (
                 <Label size={12} color={c.muted}>
-                  Henüz sıralamada yok
+                  Üye yok · Sıralanmıyor
                 </Label>
               ) : (
                 <View style={styles.track}>
@@ -197,18 +491,6 @@ export function DormBoard({
                 </View>
               )}
             </View>
-            {!ownDorm && onSelect && (
-              <Tap
-                label={`${dorm.name} yurdunu seç`}
-                disabled={disabled}
-                onPress={() => onSelect(dorm)}
-                style={styles.select}
-              >
-                <Label size={14} color={c.primary} weight="heavy">
-                  Seç
-                </Label>
-              </Tap>
-            )}
           </View>
         );
       })}
@@ -220,9 +502,9 @@ const styles = StyleSheet.create({
   section: { gap: 10 },
   title: { ...row, flex: 1, gap: 7 },
   card: { ...panel, padding: 12, gap: 5 },
-  rank: { width: 30, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center" },
-  line: { ...row, gap: 8, padding: 8, borderRadius: 14 },
-  mine: { backgroundColor: c.pale },
+  rank: { minWidth: 34, minHeight: 30, borderRadius: 15, alignItems: "center", justifyContent: "center" },
+  line: { ...row, minHeight: 48, gap: 6, padding: 5, borderRadius: 14 },
+  mine: { backgroundColor: c.pale, borderLeftColor: c.primary, borderLeftWidth: 3 },
   podium: { flexDirection: "row", alignItems: "flex-end", gap: 6, paddingTop: 29 },
   place: { flex: 1, minWidth: 0, borderRadius: 14, paddingHorizontal: 4, alignItems: "center", gap: 3 },
   avatar: {
@@ -245,5 +527,4 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   track: { height: 5, borderRadius: 3, backgroundColor: "#eaf0ed" },
-  select: { paddingHorizontal: 12, paddingVertical: 10, backgroundColor: c.pale, borderRadius: 12 },
 });
