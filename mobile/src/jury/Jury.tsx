@@ -226,10 +226,7 @@ export function JuryScreen({ welcome = false }: { welcome?: boolean }) {
         <Tap disabled={jury.busy} onPress={welcome || jury.failed ? jury.restart : stage === "done" ? () => jury.explore() : jury.begin} style={{ padding: 12 }}>
           <Label style={center} weight="heavy" color={c.primary}>{welcome ? t("See the tutorial first", "Önce tanıtımı izle") : jury.failed ? t("Restart demo", "Demoyu baştan başlat") : stage === "done" ? t("Explore freely", "Uygulamayı keşfet") : t("Skip to hands-on guide", "Uygulamalı rehbere geç")}</Label>
         </Tap>
-        {welcome && <View style={{ ...between, gap: 8 }}>
-          <View style={{ flex: 1 }}><Button variant="ghost" title={t("Sign in", "Giriş yap")} disabled={jury.busy} onPress={() => setStandard(true)} /></View>
-          <View style={{ flex: 1.4 }}><Button variant="ghost" title={t("Room energy", "Oda elektriği")} disabled={jury.busy} onPress={() => jury.explore("student")} /></View>
-        </View>}
+        {welcome && <Button variant="ghost" title={t("Sign in", "Giriş yap")} disabled={jury.busy} onPress={() => setStandard(true)} />}
         {welcome && <Label color={c.mutedStrong} size={13} style={center}>{t("Sample data · No account needed", "Örnek veriler · Hesap gerekmez")}</Label>}
       </View>
     </View>
