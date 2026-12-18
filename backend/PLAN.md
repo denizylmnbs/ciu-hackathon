@@ -11,7 +11,7 @@ Mobil ──HTTP──> Fastify (0.0.0.0:3000, /api)  ──service_role──> 
 - **Neden Fastify kaldı?** Mobil `/api/...` REST sözleşmesine göre yazıldı; hata formatı ve yollar aynı kalsın, Alp'in kodu değişmesin.
 - **Auth:** Supabase Auth. `token` = Supabase `access_token` (JWT). bcrypt/JWT secret yönetimi yok.
 - **Puan mantığı sunucuda:** `scan_qr` ve `redeem_reward` Postgres fonksiyonları, tek transaction + kullanıcı bazlı advisory lock (çift tarama / çift harcama olmaz). Route'lar sadece `admin.rpc(...)` çağırır.
-- **Güvenlik:** tablolarda RLS açık, policy yok → `anon key` ile hiçbir şey okunamaz. `SERVICE_ROLE_KEY` yalnızca backend `.env`'inde, mobile'a verilmez.
+- **Güvenlik:** tablolarda RLS açık, policy yok → `publishable key` ile hiçbir şey okunamaz. `SUPABASE_SECRET_KEY` yalnızca backend `.env`'inde, mobile'a verilmez.
 
 ## Dosya yapısı
 ```
@@ -20,18 +20,18 @@ backend/
   src/server.ts                       Fastify, /health, /api prefix
   src/config.ts · supabase.ts         env, admin & anon client
   src/auth.ts                         requireAuth preHandler (request.userId)
-  src/errors.ts                       ApiError, DB hata kodu -> HTTP eşlemesi, 501 helper
+  src/errors.ts                       ApiError, DB hata kodu -> HTTP eşlemesi
   src/seed.ts                         npm run seed (idempotent)
-  src/modules/{auth,points,activities,rewards,vouchers}/routes.ts   ← STUB'lar (TODO yorumları içinde)
+  src/modules/{auth,points,activities,rewards,vouchers}/routes.ts   ← REST endpoint'leri
 ```
-Hazır olan: sunucu, auth middleware, hata eşlemesi, şema, seed, **`GET /points/balance` (referans örnek)**. Geri kalan her route 501 döner.
+Sunucu, auth middleware, hata eşlemesi, şema, seed ve API sözleşmesindeki endpoint'ler yazıldı; veritabanı entegrasyonu doğrulanmalı.
 
 ## Kurulum (ilk 15 dk)
 1. supabase.com → New project (bölge: Frankfurt). DB parolasını not et.
 2. Authentication → Providers → Email: **"Confirm email" KAPALI** (yoksa kayıt sonrası giriş yapılamaz).
    Authentication → Settings → **JWT expiry**'yi uzat (örn. 86400); mobilde refresh yazmıyoruz.
 3. SQL Editor → `supabase/migrations/0001_init.sql` içeriğini yapıştır → Run.
-4. Project Settings → API: `URL`, `anon`, `service_role` → `backend/.env` (`cp .env.example .env`).
+4. Project Settings → API: `URL`, `publishable key`, `secret key` → `backend/.env` (`cp .env.example .env`).
 5. `npm install && npm run seed && npm run dev` → `curl localhost:3000/health`.
 6. IP'ni bul (`ipconfig` / `ifconfig`), Alp'e `http://<IP>:3000/api` ver. Windows'ta güvenlik duvarında 3000'e izin ver.
 

@@ -9,7 +9,7 @@ Mobil ekip mock'la ilerliyor: **önce `auth`, `points`, `activities/scan`, `rewa
 ## Kurallar
 - Endpoint'ler **`docs/API.md`** ile birebir aynı olmalı (yol, alan adı, hata kodu). Değiştireceksen önce API.md.
 - Sunucu `0.0.0.0:3000`'de dinler (telefon erişsin). CORS açık. Port env'den.
-- DB'ye sadece backend erişir (`service_role`). RLS açık, policy yok. **`SUPABASE_SERVICE_ROLE_KEY` mobile'a/commit'e girmez.**
+- DB'ye sadece backend erişir (`service_role`). RLS açık, policy yok. **`SUPABASE_SECRET_KEY` mobile'a/commit'e girmez.**
 - Auth Supabase Auth'tur; `token` = Supabase `access_token`. Şifre/JWT'yi kendin yönetme.
 - Puan yazma işlemleri sadece `scan_qr` / `redeem_reward` SQL fonksiyonlarında (tek transaction); bakiye = `SUM(delta)` (`get_balance`). Route'lara iş mantığı yazma, `admin.rpc(...)` çağır.
 - Aktivite listesi henüz kesin değil → `seed` ile örnek veri bas, koda sabit gömme.

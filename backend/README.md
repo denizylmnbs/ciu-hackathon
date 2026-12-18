@@ -6,6 +6,6 @@ Sözleşme: `../docs/API.md`. Plan, kurulum ve sıra: [`PLAN.md`](PLAN.md).
 ```bash
 cp .env.example .env   # Supabase URL/key'lerini doldur
 npm install
-# Supabase SQL Editor'da supabase/migrations/0001_init.sql çalıştırılmış olmalı
+# Supabase SQL Editor'da supabase/migrations/ altındaki migration dosyalarını sırayla çalıştır
 npm run seed && npm run dev
 ```
