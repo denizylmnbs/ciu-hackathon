@@ -2,13 +2,12 @@ import { useQuery } from "@tanstack/react-query";
 import { ScrollView, Text } from "react-native";
 import { api } from "../../src/api/endpoints";
 import { useAuth } from "../../src/auth/AuthContext";
-import { Button, Card, Empty, ErrorText, Loading } from "../../src/components/ui";
+import { Button, Card, ErrorText, Loading } from "../../src/components/ui";
 import { USE_MOCKS } from "../../src/config";
 import { colors, spacing } from "../../src/theme";
 
 export default function Profile() {
   const { user, signOut } = useAuth();
-  const board = useQuery({ queryKey: ["leaderboard"], queryFn: api.leaderboard });
   const progress = useQuery({ queryKey: ["progress"], queryFn: api.progress, refetchInterval: 60_000 });
 
   return (
@@ -42,13 +41,6 @@ export default function Profile() {
         </>
       )}
 
-      <Text style={{ fontWeight: "700", marginVertical: spacing.sm }}>Liderlik tablosu</Text>
-      {board.isLoading && <Loading />}
-      {board.isError && <ErrorText msg={board.error.message} />}
-      {board.isSuccess && board.data.length === 0 && <Empty text="Henüz puan sıralaması yok." />}
-      {board.data?.map((item) => (
-        <Card key={item.rank}><Text>#{item.rank} {item.name} — {item.points} puan</Text></Card>
-      ))}
       <Button title="Çıkış yap" onPress={() => void signOut()} />
     </ScrollView>
   );

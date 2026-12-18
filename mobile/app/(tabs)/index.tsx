@@ -3,7 +3,7 @@ import { router } from "expo-router";
 import { View } from "react-native";
 import { api } from "../../src/api/endpoints";
 import { Coin } from "../../src/components/Art";
-import { Board } from "../../src/components/Board";
+import { DormBoard, Leaderboard } from "../../src/components/Board";
 import { Balance, Jackpot, Streak } from "../../src/components/Highlights";
 import { taskImages } from "../../src/components/illustrations";
 import {
@@ -33,20 +33,7 @@ export default function Home() {
   const community = useQuery({ queryKey: ["community"], queryFn: api.community });
   const suggestions = activities.data
     ?.filter((task) => task.code !== progress.data?.jackpot?.code)
-    .slice(0, 3);
-  const dorms = community.data?.standings.flatMap((dorm) =>
-    dorm.rank === null || dorm.average === null
-      ? []
-      : [
-          {
-            rank: dorm.rank,
-            name: dorm.name,
-            points: dorm.average,
-            mine: community.data?.ownDorm === dorm.id,
-          },
-        ],
-  );
-
+    .slice(0, wide ? 6 : 3);
   if (me.error) return <Failure error={me.error} />;
   if (me.isPending) return <Loading />;
 
@@ -104,23 +91,22 @@ export default function Home() {
             </View>
           )}
         </View>
-        <View style={{ flex: wide ? 1 : undefined, gap: 11 }}>
-          <View style={between}>
-            <View style={row}>
-              <Icon name="trophy" color="#ecaa21" size={25} />
-              <Label size={21} weight="black">
-                Dorm Wars
-              </Label>
+        <View style={{ flex: wide ? 1 : undefined, gap: 18 }}>
+          <Leaderboard />
+          <View style={{ gap: 10 }}>
+            <View style={between}>
+              <View style={row}>
+                <Icon name="office-building" size={23} />
+                <Label size={19} weight="black">Dorm Wars</Label>
+              </View>
+              <Action title="Topluluk" onPress={() => router.navigate("/community")} />
             </View>
-            <Action title="Sıralama" onPress={() => router.navigate("/community")} />
+            {community.isLoading && <Loading />}
+            {community.error && <ErrorText msg={community.error.message} />}
+            {community.data && (
+              <DormBoard standings={community.data.standings} ownDorm={community.data.ownDorm} />
+            )}
           </View>
-          {community.isLoading && <Loading />}
-          {community.error && <ErrorText msg={community.error.message} />}
-          {dorms?.length ? (
-            <Board rows={dorms} dorms />
-          ) : (
-            community.isSuccess && <Empty text="Sıralama henüz oluşmadı." />
-          )}
         </View>
       </View>
     </Page>

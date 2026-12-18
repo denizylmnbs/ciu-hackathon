@@ -39,6 +39,7 @@ export default function Activities() {
       client.invalidateQueries({ queryKey: ["history"] }),
       client.invalidateQueries({ queryKey: ["progress"] }),
       client.invalidateQueries({ queryKey: ["community"] }),
+      client.invalidateQueries({ queryKey: ["leaderboard"] }),
     ]),
   });
 
