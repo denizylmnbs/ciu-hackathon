@@ -1,7 +1,7 @@
 import type { Activity } from "../api/types";
 
 const campusCalendar = new Intl.DateTimeFormat("en-CA", {
-  timeZone: "Europe/Istanbul",
+  timeZone: "Asia/Nicosia",
   year: "numeric",
   month: "numeric",
   day: "numeric",
@@ -18,7 +18,9 @@ const levels = [
 ];
 
 export function campusDay(time: number) {
-  const parts = Object.fromEntries(campusCalendar.formatToParts(time).map(({ type, value }) => [type, value]));
+  const parts = Object.fromEntries(
+    campusCalendar.formatToParts(time).map(({ type, value }) => [type, value]),
+  );
   return Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day)) / dayLength;
 }
 

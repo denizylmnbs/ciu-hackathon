@@ -3,21 +3,25 @@ type Wallet = {
   debit: (amount: number, reason: string) => void;
 };
 
-const dorms = [
-  { id: "north", name: "Kuzey Yurdu", residents: 10, points: 460 },
-  { id: "south", name: "Güney Yurdu", residents: 12, points: 600 },
-  { id: "center", name: "Merkez Yurdu", residents: 16, points: 704 },
-];
-
-const ownDorm = "north";
 const drawCost = 20;
 
-export function createDemoCommunity(wallet: Wallet) {
-  const goals = [
-    { id: "trees", title: "Kampüse ağaç dikimi", target: 1000, collected: 720 },
-    { id: "bins", title: "Yeni geri dönüşüm kutuları", target: 600, collected: 380 },
+export function createGoals() {
+  return [
+    {
+      id: "90000000-0000-4000-8000-000000000001",
+      title: "Kampüse ağaç dikimi",
+      target: 1000,
+      collected: 720,
+    },
+    {
+      id: "90000000-0000-4000-8000-000000000002",
+      title: "Yeni geri dönüşüm kutuları",
+      target: 600,
+      collected: 380,
+    },
   ];
-
+}
+export function createDemoCommunity(wallet: Wallet, goals: ReturnType<typeof createGoals>) {
   let entered = false;
 
   function spend(amount: number, reason: string) {
@@ -26,22 +30,11 @@ export function createDemoCommunity(wallet: Wallet) {
   }
 
   return {
-    snapshot(verifiedPoints: number) {
-      const standings = dorms
-        .map(({ id, name, residents, points }) => ({
-          id,
-          name,
-          residents,
-          pointsPerResident: (points + (id === ownDorm ? verifiedPoints : 0)) / residents,
-        }))
-        .sort((left, right) => right.pointsPerResident - left.pointsPerResident);
-
+    snapshot() {
       return {
         balance: wallet.balance(),
         goals: goals.map((goal) => ({ ...goal })),
         lottery: { title: "Yeniden kullanılabilir matara çekilişi", cost: drawCost, entered },
-        standings,
-        ownDorm,
       };
     },
 

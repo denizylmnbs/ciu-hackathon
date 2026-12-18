@@ -1,5 +1,10 @@
+import { Text } from "react-native";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useFocusEffect } from "expo-router";
+import { ApiError } from "../../src/api/client";
+import { useClock, useForeground } from "../../src/components/visibility";
+import { localInput, parseCampus as parse, remaining } from "../../src/api/time";
+import { useCallback, useRef, useState } from "react";
 import { api } from "../../src/api/endpoints";
 import { locale } from "../../src/i18n";
 import { AccessGate } from "../../src/components/AccessGate";
@@ -26,18 +31,6 @@ export default function Events() {
   );
 }
 
-function localInput(time: number) {
-  return new Date(time - new Date(time).getTimezoneOffset() * 60000)
-    .toISOString()
-    .slice(0, 16)
-    .replace("T", " ");
-}
-
-function parse(value: string) {
-  const time = Date.parse(value.trim().replace(" ", "T"));
-  return Number.isFinite(time) && localInput(time) === value.trim() ? time : NaN;
-}
-
 function status(e: { startsAt: string; endsAt: string }) {
   return Date.now() < Date.parse(e.startsAt)
     ? "Başlamadı"
@@ -49,8 +42,31 @@ function status(e: { startsAt: string; endsAt: string }) {
 function Organizer() {
   const [creating, setCreating] = useState(false);
   const [selected, setSelected] = useState<string>();
+  const [focused, focus] = useState(false);
+  useFocusEffect(
+    useCallback(() => {
+      focus(true);
+      return () => focus(false);
+    }, []),
+  );
+  const active = useForeground() && focused;
+  const now = useClock(active && !creating);
+  const busy = useRef(false);
+  const event = useQuery({
+    queryKey: ["event", selected],
+    queryFn: () => api.event(selected!),
+    enabled: active && !!selected,
+    staleTime: 0,
+    refetchInterval: active && selected ? 10000 : false,
+  });
   const activities = useQuery({ queryKey: ["activities"], queryFn: api.activities });
-  const events = useQuery({ queryKey: ["events"], queryFn: api.events, refetchInterval: 10000 });
+  const events = useQuery({
+    queryKey: ["events"],
+    queryFn: api.events,
+    enabled: active && !selected && !creating,
+    staleTime: 0,
+    refetchInterval: active && !selected && !creating ? 10000 : false,
+  });
   const [code, select] = useState("");
   const [start, setStart] = useState(() => localInput(Date.now()));
   const [end, setEnd] = useState(() => localInput(Date.now() + 3600000));
@@ -58,23 +74,44 @@ function Organizer() {
     mutationFn: async () => {
       const from = parse(start),
         to = parse(end);
-      if (!Number.isFinite(from) || !Number.isFinite(to) || from >= to)
-        throw new Error("Başlangıç ve bitiş tarihlerini kontrol et.");
+      if (!Number.isFinite(from) || !Number.isFinite(to) || from >= to || to <= Date.now())
+        throw new Error(
+          "Bitiş başlangıçtan sonra ve gelecekte olmalı. Saat değişiminde belirsiz saatleri kullanma.",
+        );
       return api.createEvent({
         activityCode: code,
         startsAt: new Date(from).toISOString(),
         endsAt: new Date(to).toISOString(),
       });
     },
-    onSuccess: async (event) => {
+    onSettled: () => {
+      busy.current = false;
+    },
+    onSuccess: (event) => {
       setCreating(false);
       setSelected(event.id);
       select("");
-      await events.refetch();
     },
   });
-  const choices = activities.data?.filter((a) => a.verification !== "report");
-  const detail = events.data?.find((e) => e.id === selected) ?? (selected ? create.data : undefined);
+  const choices = activities.data?.filter((a) => a.verification === "qr");
+  const detail = event.data;
+  if (selected && (!detail || (event.error instanceof ApiError && [403, 404].includes(event.error.status))))
+    return (
+      <Page narrow>
+        {event.error ? (
+          <Failure
+            error={
+              event.error instanceof ApiError && event.error.status === 404
+                ? new Error("Etkinlik bulunamadı veya sana ait değil.")
+                : event.error
+            }
+          />
+        ) : (
+          <Skeleton />
+        )}
+        <Button title="Panele dön" onPress={() => setSelected(undefined)} />
+      </Page>
+    );
   const choice = choices?.find((a) => a.code === code);
   if (detail && selected === detail.id)
     return (
@@ -83,25 +120,34 @@ function Organizer() {
         <StatusBanner
           kind={status(detail) === "Geçerli" ? "ok" : "warn"}
           title={status(detail)}
-          text={localInput(Date.parse(detail.startsAt)) + " – " + localInput(Date.parse(detail.endsAt))}
+          text={
+            "Kıbrıs saati · " +
+            localInput(Date.parse(detail.startsAt)) +
+            " – " +
+            localInput(Date.parse(detail.endsAt))
+          }
         />
-        {status(detail) === "Geçerli" && (
+        {status(detail) !== "Sona erdi" && (
+          <Label weight="heavy">
+            {now < Date.parse(detail.startsAt) ? "Başlamasına" : "Bitmesine"}{" "}
+            {remaining(Date.parse(now < Date.parse(detail.startsAt) ? detail.startsAt : detail.endsAt) - now)}{" "}
+            kaldı
+          </Label>
+        )}
+        {active && status(detail) === "Geçerli" && (
           <>
             <VoucherQr code={detail.qr} event />
             <Label style={{ textAlign: "center" }}>Öğrenciler QR Tara ile okutabilir.</Label>
-            <Label size={13}>{detail.qr}</Label>
+            <Text selectable>{detail.qr}</Text>
           </>
         )}
         <Card>
           <Label weight="black" size={22}>
             {detail.participants} katılımcı
           </Label>
-          <Label>
-            Son güncelleme ·{" "}
-            {new Date(events.dataUpdatedAt || create.submittedAt).toLocaleTimeString(locale())}
-          </Label>
+          <Label>Son güncelleme · {new Date(event.dataUpdatedAt).toLocaleTimeString(locale())}</Label>
         </Card>
-        {events.error && <Failure error={events.error} />}
+        {event.error && <Failure error={event.error} />}
         <Button title="Panele dön" variant="ghost" onPress={() => setSelected(undefined)} />
       </Page>
     );
@@ -129,16 +175,31 @@ function Organizer() {
               text="Taban puanı sistem belirler. Her öğrenci bir kez katılabilir."
             />
           )}
-          <Label>Telefon saati · YYYY-AA-GG SS:DD</Label>
+          <Label>Kıbrıs saati · YYYY-AA-GG SS:DD</Label>
           <Label>Başlangıç</Label>
           <Input accessibilityLabel="Başlangıç" value={start} onChangeText={setStart} />
           <Label>Bitiş</Label>
           <Input accessibilityLabel="Bitiş" value={end} onChangeText={setEnd} />
-          {create.error && <ErrorText msg={create.error.message} />}
+          {create.error && (
+            <ErrorText
+              msg={
+                create.error instanceof ApiError && create.error.uncertain
+                  ? "Sonuç doğrulanamadı. Yeniden oluşturmadan önce paneli kontrol et."
+                  : create.error.message
+              }
+            />
+          )}
           <Button
             title={create.isPending ? "Oluşturuluyor…" : "Oluştur ve QR göster"}
-            disabled={!code || create.isPending}
-            onPress={() => create.mutate()}
+            disabled={
+              !choice || create.isPending || (create.error instanceof ApiError && create.error.uncertain)
+            }
+            onPress={() => {
+              if (!busy.current) {
+                busy.current = true;
+                create.mutate();
+              }
+            }}
           />
         </Card>
         <Button
@@ -152,11 +213,14 @@ function Organizer() {
   return (
     <Page narrow>
       <Heading title="Organizatör paneli" />
+      <Label>Kıbrıs saati</Label>
       <Button
         title="Etkinlik oluştur"
         icon="plus"
         onPress={() => {
           create.reset();
+          setStart(localInput(Date.now()));
+          setEnd(localInput(Date.now() + 3600000));
           setCreating(true);
         }}
       />

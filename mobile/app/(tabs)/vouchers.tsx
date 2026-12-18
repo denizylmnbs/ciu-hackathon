@@ -1,7 +1,8 @@
+import { AccessGate } from "../../src/components/AccessGate";
 import { useQuery } from "@tanstack/react-query";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import { AppState } from "react-native";
+import { Text, AppState } from "react-native";
 import { VoucherQr } from "../../src/components/VoucherQr";
 import { api } from "../../src/api/endpoints";
 import {
@@ -17,6 +18,13 @@ import {
 } from "../../src/components/ui";
 
 export default function Vouchers() {
+  return (
+    <AccessGate role="student">
+      <StudentView />
+    </AccessGate>
+  );
+}
+function StudentView() {
   const [visible, setVisible] = useState(false);
   const [id, setId] = useState<string>();
   useFocusEffect(
@@ -58,9 +66,18 @@ export default function Vouchers() {
           {selected.status === "active" && !vouchers.error ? (
             <>
               <VoucherQr code={selected.code} />
-              <Label style={{ textAlign: "center", letterSpacing: 1 }} weight="black">
+              <Text
+                selectable
+                style={{
+                  textAlign: "center",
+                  letterSpacing: 1,
+                  fontSize: 18,
+                  fontWeight: "800",
+                  flexShrink: 1,
+                }}
+              >
                 {selected.code}
-              </Label>
+              </Text>
               <StatusBanner
                 kind="info"
                 title="Onay bekleniyor"
@@ -76,6 +93,11 @@ export default function Vouchers() {
               />
             )
           )}
+          <Button
+            title={vouchers.isFetching ? "Yenileniyor…" : "Durumu yenile"}
+            disabled={vouchers.isFetching}
+            onPress={() => void vouchers.refetch()}
+          />
           <Button title="Fişlerime dön" variant="ghost" onPress={() => setId(undefined)} />
         </>
       ) : (

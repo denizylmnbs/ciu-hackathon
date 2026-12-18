@@ -63,7 +63,7 @@ export type Lottery = {
 export type LotteryEntry = { entered: true; newBalance: number };
 
 export type Role = "student" | "organizer" | "staff";
-export type Me = { user: User & { role?: Role; publicId?: string }; balance: number };
+export type Me = { user: User & { role: Role; publicId: string }; balance: number };
 export type EventInput = { activityCode: string; startsAt: string; endsAt: string };
 export type CampusEvent = EventInput & { id: string; title: string; qr: string; participants: number };
 export type Participation = { eventId: string; used: true };
@@ -82,3 +82,12 @@ export type Competition = {
   // v1 only illustrates empty arrays. Accept IDs or winner rows.
   previousWinners: { people: (string | { publicId: string })[]; dorms: (string | { id: string })[] };
 };
+
+export type Phase = "upcoming" | "started";
+export type EventNotice = Pick<CampusEvent, "title" | "startsAt" | "endsAt"> & {
+  eventId: string;
+  phase: Phase;
+  message: string;
+  read: boolean;
+};
+export type Inbox = { unreadCount: number; items: EventNotice[] };

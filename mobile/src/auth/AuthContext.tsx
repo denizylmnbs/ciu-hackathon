@@ -1,8 +1,8 @@
 import { useQueryClient } from "@tanstack/react-query";
 import * as SecureStore from "expo-secure-store";
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { Platform } from "react-native";
-import { setToken, setUnauthorizedHandler } from "../api/client";
+import { Alert, Platform } from "react-native";
+import { setToken, setUnauthorizedHandler, setForbiddenHandler } from "../api/client";
 import type { AuthResult, User } from "../api/types";
 import { USE_MOCKS } from "../config";
 
@@ -32,7 +32,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     let active = true;
-    const savedSession = USE_MOCKS || Platform.OS === "web" ? Promise.resolve(null) : SecureStore.getItemAsync(KEY);
+    const savedSession =
+      USE_MOCKS || Platform.OS === "web" ? Promise.resolve(null) : SecureStore.getItemAsync(KEY);
     savedSession
       .then((raw) => {
         if (!active || !raw) return;
@@ -43,14 +44,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
       })
       .catch(() => {})
-      .finally(() => { if (active) setLoading(false); });
+      .finally(() => {
+        if (active) setLoading(false);
+      });
 
+    setForbiddenHandler(() => {
+      Alert.alert("Yetki gerekli", "Bu işlem için yetkin yok. Hesabın yeniden kontrol ediliyor.");
+      void client.invalidateQueries({ queryKey: ["me"] });
+    });
     setUnauthorizedHandler(() => void signOut());
     return () => {
       active = false;
       setUnauthorizedHandler(null);
+      setForbiddenHandler(null);
     };
-  }, [signOut]);
+  }, [signOut, client]);
 
   const signIn = async (result: AuthResult) => {
     if (!USE_MOCKS && Platform.OS !== "web") await SecureStore.setItemAsync(KEY, JSON.stringify(result));

@@ -20,18 +20,24 @@ test("Sponsor ve Lottery aynı bakiyeyi kullanır ve tekrarlı katılım ikinci 
   assert.equal(after.lottery.entered, true);
   assert.equal(after.balance, before.balance - 50);
   assert.equal((await demo.me()).balance, after.balance);
-  assert.deepEqual((await demo.history()).slice(0, 2).map(({ delta }) => delta), [-20, -30]);
+  assert.deepEqual(
+    (await demo.history()).slice(0, 2).map(({ delta }) => delta),
+    [-20, -30],
+  );
 });
 
 test("Dorm Wars yalnızca doğrulanmış aktivite puanlarını yurt nüfusuna böler", async () => {
   const demo = createMockApi();
+  await demo.chooseDorm(demo.dorms()[0].id);
   const score = (state) => state.standings.find(({ id }) => id === state.ownDorm);
   const before = score(await demo.demoCommunity());
   const scan = await demo.scan("ECO-TREE-001");
   await demo.enterDemoLottery();
-  await demo.contributeToDemoGoal("bins", 5);
+  await demo.contributeToDemoGoal((await demo.demoCommunity()).goals[1].id, 5);
   const after = await demo.demoCommunity();
-  assert.equal(score(after).pointsPerResident, before.pointsPerResident + scan.awarded / before.residents);
-  assert.deepEqual(after.standings.map(({ pointsPerResident }) => pointsPerResident),
-    after.standings.map(({ pointsPerResident }) => pointsPerResident).sort((left, right) => right - left));
+  assert.equal(score(after).average, (before.points + scan.awarded) / before.students);
+  assert.deepEqual(
+    after.standings.map(({ average }) => average),
+    after.standings.map(({ average }) => average).sort((left, right) => right - left),
+  );
 });

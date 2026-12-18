@@ -23,5 +23,5 @@ export function supportsV1(me?: Me) {
   return !!me?.user.publicId && ["student", "organizer", "staff"].includes(me.user.role ?? "");
 }
 export function allows(me: Me | undefined, role: Role) {
-  return supportsV1(me) ? me?.user.role === role : role === "student" && !!me && !me.user.role;
+  return supportsV1(me) ? me?.user.role === role : false;
 }

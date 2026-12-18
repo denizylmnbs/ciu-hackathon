@@ -29,7 +29,13 @@ export function Balance({ balance, progress }: { balance: number; progress?: Pro
       }}
     >
       <View
-        style={{ position: "absolute", right: 0, bottom: allows(me.data, "student") ? 58 : 0, top: 0, width: small ? "58%" : "62%" }}
+        style={{
+          position: "absolute",
+          right: 0,
+          bottom: allows(me.data, "student") ? 58 : 0,
+          top: 0,
+          width: small ? "58%" : "62%",
+        }}
       >
         <CampusArt />
       </View>
@@ -142,12 +148,12 @@ export function Streak({ days, award }: { days: number; award: number }) {
         </Label>
       </View>
       <View style={{ ...between, gap: 0 }}>
-        {Array.from({ length: 7 }, (_, i) => {
+        {["first", "second", "third", "fourth", "fifth", "sixth", "bonus"].map((day, i) => {
           const done = i < progress;
           const current = i === progress;
           return (
             <View
-              key={i}
+              key={day}
               style={{
                 width: 30,
                 height: 30,

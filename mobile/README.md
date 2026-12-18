@@ -24,13 +24,23 @@ Bakiyeyi ve hareketi ana ekranda kontrol et. Fişler sekmesinden fiş al, Fişle
 
 Demo verileri tek uygulama sürecinde saklanır. Uygulamayı yeniden başlatmadan çıkış yapıp hesap değiştir. Demo girişlerinde şifre gerekmez.
 
-1. `organizer@example.test` ile etkinlik oluştur. Etkinlik QR metnini kopyala.
-2. Öğrenci demo hesabıyla QR Tara ekranına metni gir. Tekrarı reddedilmeli. Başka bir örnek öğrenci hesabı aynı QR ile puan alabilmeli.
+1. `organizer@example.test` ile etkinlik oluştur. Kıbrıs saatine göre etkinlik başlar başlamaz QR metnini al.
+2. Öğrenci demo hesabında çanı aç. Duyuruyu açıp QR tara düğmesine bas ve metni gir. Tekrarı reddedilmeli. Başka bir örnek öğrenci hesabı aynı QR ile puan alabilmeli.
 3. Öğrenci fiş alsın ve Fişi göster ekranındaki kodu kopyalasın.
-4. `staff@example.test` hesabında Fiş tara ile önce vazgeç, sonra yeniden tara ve onayla. Öğrencide Kullanıldı görünmeli.
+4. `staff@example.test` hesabında Fiş tara ile önce iptal et, sonra yeniden tara ve onayla. Öğrencide Kullanıldı görünmeli.
 5. Tam sıralamada 14. sırayı paylaşan iki Ece'nin farklı aktivitelerini kontrol et. Harcama haftalık puanı değiştirmemeli.
 
-İki cihaz için aynı v1 sunucusu gerekir. Deniz’in 18 Aralık v1 teslimindeki `/me` yanıtı rol ve publicId sağlamıyorsa görevli ve organizatör araçları açılmaz, haftalık profil bağlantıları gösterilmez. Tasarımdaki serbest etkinlik adı, erken kapatma, fiş sahibi ve onay zamanı bu sözleşmede yoktur.
+İki cihaz için aynı v1 sunucusu gerekir. Deniz’in 18 Aralık v1 teslimindeki `/me` yanıtı rol ve publicId sağlamıyorsa uygulama rolü doğrulayana kadar korumalı ekranlar açılmaz. Tasarımdaki serbest etkinlik adı, erken kapatma, fiş sahibi ve onay zamanı bu sözleşmede yoktur.
+
+## v1 kabul provası
+
+- Öğrenci A ve B için farklı örnek e-postalar kullan. İkinci görevli için `staff2@example.test`, ikinci organizatör için `organizer2@example.test` kullanılabilir. Demo hesapları sadece mock modunda çalışır.
+- İleride başlayacak etkinlik oluştur. Duyuruyu açınca çanın sayısı düşmeli. Başlangıçta yeni aşama yeniden okunmamış olmalı. Uygulama açıkken 30 saniyede bir ve ön plana dönünce yenilenir. Katılımdan sonra duyuru kalkar.
+- Topluluk → Dorm Wars → Yurdunu seç ile boş yurdu seçip onayla. Yeniden seçim yapılamaz. Tam listede Genel ve Fakültem ayrı, yurtlar ortaktır.
+- İki telefonda aynı API adresini kullan. Önce Deniz ile 0005_events_weekly, 0006_event_notifications ve v1 dağıtımını doğrula. Sağlık kontrolü tek başına yeterli değil.
+- Organizatör telefonunda süre ve katılımı izle. Öğrenci telefonunda aynı QR'ı iki kez okut. Uygulamayı kapatıp tekrar aç ve katılımları kontrol et. B ile tekrar dene. Organizatör iki katılımcı görmeli.
+- Öğrenci fişini açık bırak. İkinci telefonda görevliyle önce iptal et, sonra yeniden tara ve onayla. Açık fiş yaklaşık üç saniyede kapanmalı. Eşzamanlı onay yarışını iki görevli oturumuyla ayrıca dene. İki kez ödül verme.
+- Kamera iznini reddet, ayarlardan geri aç. Küçük ekran, büyük yazı, TalkBack ve VoiceOver ile rol menüsü, bildirim sayısı, QR ve onay metinlerini kontrol et.
 
 ## Gerçek API
 

@@ -1,6 +1,8 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, useEffect, useRef } from "react";
 import { ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
+import { remaining } from "../api/time";
+import { useClock, useForeground } from "./visibility";
 import { api } from "../api/endpoints";
 import type { Dorm, LeaderboardItem } from "../api/types";
 import { position, summary, supportsV1, type BoardData, type Scope } from "../api/preview";
@@ -148,7 +150,16 @@ function PublicProfile({ id }: { id: string }) {
         <Label>
           {q.data.activities
             .slice(0, 5)
-            .map((a) => translate(a.title) + " · " + new Date(a.createdAt).toLocaleDateString(locale()))
+            .map(
+              (a) =>
+                translate(a.title) +
+                " · " +
+                new Date(a.createdAt).toLocaleString(locale(), {
+                  timeZone: "Asia/Nicosia",
+                  dateStyle: "short",
+                  timeStyle: "short",
+                }),
+            )
             .join("\n\n")}
         </Label>
       )}
@@ -158,21 +169,25 @@ function PublicProfile({ id }: { id: string }) {
 
 function Deadline({ endsAt }: { endsAt: string }) {
   const client = useQueryClient();
+  const active = useForeground();
+  const now = useClock(active);
   useEffect(() => {
+    if (!active) return;
     const delay = Date.parse(endsAt) - Date.now();
     if (!Number.isFinite(delay)) return;
     const timer = setTimeout(
       () => {
         for (const key of ["community", "competition", "leaderboard", "publicProfile"])
-          void client.invalidateQueries({ queryKey: [key] });
+          void client.invalidateQueries({ queryKey: [key] }, { cancelRefetch: false });
       },
       Math.max(0, delay) + 500,
     );
     return () => clearTimeout(timer);
-  }, [endsAt, client]);
+  }, [endsAt, client, active]);
   return (
     <Label size={13} color={c.muted}>
-      Hafta bitişi ·{" "}
+      Kalan süre · {remaining(Date.parse(endsAt) - now)}
+      {"\n"}Hafta bitişi ·{" "}
       {new Date(endsAt).toLocaleString(locale(), {
         timeZone: "Asia/Nicosia",
         weekday: "long",
@@ -192,6 +207,7 @@ function useCompetition(scope: Scope) {
     queryKey: ["competition", scope],
     queryFn: () => api.competition(scope),
     enabled: supportsV1(me.data),
+    staleTime: 0,
     refetchInterval: 60000,
   });
 }
@@ -211,11 +227,14 @@ export function Leaderboard({ compact = false }: { compact?: boolean }) {
   const board = useQuery({
     queryKey: ["leaderboard", scope],
     queryFn: () => api.leaderboard(scope),
+    enabled: open || !compact,
+    staleTime: 0,
     refetchInterval: 60000,
   });
   const competition = useCompetition(scope);
   const week = competition.data;
-  const students = (!open && week ? week.top : board.data) ?? [];
+  const students = (open ? board.data : week?.top) ?? [];
+
   const mine = week?.me;
   const identified =
     students.every((s) => !!s.publicId) && new Set(students.map((s) => s.publicId)).size === students.length;
@@ -239,8 +258,8 @@ export function Leaderboard({ compact = false }: { compact?: boolean }) {
         }
       : { weekly: false, rows: students };
   function content(full: boolean) {
-    if ((full || !week) && board.error) return <Failure error={board.error} />;
-    if (competition.error) return <Failure error={competition.error} />;
+    if ((full || !week) && board.error && !board.data) return <Failure error={board.error} />;
+    if (competition.error && !week) return <Failure error={competition.error} />;
     if ((!week && !board.data) || competition.isLoading) return <Skeleton />;
     if (full && !board.data) return <Skeleton />;
     if (!data.rows.length) return <Empty text="Henüz puan sıralaması yok." />;
@@ -256,7 +275,9 @@ export function Leaderboard({ compact = false }: { compact?: boolean }) {
     const rows = full ? data.rows : summary(data.rows, data.mine);
     const podium =
       !compact &&
+      !rows.slice(0, 3).some((r) => r.badge) &&
       !full &&
+      !!board.data &&
       width >= 360 &&
       fontScale <= 1.15 &&
       rows.length >= 3 &&
@@ -268,6 +289,9 @@ export function Leaderboard({ compact = false }: { compact?: boolean }) {
     for (const score of scores) counts.set(score, (counts.get(score) ?? 0) + 1);
     return (
       <>
+        {(competition.error || (full && board.error)) && (
+          <StatusBanner kind="warn" title="Sıralama yenilenemedi" text="Son alınan veriler gösteriliyor." />
+        )}
         <Deadline endsAt={data.endsAt} />
         {podium && (
           <View style={styles.podium}>
@@ -301,10 +325,12 @@ export function Leaderboard({ compact = false }: { compact?: boolean }) {
               onPress={() => setProfile(item.publicId)}
             >
               <StudentRow item={item} mine={item.publicId === data.mine} />
-              {(full || (counts.get(item.points) ?? 0) > 1) && (
+              {(full || item.badge || (counts.get(item.points) ?? 0) > 1) && (
                 <Label size={13} color={c.mutedStrong}>
                   {position(scores, item.points, item.gap, counts.get(item.points))}
-                  {item.badge && " · " + item.badge}
+                  {item.badge && "  "}
+                  {item.badge && <Icon name="crown" size={15} />}
+                  {item.badge && " " + item.badge}
                 </Label>
               )}
             </Tap>
@@ -339,9 +365,9 @@ export function Leaderboard({ compact = false }: { compact?: boolean }) {
       </View>
       <View style={styles.card}>
         <Label size={13} color={c.muted}>
-          {scope === "campus" ? "Kampüs" : "Fakültem"}
+          {scope === "campus" ? "Genel" : "Fakültem"}
         </Label>
-        {content(false)}
+        {!open && content(false)}
       </View>
       {(open || profile) && (
         <Sheet scrollRef={scroll} title={profile ? "Öğrenci profili" : title} close={back}>
@@ -353,10 +379,7 @@ export function Leaderboard({ compact = false }: { compact?: boolean }) {
           ) : (
             <>
               <View style={between}>
-                <Action
-                  title={scope === "campus" ? "✓ Kampüs" : "Kampüs"}
-                  onPress={() => setScope("campus")}
-                />
+                <Action title={scope === "campus" ? "✓ Genel" : "Genel"} onPress={() => setScope("campus")} />
                 <Action
                   title={scope === "faculty" ? "✓ Fakültem" : "Fakültem"}
                   onPress={() => setScope("faculty")}
@@ -366,7 +389,7 @@ export function Leaderboard({ compact = false }: { compact?: boolean }) {
                 title="Yenile"
                 onPress={() => {
                   void board.refetch();
-                  if (week) void competition.refetch();
+                  void competition.refetch();
                 }}
               />
               {content(true)}
@@ -404,15 +427,15 @@ export function DormBoard({
         Öğrenci başına doğrulanmış EcoPoint
       </Label>
       {endsAt && <Deadline endsAt={endsAt} />}
-      {!ownDorm && (
+      {!ownDorm && !own && onSelect && (
         <>
           <StatusBanner
             kind="info"
             title="Henüz yurt seçmedin"
             text="Seçim yaptıktan sonra doğrulanmış puanların yurduna katkı sağlar."
           />
-          {onSelect && <Button title="Yurdunu seç" onPress={() => setChoosing(true)} />}
-          {choosing && onSelect && (
+          <Button title="Yurdunu seç" onPress={() => setChoosing(true)} />
+          {choosing && (
             <Sheet title="Yurdunu seç" close={() => setChoosing(false)}>
               {standings.map((d) => (
                 <Button
@@ -443,58 +466,62 @@ export function DormBoard({
           }
         />
       )}
-      {!standings.length && <Empty text="Sıralama henüz oluşmadı." />}
-      {standings.map((dorm) => {
-        const mine = dorm.id === ownDorm;
-        const winner = competition.data?.previousWinners.dorms.some(
-          (w) => (typeof w === "string" ? w : w.id) === dorm.id,
-        );
-        return (
-          <View key={dorm.id} style={[styles.line, mine && styles.mine]}>
-            <Rank rank={dorm.rank} />
-            <View style={{ flex: 1, gap: 5 }}>
-              <View style={between}>
-                <Label weight="heavy" color={mine ? c.primary : c.text} style={{ flex: 1 }}>
-                  {dorm.name}
-                  {mine && " (Yurdun)"}
+      {!standings.some((d) => d.rank != null && d.points > 0) && <Empty text="Sıralama henüz oluşmadı." />}
+      {standings
+        .filter((d) => d.rank != null && d.students > 0)
+        .map((dorm) => {
+          const mine = dorm.id === ownDorm;
+          const winner = competition.data?.previousWinners.dorms.some(
+            (w) => (typeof w === "string" ? w : w.id) === dorm.id,
+          );
+          return (
+            <View key={dorm.id} style={[styles.line, mine && styles.mine]}>
+              <Rank rank={dorm.rank} />
+              <View style={{ flex: 1, gap: 5 }}>
+                <View style={between}>
+                  <Label weight="heavy" color={mine ? c.primary : c.text} style={{ flex: 1 }}>
+                    {dorm.name}
+                    {mine && " (Yurdun)"}
+                  </Label>
+                  {dorm.average != null && (
+                    <Label weight="black" color={c.dark}>
+                      {dorm.average.toLocaleString("tr-TR")}
+                    </Label>
+                  )}
+                </View>
+                <Label size={13}>
+                  {dorm.points} puan · {dorm.students} üye{winner && "  "}
+                  {winner && <Icon name="crown" size={15} />}
+                  {winner && " · Geçen haftanın lideri"}
                 </Label>
-                {dorm.average != null && (
-                  <Label weight="black" color={c.dark}>
-                    {dorm.average.toLocaleString("tr-TR")}
+                {dorm.average != null && dorm.students > 0 && (
+                  <Label size={13}>
+                    {position(
+                      standings.flatMap((d) => (d.students && d.average != null ? [d.average] : [])),
+                      dorm.average,
+                      dorm.gap,
+                    )}
                   </Label>
                 )}
+                {dorm.average == null || !dorm.students ? (
+                  <Label size={12} color={c.muted}>
+                    Üye yok · Sıralanmıyor
+                  </Label>
+                ) : (
+                  <View style={styles.track}>
+                    <View
+                      style={{
+                        ...styles.track,
+                        backgroundColor: mine ? c.primary : "#7ecba6",
+                        width: `${(100 * dorm.average) / highest}%`,
+                      }}
+                    />
+                  </View>
+                )}
               </View>
-              <Label size={13}>
-                {dorm.points} puan · {dorm.students} üye{winner && " · Geçen haftanın lideri"}
-              </Label>
-              {dorm.average != null && dorm.students > 0 && (
-                <Label size={13}>
-                  {position(
-                    standings.flatMap((d) => (d.students && d.average != null ? [d.average] : [])),
-                    dorm.average,
-                    dorm.gap,
-                  )}
-                </Label>
-              )}
-              {dorm.average == null || !dorm.students ? (
-                <Label size={12} color={c.muted}>
-                  Üye yok · Sıralanmıyor
-                </Label>
-              ) : (
-                <View style={styles.track}>
-                  <View
-                    style={{
-                      ...styles.track,
-                      backgroundColor: mine ? c.primary : "#7ecba6",
-                      width: `${(100 * dorm.average) / highest}%`,
-                    }}
-                  />
-                </View>
-              )}
             </View>
-          </View>
-        );
-      })}
+          );
+        })}
     </View>
   );
 }

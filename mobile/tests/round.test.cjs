@@ -13,6 +13,8 @@ test("14. sırada iki Ece, yenileme ve sıralama değişiminde kimliklerini koru
   const { rows, mine } = await demo.leaderboard();
   const tied = rows.filter((r) => r.rank === 14);
   assert.equal(tied.length, 2);
+  assert.equal(rows[15].rank, 16);
+  assert.deepEqual(tied, (await demo.leaderboard()).rows.slice(13, 15));
   assert.equal(tied[0].name, tied[1].name);
   assert.equal(new Set(rows.map((r) => r.publicId)).size, rows.length);
   const titles = async (list) =>
@@ -61,7 +63,7 @@ test("etkinlik zaman aralığı, iki öğrenci, yeniden giriş ve eşzamanlı ta
 test("önizlemeden vazgeçme fişi korur, görevli bir kez onaylar", async () => {
   const demo = createMockApi();
   await demo.login(a);
-  const { voucher } = await demo.redeem("r1");
+  const { voucher } = await demo.redeem((await demo.rewards())[0].id);
   for (const email of [a, b, org]) {
     await demo.login(email);
     await assert.rejects(demo.preview(voucher.code), /yetkin/);
@@ -101,7 +103,7 @@ test("doğrulanmış son beş aktivite, gizlilik, harcama ve Kıbrıs hafta geç
   assert.equal(profile.activities[0].title, "Ağaç dikme etkinliği");
   const before = await demo.leaderboard();
   const dorm = await demo.demoCommunity();
-  await demo.redeem("r1");
+  await demo.redeem((await demo.rewards())[0].id);
   assert.deepEqual(await demo.leaderboard(), before);
   assert.deepEqual((await demo.demoCommunity()).standings, dorm.standings);
   const wallet = (await demo.me()).balance;
