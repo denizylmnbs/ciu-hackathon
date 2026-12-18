@@ -23,7 +23,7 @@ Tek kodla Android + iOS çıkarmak şart.
 
 ```
 users            id, email, name, faculty, created_at
-activity_types   id, code, title, points, cooldown_sec, daily_limit
+activity_types   id, code, title, track(food|energy|circular), points, cooldown_sec, daily_limit
 qr_codes         id, activity_type_id, location, secret, is_active
 point_ledger     id, user_id, delta, reason, ref_id, created_at   -- bakiye = SUM(delta)
 rewards          id, title, type(yemek|camasirhane|...), cost, stock, is_active
