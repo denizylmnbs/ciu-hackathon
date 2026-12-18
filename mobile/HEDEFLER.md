@@ -1,0 +1,33 @@
+# EcoCampus mobil sürüm hedefleri
+
+Sahip Alp · Çalışma dalı `mobile` · Hedef dal `main`
+
+Her sürümde bu dosyadan bir hedef seçilir. Uygulama ve test tamamlanınca sonuç burada yazılır. Gönderim onayı gelene kadar sürümler yerelde kalır. Onaydan sonra doğrulanan değişiklikler `origin/mobile` dalına gönderilir.
+
+| Sürüm | Hedef | Kabul ölçütü | Durum |
+| --- | --- | --- | --- |
+| 0.1 | Geliştirme ortamı | Temiz npm kurulumu, TypeScript kontrolü ve Android/iOS JavaScript paketlemesi | Yerelde doğrulandı |
+| 0.2 | QR ve EcoPoint | Şişe teslimi ve saatlik çöp toplama. Geçersiz ve tekrarlanan tarama puanı değiştirmez. Bakiye ve geçmiş güncellenir. | Seçildi |
+| 0.3 | Fişler ve API bağlantısı | Puanla fiş al, QR göster, kullanıldı işaretle. Mevcut HTTP sözleşmesini doğrula. | Sırada |
+| 0.4 | Kampüs aktiviteleri | Kutu, kapak, pil ve ağaç dikme için ortak tarama. Oda, takas ve arıza için doğrulama akışının mobil demosu. | Sırada |
+| 0.5 | Kişisel ilerleme | Eco Jackpot, Eco Streak ve Eco Level aynı doğrulanmış aktivite akışından beslenir. | Sırada |
+| 0.6 | Ortak hedefler | Eco Sponsor, Eco Lottery ve Dorm Wars mobil demosu. Uçtan uca kontrol ve PR. | Sırada |
+
+## Ekip bağımlılıkları
+
+Mobil uygulama `docs/API.md` sözleşmesini izler. Puan hesabını, tekrar önlemeyi ve doğrulamayı gerçek modda Deniz'in API'si yapar. API sözleşmesinde henüz bulunmayan akışlar demoda açıkça etiketlenir. Bunların gerçek entegrasyonu, kampüs doğrulama kaynağı ve oyun kuralları ekipçe kararlaştırılınca yapılabilir.
+
+## Ali'nin tasarımı
+
+- Ali tasarım üzerinde çalışırken mobil akışlar mevcut tema ve ortak bileşenlerle geliştirilir. Giriş, QR, bakiye ve fiş akışları görsel teslimden bağımsız test edilir.
+- Teslim paketi öncelikle demo ekranlarını kapsar: giriş, ana ekran, QR tarama, fiş kataloğu ve fiş detayı. Kaynak tasarıma ekran ölçüleri, renkler, fontlar, ikonlar, logo ve kullanılacak görsel dosyaları eşlik eder.
+- Tasarım teslimi geldiğinde görseller `mobile/assets/` altında kullanılır. Ortak renk, tipografi ve boşluk değerleri `mobile/src/theme.ts`, düğme ve kart gibi tekrar eden öğeler `mobile/src/components/ui.tsx` üzerinden uygulanır. Etkileşimli öğeler React Native bileşenleri olarak kalır.
+- İlk hazır sürüme tasarım geçişi için ayrı bir çalışma eklenir. Önce demo ekranları tasarımla karşılaştırılır, ardından aynı QR ve fiş testleri çalıştırılır. Ali'nin görsel teslimi beklenirken işlev sürümleri devam eder.
+
+## Sürüm kayıtları
+
+### 0.1 — Geliştirme ortamı
+
+- React ile eşleşen `react-dom@19.3.0` sabitlendi. Önceki kilit dosyası kurulumda 19.3.1 için React eş bağımlılık hatası veriyordu.
+- Windows'ta `npm ci`, `npx tsc --noEmit` ve Android/iOS Expo export başarılı. Paketleme cihaz testi yerine geçmez. npm kurulum çıktısında 3 orta seviyeli uyarı raporlandı.
+- Sonraki adım QR ve EcoPoint demo akışı.
