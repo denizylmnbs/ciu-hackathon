@@ -127,5 +127,5 @@ Henüz çekilmedi: `main` güncellenince alınacak. Kurallar:
 - [x] Ses: **kadın**, İngilizce.
 - [x] "ÖRNEK · İŞLEVSİZ" damgası: **videoda yok**. QR'lar yine test verisi, gerçek kod yok.
 - [x] Uygulama ekranları: **İngilizce**, `main`daki uygulamadan çekilecek (şu an çekilmedi).
-- [ ] Kapanış satırı: "CIU Hackathon 2026" doğru mu, takım adı eklensin mi?
+- [x] Kapanış satırı: **"CIU Hackathon 2026"** (takım adı yok).
 - Örnek veriler uydurma adlardır; ekranlarda gerçek kişi görünmeyecek.
