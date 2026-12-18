@@ -10,7 +10,7 @@ Platform: Android + iOS. **Teslim 15:15, sunum dahil.** Hackathon: hız > mükem
 
 ## Sabit kararlar (değiştirme, önce takıma sor)
 - Mobil: **Expo + React Native + TypeScript** (tek kod tabanı). Native ve Flutter yok.
-- Backend: **Node.js + TypeScript + Fastify + SQLite**. **Lokal hosting**, `0.0.0.0:3000`, aynı Wi-Fi.
+- Backend: **Node.js + TypeScript + Fastify + Supabase (Postgres + Auth)**. Fastify **lokal**, `0.0.0.0:3000`, aynı Wi-Fi; DB/Auth Supabase bulutunda.
 - İletişim sözleşmesi: **`docs/API.md`**. Endpoint/alan değişecekse **önce API.md'yi güncelle**, sonra kodla.
 - Puan işlemleri sadece sunucuda yapılır. Bakiye = `point_ledger` toplamı. İstemciye güvenme.
 - EcoPoint aktivite listesi henüz belli değil: aktiviteleri **koda gömme**, `activity_types` tablosundan oku.
