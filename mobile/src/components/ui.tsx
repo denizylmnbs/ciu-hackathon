@@ -3,6 +3,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import React, { ReactNode, useState } from "react";
 import {
   ActivityIndicator,
+  Image,
+  ImageSourcePropType,
   Modal,
   Pressable,
   RefreshControl,
@@ -60,7 +62,15 @@ export function Icon({
 }) {
   return <IconSet name={name as keyof typeof IconSet.glyphMap} size={size} color={color} />;
 }
-export function Tile({ name, tint = "green" }: { name: string; tint?: string }) {
+export function Tile({
+  name,
+  tint = "green",
+  image,
+}: {
+  name: string;
+  tint?: string;
+  image?: ImageSourcePropType;
+}) {
   const [backgroundColor, color] = tints[tint] ?? tints.green;
   return (
     <View
@@ -73,7 +83,11 @@ export function Tile({ name, tint = "green" }: { name: string; tint?: string }) 
         justifyContent: "center",
       }}
     >
-      <Icon name={name} size={26} color={color} />
+      {image ? (
+        <Image source={image} accessible={false} resizeMode="contain" style={{ width: 36, height: 36 }} />
+      ) : (
+        <Icon name={name} size={26} color={color} />
+      )}
     </View>
   );
 }

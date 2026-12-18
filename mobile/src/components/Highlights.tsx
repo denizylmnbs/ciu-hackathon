@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { View, useWindowDimensions } from "react-native";
+import { Image, View, useWindowDimensions } from "react-native";
 import { colors as c } from "../theme";
-import { CampusArt, Coin, Gift } from "./Art";
+import { CampusArt, Coin } from "./Art";
+import { goldImage, jackpotImage } from "./illustrations";
 import { between, Icon, Label, row, Tap, useWide } from "./ui";
 import { Campus, TaskSheet } from "./Tasks";
 import type { Activity } from "../api/types";
@@ -53,7 +54,11 @@ export function Balance({ balance, campus }: { balance: number; campus: Campus }
                 gap: 4,
               }}
             >
-              <Icon name="crown" color="#d88808" size={17} />
+              {campus.level === "Gold" ? (
+                <Image source={goldImage} accessible={false} style={{ width: 17, height: 17 }} />
+              ) : (
+                <Icon name="crown" color="#d88808" size={17} />
+              )}
               <Label weight="heavy" color="#815006" size={13}>
                 {campus.level}
               </Label>
@@ -145,6 +150,7 @@ export function Streak({ series }: { series: NonNullable<Campus>["series"] }) {
 export function Jackpot({ task, campus }: { task: Activity; campus: NonNullable<Campus> }) {
   const [open, setOpen] = useState(false);
   const wide = useWide();
+  const giftSize = wide ? 94 : 68;
   const info = campus.details[task.code];
   return (
     <>
@@ -159,7 +165,12 @@ export function Jackpot({ task, campus }: { task: Activity; campus: NonNullable<
           flexGrow: 1,
         }}
       >
-        <Gift size={wide ? 94 : 68} />
+        <Image
+          source={jackpotImage}
+          accessible={false}
+          resizeMode="contain"
+          style={{ width: giftSize, height: giftSize }}
+        />
         <View style={{ flex: 1, gap: 4 }}>
           <View style={{ ...row, gap: 7, flexWrap: "wrap" }}>
             <Label weight="black" color="#59319c" size={wide ? 19 : 16}>

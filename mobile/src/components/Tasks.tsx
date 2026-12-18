@@ -7,6 +7,7 @@ import type { Activity } from "../api/types";
 import { colors as c } from "../theme";
 import { Button, Empty, Icon, Label, panel, row, Sheet, Tap, Tile } from "./ui";
 import { Coin } from "./Art";
+import { taskImages } from "./illustrations";
 
 export type Campus = Awaited<ReturnType<typeof api.campus>>;
 export function useTasks() {
@@ -25,7 +26,7 @@ export function TaskSheet({ task, campus, close }: { task: Activity; campus: Cam
   return (
     <Sheet title={task.title} close={close}>
       <View style={row}>
-        <Tile name={info?.icon ?? "sprout"} tint={info?.tint} />
+        <Tile name={info?.icon ?? "sprout"} tint={info?.tint} image={taskImages[task.code]} />
         <View style={{ flex: 1 }}>
           <Label weight="heavy" color={c.primary}>
             +{info?.award ?? task.points} EcoPoints {campus?.jackpot === task.code ? " · 3× Jackpot" : ""}
@@ -67,7 +68,7 @@ export function TaskList({ tasks, campus }: { tasks: Activity[]; campus: Campus 
             onPress={() => select(task)}
             style={{ ...row, gap: 12, paddingVertical: 15, borderTopWidth: i ? 1 : 0, borderColor: c.border }}
           >
-            <Tile name={info?.icon ?? "sprout"} tint={info?.tint} />
+            <Tile name={info?.icon ?? "sprout"} tint={info?.tint} image={taskImages[task.code]} />
             <View style={{ flex: 1, gap: 4 }}>
               <Label weight="heavy" size={16}>
                 {task.title}

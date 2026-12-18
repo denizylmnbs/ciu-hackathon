@@ -1,4 +1,4 @@
-import Svg, { Circle, Ellipse, G, Path, Rect, Defs, LinearGradient, Stop } from "react-native-svg";
+import Svg, { Circle, Ellipse, G, Path, Defs, LinearGradient, Stop } from "react-native-svg";
 
 export function Logo({ size = 36 }) {
   return (
@@ -109,32 +109,6 @@ export function CampusArt() {
           <Circle r="4" fill="#fcb62a" />
         </G>
       ))}
-    </Svg>
-  );
-}
-
-export function Gift({ size = 90 }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 110 100">
-      <Ellipse cx="58" cy="89" rx="35" ry="5" fill="#d8c7fc" />
-      <G transform="rotate(10 53 56)">
-        <Rect x="23" y="40" width="62" height="45" rx="8" fill="#9061eb" />
-        <Path d="M24 47H85V58L24 52" fill="#6539c2" />
-        <Rect x="18" y="31" width="72" height="20" rx="5" fill="#ad82fc" />
-        <Path
-          d="M54 34C3 28 33 -8 54 34C75 -10 101 31 54 34"
-          fill="none"
-          stroke="#ffad1c"
-          strokeWidth="8"
-          strokeLinejoin="round"
-        />
-        <Rect x="45" y="31" width="17" height="54" fill="#ffcb42" />
-        <Rect x="42" y="31" width="23" height="20" rx="2" fill="#ffe273" />
-        <Path d="M23 36H35" stroke="#dfcafa" strokeWidth="4" strokeLinecap="round" />
-      </G>
-      <Star x={12} y={52} color="#ffb21a" />
-      <Star x={98} y={19} color="#8756eb" />
-      <Star x={89} y={75} s={0.7} color="#ffb21a" />
     </Svg>
   );
 }

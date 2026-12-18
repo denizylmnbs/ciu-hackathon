@@ -5,6 +5,7 @@ import { View } from "react-native";
 import { api } from "../../src/api/endpoints";
 import type { Reward } from "../../src/api/types";
 import { Coin } from "../../src/components/Art";
+import { rewardImages } from "../../src/components/illustrations";
 import {
   Action,
   Button,
@@ -57,6 +58,7 @@ export default function Rewards() {
               <Tile
                 name={r.type === "yemek" ? "silverware-fork-knife" : "washing-machine"}
                 tint={r.type === "yemek" ? "orange" : "blue"}
+                image={rewardImages[r.type]}
               />
               <View style={{ flex: 1 }}>
                 <Label weight="heavy" size={18}>
