@@ -1,46 +1,24 @@
-# Mobil Plan (Alp — Codex ile)
+# Mobil plan
 
-Durum: **iskelet hazır ve mock veriyle çalışıyor.** Backend'e (Deniz) bağlanana kadar `src/config.ts` → `USE_MOCKS = true`.
+Sahip Alp · Expo + React Native + TypeScript · Dal `mobile`
 
-## Çalıştırma
-```bash
-cd mobile
-npm install
-npx expo start          # telefonda Expo Go ile QR okut (aynı Wi-Fi)
-```
-Telefon + bilgisayar aynı Wi-Fi'da olmalı. Olmazsa: `npx expo start --tunnel` değil (ekstra host gerekir), telefonun hotspot'unu kullan.
+Sürüm sırası ve test sonuçları [HEDEFLER.md](HEDEFLER.md) dosyasında, kurulum ve demo kodları [README.md](README.md) dosyasında.
 
-## Klasör yapısı
-```
-app/                 ekranlar (expo-router: dosya adı = rota)
-  _layout.tsx        giriş kontrolü (login yoksa /login'e atar)
-  (auth)/login, register
-  (tabs)/index       Ana: bakiye + son hareketler
-         scan        QR tara → POST /activities/scan
-         rewards     fiş kataloğu → redeem
-         vouchers    fişlerim → "kullanıldı"
-         profile     profil + liderlik + çıkış
-src/config.ts        USE_MOCKS, API_URL  (TEK ayar yeri)
-src/theme.ts         renk/boşluk (Ali'nin tasarımı buraya işlenir)
-src/api/             types.ts · client.ts (fetch) · endpoints.ts (ekranların çağırdığı tek yer)
-src/mocks/data.ts    sahte veri
-src/auth/            AuthContext (token SecureStore'da)
-src/components/ui.tsx ortak Button/Card/Input/Loading
-```
-Kural: ekranlar sadece `api.*` (src/api/endpoints.ts) çağırır. Mock/gerçek ayrımı orada.
+## Uygulama yapısı
 
-## Yapılacaklar (sırayla)
-1. [x] Expo + expo-router iskeleti, 5 sekme, giriş/kayıt, mock API  *(hazır)*
-2. [ ] Telefonda aç, her ekranı gez, mock akışı doğrula (kayıt → QR → fiş al → fişlerim)
-3. [ ] Ali'nin tasarımını `theme.ts` ve `ui.tsx`'e işle (renk, font, logo, ikonlar)
-4. [ ] `USE_MOCKS=false`, `API_URL`'e bilgisayarın IP'sini yaz → Deniz'in backend'iyle test
-5. [ ] QR: backend'de üretilen gerçek QR'ları okut, hata durumları (cooldown `409`, geçersiz QR)
-6. [ ] Fiş kodunu QR olarak göster (`react-native-qrcode-svg`)
-7. [ ] Cila: yükleniyor/boş/hata, "çekerek yenile", küçük animasyonlar
-8. [ ] Zaman kalırsa: rozet, haftalık seri, "CO₂ tasarrufu" kartı
+- `app/` giriş ve kayıt, ana sayfa, aktiviteler, QR tarama, fişler, profil ve demo topluluk ekranları.
+- `src/api/` ekranların çağırdığı API, Bearer oturumu ve `docs/API.md` ile uyumlu tipler.
+- `src/config.ts` API adresi ve demo/gerçek kip seçimi. Telefonda bilgisayarın aynı ağdaki IP adresini kullan.
+- `src/mocks/` demo kataloğu, puan hareketleri, ilerleme ve topluluk kuralları. Bu veriler oturum belleğinde tutulur. Gerçek API kipinde demo işlemleri kapalıdır.
+- `src/vouchers/` fiş kodundan QR matrisi üretimi. Ortak bileşenler kodu erişilebilir metin ve QR olarak gösterir.
+- `src/theme.ts` ve `src/components/` ortak renkleri, yazı tiplerini ve bileşenleri tutar. Görev, ödül, Jackpot ve Gold görselleri `assets/illustrations/` içindedir.
 
-## Dikkat
-- Telefonda `localhost` çalışmaz; `API_URL` bilgisayarın yerel IP'si olmalı.
-- Sözleşme `docs/API.md`; `src/api/types.ts` onunla birebir. Backend değişirse ikisini birlikte güncelle.
-- Sadece Expo Go ile çalışan paketler ekle (özel native modül yok). Yeni paket: `npx expo install <paket>` (olmazsa `npm i`).
-- 14:00 sonrası yeni özellik yok.
+## Telefon provası
+
+1. Expo Go ile demo kipinde uygulamayı aç. Kayıt veya giriş yap.
+2. Aktivitelerden bir QR seç. Geçerli kodun puan ve hareket eklediğini kontrol et. Geçersiz kodu ve aynı gün içinde tekrarlanan kodu dene.
+3. Puanla fiş al. Fişin kodunu ve QR'ını aç, ardından kullanıldı olarak işaretle. Bakiye ve stok güncellenmeli.
+4. Demo topluluk sekmesinde katkı yap, çekilişe bir kez katıl ve yurt sırasını aç. Profilde Jackpot, Streak ve Level kartlarını kontrol et.
+5. Deniz'in çalışan API'siyle aynı temel QR ve fiş akışını gerçek kipte tekrarla. Ali'nin tasarımı uygulandığında bu provayı yeniden yap.
+
+Yeni sunucu uçları ve canlı etkinlik kuralları ekipçe netleştiğinde önce ortak API sözleşmesini güncelle.

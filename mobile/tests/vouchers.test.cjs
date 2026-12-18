@@ -1,0 +1,34 @@
+const assert = require("node:assert/strict");
+const { test } = require("node:test");
+const { createMockApi } = require("../node_modules/.cache/ecocampus-test/mocks/api.js");
+
+test("QR puanından sonra fiş alınır, bakiye, geçmiş ve stok güncellenir", async () => {
+  const demo = createMockApi();
+  await demo.register("alp@campus.edu", "Alp");
+  const scan = await demo.scan("ECO-RECYCLE-001");
+  const [reward] = await demo.rewards();
+
+  const redemption = await demo.redeem(reward.id);
+  assert.equal(redemption.newBalance, scan.newBalance - reward.cost);
+  assert.equal((await demo.history())[0].delta, -reward.cost);
+  assert.equal((await demo.rewards())[0].stock, reward.stock - 1);
+
+  const [voucher] = await demo.vouchers();
+  assert.equal(voucher.code, redemption.voucher.code);
+  assert.equal(voucher.status, "active");
+  await demo.useVoucher(voucher.id);
+  assert.equal((await demo.vouchers())[0].status, "used");
+});
+
+test("yetersiz puan veya geçersiz fiş bakiyeyi ve stoğu değiştirmez", async () => {
+  const demo = createMockApi();
+  await demo.redeem("r1");
+  const rewards = await demo.rewards();
+  const history = await demo.history();
+
+  await assert.rejects(demo.redeem("r1"), /Yetersiz/);
+  await assert.rejects(demo.redeem("bilinmeyen"), /bulunamadı/);
+  await assert.rejects(demo.useVoucher("bilinmeyen"), /bulunamadı/);
+  assert.deepEqual(await demo.rewards(), rewards);
+  assert.deepEqual(await demo.history(), history);
+});
