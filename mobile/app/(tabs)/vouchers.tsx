@@ -1,36 +1,118 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { FlatList, Text, View } from "react-native";
+import { router, useLocalSearchParams } from "expo-router";
+import { useState } from "react";
+import { View } from "react-native";
+import QRCode from "react-native-qrcode-svg";
 import { api } from "../../src/api/endpoints";
-import { Button, Card, Empty, Loading } from "../../src/components/ui";
-import { colors, spacing } from "../../src/theme";
+import {
+  Action,
+  Button,
+  Empty,
+  ErrorText,
+  Failure,
+  Heading,
+  Icon,
+  Label,
+  Loading,
+  Page,
+  panel,
+  row,
+  Sheet,
+} from "../../src/components/ui";
+import { colors as c } from "../../src/theme";
 
-// Fişlerim: aldığın fişlerin kodu. "Kullanıldı" işaretlenebilir.
-// TODO(Ali/Alp): kodu QR olarak da göster (örn. react-native-qrcode-svg).
 export default function Vouchers() {
   const qc = useQueryClient();
   const vouchers = useQuery({ queryKey: ["vouchers"], queryFn: api.vouchers });
-  const use = useMutation({
+  const { id } = useLocalSearchParams<{ id?: string }>();
+  const [active, open] = useState(id);
+  const [confirm, setConfirm] = useState(false);
+  const selected = vouchers.data?.find((v) => String(v.id) === active && v.status === "active");
+  const mark = useMutation({
     mutationFn: api.useVoucher,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["vouchers"] }),
+    onSuccess: async () => {
+      await qc.invalidateQueries({ queryKey: ["vouchers"] });
+      close();
+    },
   });
-
-  if (vouchers.isLoading) return <Loading />;
+  function close() {
+    open(undefined);
+    setConfirm(false);
+    if (id) router.setParams({ id: undefined });
+  }
   return (
-    <View style={{ flex: 1, padding: spacing.md, backgroundColor: colors.bg }}>
-      <FlatList
-        data={vouchers.data ?? []}
-        keyExtractor={(i) => i.id}
-        ListEmptyComponent={<Empty text="Henüz fişin yok. Fişler sekmesinden al!" />}
-        renderItem={({ item }) => (
-          <Card>
-            <Text style={{ fontWeight: "700", fontSize: 16 }}>{item.reward.title}</Text>
-            <Text style={{ fontSize: 24, letterSpacing: 2, marginVertical: spacing.sm }}>{item.code}</Text>
-            {item.status === "active"
-              ? <Button title="Kullanıldı olarak işaretle" variant="ghost" onPress={() => use.mutate(item.id)} />
-              : <Text style={{ color: colors.muted }}>Kullanıldı</Text>}
-          </Card>
-        )}
-      />
-    </View>
+    <Page narrow>
+      <Heading title="Fişlerim">
+        <Action title="Ödüller" onPress={() => router.navigate("/rewards")} />
+      </Heading>
+      {vouchers.error ? (
+        <Failure error={vouchers.error} />
+      ) : vouchers.isPending ? (
+        <Loading />
+      ) : !vouchers.data.length ? (
+        <Empty text="Henüz fişin yok. Ödüllerden bir fiş alabilirsin." />
+      ) : (
+        vouchers.data.map((v) => (
+          <View key={v.id} style={{ ...panel, gap: 16 }}>
+            <View style={row}>
+              <Icon name="ticket-confirmation-outline" size={30} />
+              <Label weight="heavy" size={18} style={{ flex: 1 }}>
+                {v.reward.title}
+              </Label>
+              <Label weight="bold" color={v.status === "used" ? c.muted : c.primary}>
+                {v.status === "used" ? "Kullanıldı" : "Aktif"}
+              </Label>
+            </View>
+            {v.status === "active" && (
+              <Button
+                title="Fişi göster"
+                variant="ghost"
+                onPress={() => {
+                  mark.reset();
+                  open(String(v.id));
+                }}
+              />
+            )}
+          </View>
+        ))
+      )}
+      {selected && (
+        <Sheet
+          title={selected.reward.title}
+          close={() => {
+            if (!mark.isPending) close();
+          }}
+        >
+          <View style={{ alignItems: "center", gap: 16, padding: 10 }}>
+            <QRCode value={selected.code} size={176} color="#0b2e23" />
+            <Label weight="heavy" size={19} style={{ letterSpacing: 1 }}>
+              {selected.code}
+            </Label>
+          </View>
+          {mark.error && <ErrorText msg={mark.error.message} />}
+          {confirm ? (
+            <>
+              <Label>Fişi kullandın mı? Bu işlemin ardından kod tekrar gösterilemez.</Label>
+              <Button
+                title="Evet, kullandım"
+                disabled={mark.isPending}
+                onPress={() => mark.mutate(selected.id)}
+              />
+              <Button
+                title="Vazgeç"
+                disabled={mark.isPending}
+                variant="ghost"
+                onPress={() => setConfirm(false)}
+              />
+            </>
+          ) : (
+            <>
+              <Label>Ödülünü alırken bu kodu görevliye göster.</Label>
+              <Button title="Kullanıldı olarak işaretle" onPress={() => setConfirm(true)} />
+            </>
+          )}
+        </Sheet>
+      )}
+    </Page>
   );
 }

@@ -1,32 +1,65 @@
 import { useQuery } from "@tanstack/react-query";
-import { FlatList, Text, View } from "react-native";
+import { router } from "expo-router";
+import { View } from "react-native";
 import { api } from "../../src/api/endpoints";
 import { useAuth } from "../../src/auth/AuthContext";
-import { Button, Card, Loading } from "../../src/components/ui";
-import { colors, spacing } from "../../src/theme";
+import {
+  Action,
+  Button,
+  Failure,
+  Heading,
+  Label,
+  Loading,
+  Page,
+  panel,
+  row,
+  Tile,
+} from "../../src/components/ui";
+import { colors as c } from "../../src/theme";
 
-// Profil + liderlik tablosu + çıkış.
 export default function Profile() {
   const { user, signOut } = useAuth();
-  const board = useQuery({ queryKey: ["leaderboard"], queryFn: api.leaderboard });
-
+  const me = useQuery({ queryKey: ["me"], queryFn: api.me });
+  const campus = useQuery({ queryKey: ["campus"], queryFn: api.campus });
   return (
-    <View style={{ flex: 1, padding: spacing.md, backgroundColor: colors.bg }}>
-      <Card>
-        <Text style={{ fontWeight: "700", fontSize: 18 }}>{user?.name}</Text>
-        <Text style={{ color: colors.muted }}>{user?.email}</Text>
-      </Card>
-      <Text style={{ fontWeight: "700", marginVertical: spacing.sm }}>Liderlik tablosu</Text>
-      {board.isLoading ? <Loading /> : (
-        <FlatList
-          data={board.data ?? []}
-          keyExtractor={(i) => String(i.rank)}
-          renderItem={({ item }) => (
-            <Card><Text>#{item.rank} {item.name} — {item.points} puan</Text></Card>
-          )}
-        />
+    <Page narrow>
+      <Heading title="Profilim" />
+      <View style={{ ...panel, gap: 18 }}>
+        <View style={row}>
+          <Tile name="account-outline" />
+          <View style={{ flex: 1 }}>
+            <Label weight="black" size={20}>
+              {user?.name}
+            </Label>
+            <Label color={c.muted}>{user?.email}</Label>
+          </View>
+        </View>
+        {me.error ? (
+          <Failure error={me.error} />
+        ) : me.isPending ? (
+          <Loading />
+        ) : (
+          <Label weight="heavy">Kullanılabilir bakiye · {me.data.balance} EcoPoints</Label>
+        )}
+        {campus.data && (
+          <>
+            <Label weight="heavy">
+              {campus.data.level} · Toplam {campus.data.earned} EcoPoints kazandın
+            </Label>
+            <Label color={c.muted}>
+              Seviyen toplam kazanımına göre belirlenir. Fiş aldığında seviyen düşmez.
+            </Label>
+          </>
+        )}
+        <Action title="Puan geçmişi" onPress={() => router.navigate("/history")} />
+        <Action title="Fişlerim" onPress={() => router.navigate("/vouchers")} />
+      </View>
+      {api.demo && (
+        <Label color={c.muted}>
+          Demo modundasın. Örnek veriler uygulama yeniden başlatıldığında sıfırlanır.
+        </Label>
       )}
       <Button title="Çıkış yap" variant="ghost" onPress={signOut} />
-    </View>
+    </Page>
   );
 }

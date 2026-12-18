@@ -1,6 +1,6 @@
 # Mobil Plan (Alp — Codex ile)
 
-Durum: **iskelet hazır ve mock veriyle çalışıyor.** Backend'e (Deniz) bağlanana kadar `src/config.ts` → `USE_MOCKS = true`.
+Durum: **Mobil arayüz örnek verilerle çalışıyor.** Backend'e (Deniz) bağlanana kadar `src/config.ts` → `USE_MOCKS = true`.
 
 ## Çalıştırma
 ```bash
@@ -13,13 +13,16 @@ Telefon + bilgisayar aynı Wi-Fi'da olmalı. Olmazsa: `npx expo start --tunnel` 
 ## Klasör yapısı
 ```
 app/                 ekranlar (expo-router: dosya adı = rota)
-  _layout.tsx        giriş kontrolü (login yoksa /login'e atar)
+  _layout.tsx        oturum kontrolü, sadece demoda otomatik giriş
   (auth)/login, register
-  (tabs)/index       Ana: bakiye + son hareketler
+  (tabs)/index       Ana · bakiye, görevler, seri, Jackpot ve yurt özeti
+         tasks       arama, kategoriler ve görev ayrıntısı
+         history     son puan hareketleri
+         community   yurt ve öğrenci sıralaması
          scan        QR tara → POST /activities/scan
          rewards     fiş kataloğu → redeem
          vouchers    fişlerim → "kullanıldı"
-         profile     profil + liderlik + çıkış
+         profile     profil + çıkış
 src/config.ts        USE_MOCKS, API_URL  (TEK ayar yeri)
 src/theme.ts         renk/boşluk (Ali'nin tasarımı buraya işlenir)
 src/api/             types.ts · client.ts (fetch) · endpoints.ts (ekranların çağırdığı tek yer)
@@ -32,12 +35,13 @@ Kural: ekranlar sadece `api.*` (src/api/endpoints.ts) çağırır. Mock/gerçek 
 ## Yapılacaklar (sırayla)
 1. [x] Expo + expo-router iskeleti, 5 sekme, giriş/kayıt, mock API  *(hazır)*
 2. [ ] Telefonda aç, her ekranı gez, mock akışı doğrula (kayıt → QR → fiş al → fişlerim)
-3. [ ] Ali'nin tasarımını `theme.ts` ve `ui.tsx`'e işle (renk, font, logo, ikonlar)
+3. [ ] Geçici tema ve maskotu Ali ile gözden geçir, tasarımını `theme.ts` ve `ui.tsx`'e işle (renk, font, logo, ikonlar)
 4. [ ] `USE_MOCKS=false`, `API_URL`'e bilgisayarın IP'sini yaz → Deniz'in backend'iyle test
 5. [ ] QR: backend'de üretilen gerçek QR'ları okut, hata durumları (cooldown `409`, geçersiz QR)
-6. [ ] Fiş kodunu QR olarak göster (`react-native-qrcode-svg`)
-7. [ ] Cila: yükleniyor/boş/hata, "çekerek yenile", küçük animasyonlar
-8. [ ] Zaman kalırsa: rozet, haftalık seri, "CO₂ tasarrufu" kartı
+6. [x] Fiş kodunu QR olarak göster (`react-native-qrcode-svg`)
+7. [x] Yükleniyor, boş ve hata durumları, çekerek yenileme
+8. [x] Demo için Eco Level, seri bonusu, Jackpot ve Dorm Wars
+9. [ ] Backend ile görev açıklamaları, onaylar, seviye, seri ve yurt verileri için sözleşmeyi netleştir.
 
 ## Dikkat
 - Telefonda `localhost` çalışmaz; `API_URL` bilgisayarın yerel IP'si olmalı.
