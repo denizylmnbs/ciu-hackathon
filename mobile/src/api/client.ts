@@ -21,7 +21,7 @@ export async function request<T>(method: string, path: string, body?: unknown): 
       res = await fetch(`${API_URL}${path}`, {
         method,
         headers: {
-          "Content-Type": "application/json",
+          ...(body === undefined ? {} : { "Content-Type": "application/json" }),
           ...(sentToken ? { Authorization: `Bearer ${sentToken}` } : {}),
         },
         body: body === undefined ? undefined : JSON.stringify(body),

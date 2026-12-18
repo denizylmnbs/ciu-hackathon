@@ -2,7 +2,7 @@ const assert = require("node:assert/strict");
 const { test } = require("node:test");
 
 test("mobil ekranların kullandığı API kayıt, QR, fiş ve topluluk demo akışını uçtan uca tamamlar", async () => {
-  delete process.env.EXPO_PUBLIC_API_URL;
+  require("../node_modules/.cache/ecocampus-test/config.js").USE_MOCKS = true;
   const { api } = require("../node_modules/.cache/ecocampus-test/api/endpoints.js");
 
   const { user } = await api.register("alp@campus.edu", "demo-password", "Alp");

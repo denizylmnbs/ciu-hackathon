@@ -29,9 +29,7 @@ export default function Home() {
         <Text style={{ color: colors.muted }}>Merhaba, {(user ?? me.data?.user)?.name}</Text>
         <Text style={{ fontSize: 40, fontWeight: "800", color: colors.primary }}>{me.data?.balance} EcoPoint</Text>
         <Link href="/activities" style={{ color: colors.primary, fontWeight: "700", marginTop: spacing.sm }}>Aktiviteleri gör</Link>
-        {USE_MOCKS && (
-          <Link href="/community" style={{ color: colors.primary, fontWeight: "700", marginTop: spacing.sm }}>Topluluk etkinlikleri</Link>
-        )}
+        <Link href="/community" style={{ color: colors.primary, fontWeight: "700", marginTop: spacing.sm }}>Topluluk etkinlikleri</Link>
       </Card>
       <Text style={{ fontWeight: "700", marginBottom: spacing.sm }}>Son hareketler</Text>
       {history.isLoading && <Loading />}

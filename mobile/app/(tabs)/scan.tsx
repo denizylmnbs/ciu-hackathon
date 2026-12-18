@@ -47,8 +47,8 @@ export default function Scan() {
       await Promise.all([
         client.invalidateQueries({ queryKey: ["me"] }),
         client.invalidateQueries({ queryKey: ["history"] }),
-        client.invalidateQueries({ queryKey: ["demo-progress"] }),
-        client.invalidateQueries({ queryKey: ["demo-community"] }),
+        client.invalidateQueries({ queryKey: ["progress"] }),
+        client.invalidateQueries({ queryKey: ["community"] }),
       ]);
     } catch (cause) {
       setError((cause as Error).message);

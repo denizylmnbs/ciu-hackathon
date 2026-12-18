@@ -10,6 +10,11 @@ test("mobil uygulama gerçek API kipinde sözleşmedeki yolları ve Bearer oturu
     [200, { awarded: 20, newBalance: 30, activity: { code: "recycle", title: "Şişe", points: 20 } }],
     [200, { voucher: { id: "voucher", code: "ECO-123" }, newBalance: 5 }],
     [200, { status: "used" }],
+    [200, { earned: 120, streakDays: 4, nextLevel: "Silver", nextAt: 200 }],
+    [200, { dormId: "dorm" }],
+    [200, { status: "pending" }],
+    [200, { raised: 55, newBalance: 10 }],
+    [200, { entered: true, newBalance: 0 }],
     [409, { error: "cooldown", message: "Biraz sonra tekrar dene." }],
     [401, { error: "unauthorized", message: "Oturum süresi doldu." }],
   ];
@@ -25,7 +30,9 @@ test("mobil uygulama gerçek API kipinde sözleşmedeki yolları ve Bearer oturu
   server.listen(0, "127.0.0.1");
   t.after(() => new Promise((resolve) => server.close(resolve)));
   await once(server, "listening");
-  process.env.EXPO_PUBLIC_API_URL = `http://127.0.0.1:${server.address().port}/api/`;
+  const config = require("../node_modules/.cache/ecocampus-test/config.js");
+  assert.equal(config.USE_MOCKS, false);
+  config.API_URL = `http://127.0.0.1:${server.address().port}/api`;
 
   const { api } = require("../node_modules/.cache/ecocampus-test/api/endpoints.js");
   const { setToken, setUnauthorizedHandler } = require("../node_modules/.cache/ecocampus-test/api/client.js");
@@ -40,6 +47,14 @@ test("mobil uygulama gerçek API kipinde sözleşmedeki yolları ve Bearer oturu
   assert.equal((await api.scan("ECO-SISE")).awarded, 20);
   assert.equal((await api.redeem("yemek")).voucher.code, "ECO-123");
   assert.equal((await api.useVoucher("voucher")).status, "used");
+  const progress = await api.progress();
+  assert.equal(progress.verifiedPoints, 120);
+  assert.equal(progress.streak, 4);
+  assert.equal(progress.nextLevel.threshold, 200);
+  await api.chooseDorm("dorm");
+  await api.report({ location: "A", description: "Sızıntı" });
+  await api.contribute("goal", 5, "request-id");
+  await api.enterLottery("draw");
   await assert.rejects(api.scan("ECO-SISE"), /Biraz sonra/);
   assert.equal(expired, false);
   await assert.rejects(api.me(), /Oturum süresi/);
@@ -50,6 +65,11 @@ test("mobil uygulama gerçek API kipinde sözleşmedeki yolları ve Bearer oturu
     ["POST", "/api/activities/scan", "Bearer fixture-token", { qr: "ECO-SISE" }],
     ["POST", "/api/rewards/yemek/redeem", "Bearer fixture-token", null],
     ["POST", "/api/vouchers/voucher/use", "Bearer fixture-token", null],
+    ["GET", "/api/progress", "Bearer fixture-token", null],
+    ["PUT", "/api/me/dorm", "Bearer fixture-token", { dormId: "dorm" }],
+    ["POST", "/api/reports", "Bearer fixture-token", { location: "A", description: "Sızıntı" }],
+    ["POST", "/api/sponsors/goal/contribute", "Bearer fixture-token", { points: 5, requestId: "request-id" }],
+    ["POST", "/api/lotteries/draw/enter", "Bearer fixture-token", null],
     ["POST", "/api/activities/scan", "Bearer fixture-token", { qr: "ECO-SISE" }],
     ["GET", "/api/me", "Bearer fixture-token", null],
   ]);

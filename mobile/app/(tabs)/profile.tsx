@@ -9,7 +9,7 @@ import { colors, spacing } from "../../src/theme";
 export default function Profile() {
   const { user, signOut } = useAuth();
   const board = useQuery({ queryKey: ["leaderboard"], queryFn: api.leaderboard });
-  const progress = useQuery({ queryKey: ["demo-progress"], queryFn: api.demoProgress, enabled: USE_MOCKS, refetchInterval: 60_000 });
+  const progress = useQuery({ queryKey: ["progress"], queryFn: api.progress, refetchInterval: 60_000 });
 
   return (
     <ScrollView contentContainerStyle={{ flexGrow: 1, padding: spacing.md, backgroundColor: colors.bg }}>
@@ -21,7 +21,7 @@ export default function Profile() {
       {progress.isError && <ErrorText msg={progress.error.message} />}
       {progress.data && (
         <>
-          <Text style={{ color: colors.muted, marginVertical: spacing.sm }}>Eco ilerlemesi · Demo</Text>
+          <Text style={{ color: colors.muted, marginVertical: spacing.sm }}>Eco ilerlemesi{USE_MOCKS && " · Demo"}</Text>
           {progress.data.jackpot && (
             <Card>
               <Text style={{ fontWeight: "700" }}>Eco Jackpot</Text>

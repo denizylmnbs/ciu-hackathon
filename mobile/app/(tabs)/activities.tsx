@@ -11,6 +11,17 @@ export default function Activities() {
   const client = useQueryClient();
   const activities = useQuery({ queryKey: ["activities"], queryFn: api.activities });
   const demo = useQuery({ queryKey: ["demo-tasks"], queryFn: api.demoActivities, enabled: USE_MOCKS });
+  const reports = useQuery({ queryKey: ["reports"], queryFn: api.reports, enabled: !USE_MOCKS });
+  const [location, setLocation] = useState("");
+  const [description, setDescription] = useState("");
+  const report = useMutation({
+    mutationFn: api.report,
+    onSuccess: () => {
+      setLocation("");
+      setDescription("");
+      return client.invalidateQueries({ queryKey: ["reports"] });
+    },
+  });
   const [details, setDetails] = useState<Record<string, string>>({});
   const submit = useMutation({
     mutationFn: ({ code, detail }: { code: string; detail: string }) => api.submitDemoTask(code, detail),
@@ -22,8 +33,8 @@ export default function Activities() {
       client.invalidateQueries({ queryKey: ["demo-tasks"] }),
       client.invalidateQueries({ queryKey: ["me"] }),
       client.invalidateQueries({ queryKey: ["history"] }),
-      client.invalidateQueries({ queryKey: ["demo-progress"] }),
-      client.invalidateQueries({ queryKey: ["demo-community"] }),
+      client.invalidateQueries({ queryKey: ["progress"] }),
+      client.invalidateQueries({ queryKey: ["community"] }),
     ]),
   });
 
@@ -35,7 +46,7 @@ export default function Activities() {
       {error && <ErrorText msg={error.message} />}
       {activities.isError && <Button title="Tekrar dene" onPress={() => void activities.refetch()} />}
       {activities.isSuccess && activities.data.length === 0 && <Empty text="Şu an açık aktivite yok." />}
-      {activities.data?.map((activity) => (
+      {activities.data?.filter(a => a.verification !== "report").map((activity) => (
         <Card key={activity.code}>
           <Text style={{ fontWeight: "700" }}>{activity.title}</Text>
           <Text style={{ color: colors.primary }}>+{activity.points} EcoPoint</Text>
@@ -43,6 +54,25 @@ export default function Activities() {
         </Card>
       ))}
       <Link href="/scan" style={{ color: colors.primary, fontWeight: "700", marginVertical: spacing.md }}>QR ekranını aç</Link>
+
+      {activities.data?.filter(a => a.verification === "report").map(activity => (
+        <Card key={activity.code}>
+          <Text style={{ fontWeight: "700" }}>{activity.title} · Onay sonrası {activity.points} EcoPoint</Text>
+          <Input placeholder="Konum" value={location} onChangeText={setLocation} maxLength={120} />
+          <Input placeholder="Arıza açıklaması" value={description} onChangeText={setDescription} maxLength={500} />
+          <Button title="Bildirim gönder" disabled={report.isPending || !location.trim() || !description.trim()}
+            onPress={() => report.mutate({ location: location.trim(), description: description.trim() })} />
+          {report.isError && <ErrorText msg={report.error.message} />}
+        </Card>
+      ))}
+      {reports.isLoading && <Loading />}
+      {reports.isError && <ErrorText msg={reports.error.message} />}
+      {reports.data?.map(item => (
+        <Card key={item.id}>
+          <Text>{item.location} · {item.description}</Text>
+          <Text>{{ pending: "Onay bekliyor", approved: "Onaylandı", rejected: "Reddedildi" }[item.status]}</Text>
+        </Card>
+      ))}
 
       {demo.data && (
         <>

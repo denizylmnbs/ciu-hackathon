@@ -2,6 +2,7 @@ import { USE_MOCKS } from "../config";
 import { createMockApi } from "../mocks/api";
 import { request } from "./client";
 import type {
+  Contribution, Dorm, EcoProgress, Lottery, LotteryEntry, RepairReport, SponsorGoal,
   Activity, AuthResult, HistoryItem, LeaderboardItem, RedeemResult, Reward, ScanResult, User, Voucher,
 } from "./types";
 
@@ -36,6 +37,48 @@ export const api = {
   scan(qr: string): Promise<ScanResult> {
     if (USE_MOCKS) return demo.scan(qr);
     return request("POST", "/activities/scan", { qr });
+  },
+  async progress() {
+    if (USE_MOCKS) return demo.demoProgress();
+    const p = await request<EcoProgress>("GET", "/progress");
+    return {
+      jackpot: p.jackpot, streak: p.streakDays, streakAward: p.streakBonus,
+      verifiedPoints: p.earned, level: p.level,
+      nextLevel: p.nextLevel ? { name: p.nextLevel, threshold: p.nextAt } : null,
+    };
+  },
+  reports: () => request<RepairReport[]>("GET", "/reports"),
+  report: (body: { location: string; description: string }) =>
+    request<RepairReport>("POST", "/reports", body),
+  chooseDorm: (dormId: string) => request<{ dormId: string }>("PUT", "/me/dorm", { dormId }),
+  async community() {
+    if (USE_MOCKS) {
+      const data = await demo.demoCommunity();
+      return {
+        balance: data.balance, ownDorm: data.ownDorm,
+        goals: data.goals.map(g => ({ ...g, raised: g.collected })),
+        lotteries: [{ ...data.lottery, id: "demo", status: "open", won: false }],
+        standings: data.standings.map((d, i) => ({
+          id: d.name, name: d.name, rank: i + 1, average: d.pointsPerResident,
+        })),
+      };
+    }
+    const [{ balance }, { dorm }, goals, lotteries, standings] = await Promise.all([
+      request<{ balance: number }>("GET", "/points/balance"),
+      request<EcoProgress>("GET", "/progress"),
+      request<SponsorGoal[]>("GET", "/sponsors"),
+      request<Lottery[]>("GET", "/lotteries"),
+      request<Dorm[]>("GET", "/dorms"),
+    ]);
+    return { balance, ownDorm: dorm, goals, lotteries, standings };
+  },
+  async contribute(id: string, points: number, requestId: string) {
+    if (USE_MOCKS) return demo.contributeToDemoGoal(id, points);
+    return request<Contribution>("POST", `/sponsors/${encodeURIComponent(id)}/contribute`, { points, requestId });
+  },
+  async enterLottery(id: string) {
+    if (USE_MOCKS) return demo.enterDemoLottery();
+    return request<LotteryEntry>("POST", `/lotteries/${encodeURIComponent(id)}/enter`);
   },
   demoCommunity() {
     return demoOnly().demoCommunity();
