@@ -4,17 +4,18 @@ Node.js + TypeScript + Fastify (`0.0.0.0:3000`) + **Supabase** (Postgres + Auth)
 Sözleşme: `../docs/API.md`. Plan, kurulum ve sıra: [`PLAN.md`](PLAN.md).
 
 ```bash
-cp .env.example .env   # Supabase URL/key'lerini doldur
+cp .env.example .env   # SUPABASE_URL, anahtarlar ve SUPABASE_DB_URL'yi doldur
 npm ci
-# Supabase SQL Editor'da supabase/migrations/ altındaki dosyaları sırayla çalıştır (0001 → 0007).
-# Daha önce kurduysan eksik olanları çalıştır: 0006_v1.sql (roller, etkinlikler, haftalık yarış),
-# 0007_rank_tiebreak.sql (eşit puanda önce ulaşan üstte, sıralar benzersiz).
-npm run seed && npm run dev
+npm run migrate        # eksik migration'ları (0001 → 0007) sırayla uygular; elle uygulananları atlar
+npm run seed && npm run seed:demo && npm run dev
 ```
+
+`SUPABASE_DB_URL` vermek istemezsen SQL Editor'da `supabase/migrations/` dosyalarını sırayla çalıştır (eksik olanlar: 0006, 0007).
+Sunucu açılışta şemayı kontrol eder; eksikse logda ne yapılacağını yazar.
 
 Kurulu projede `backend/` dizininden `npm start` yeterli. `SUPABASE_URL` proje kök adresidir. Anahtarlar yalnızca backend'in yerel `.env` dosyasında tutulur.
 
-Telefon ve bilgisayarı aynı ağa bağla. Telefonda `http://<Wi-Fi-IP>:3000/health` açıldığında `{"ok":true}` dönmeli. Expo için `mobile/src/config.ts` içinde `USE_MOCKS = false` ve `API_URL = "http://<Wi-Fi-IP>:3000/api"` kullan.
+Telefon ve bilgisayarı aynı ağa bağla. Telefonda `http://<Wi-Fi-IP>:3000/health` açıldığında `{"ok":true}` dönmeli. Expo, API adresini `npx expo start` çalışan bilgisayarın IP'sinden otomatik bulur (`http://<IP>:3000/api`). Gerekirse `EXPO_PUBLIC_API_URL=http://<IP>:3000/api npx expo start` ile elle ver.
 
 [Aktiviteler, QR değerleri ve puanlar](../docs/PRODUCT.md) · [Demo akışı ve arıza onayı](PLAN.md)
 

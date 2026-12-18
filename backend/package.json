@@ -8,15 +8,18 @@
     "seed": "tsx --env-file=.env src/seed.ts",
     "seed:demo": "tsx --env-file=.env src/demo.ts",
     "op": "tsx --env-file=.env src/operator.ts",
+    "migrate": "tsx --env-file=.env src/migrate.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@fastify/cors": "^10.0.1",
     "@supabase/supabase-js": "^2.45.0",
-    "fastify": "^5.0.0"
+    "fastify": "^5.0.0",
+    "pg": "^8.23.1"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
+    "@types/pg": "^8.23.1",
     "tsx": "^4.19.0",
     "typescript": "^5.6.0"
   }
