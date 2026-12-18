@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { Energy } from "../../src/components/Energy";
 import { useQuery } from "@tanstack/react-query";
 import { Redirect, router } from "expo-router";
 import { View } from "react-native";
@@ -34,6 +36,7 @@ export default function Home() {
 }
 
 function StudentHome() {
+  const [energy, showEnergy] = useState(false);
   const wide = useWide();
   const me = useQuery({ queryKey: ["me"], queryFn: api.me });
   const progress = useQuery({ queryKey: ["progress"], queryFn: api.progress, refetchInterval: 60_000 });
@@ -45,6 +48,7 @@ function StudentHome() {
   if (me.error) return <Failure error={me.error} />;
   if (me.isPending) return <Loading />;
 
+  if (energy) return <Energy back={() => showEnergy(false)} />;
   const first = me.data.user.name.trim().split(/\s+/)[0];
   return (
     <Page>
@@ -54,6 +58,11 @@ function StudentHome() {
       <View style={{ flexDirection: wide ? "row" : "column", gap: wide ? 24 : 14 }}>
         <View style={{ flex: wide ? 1.45 : undefined, gap: 16 }}>
           <Balance balance={me.data.balance} progress={progress.data} />
+          <Tap style={{ ...panel, ...row }} onPress={() => showEnergy(true)}>
+            <Icon name="lightning-bolt" />
+            <Label weight="black" style={{flex: 1}}>Oda elektriği</Label>
+            <Icon name="chevron-right" />
+          </Tap>
           <Leaderboard compact />
         </View>
         <View style={{ flex: wide ? 1 : undefined, gap: 14 }}>

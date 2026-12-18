@@ -26,6 +26,7 @@ const probes: Record<string, string> = {
   "0004": "select exists (select 1 from pg_proc where proname='campus_day' and proconfig is not null)",
   "0005": "select has_column_privilege('service_role','public.lotteries','closes_at','update')",
   "0006": "select exists (select 1 from information_schema.columns where table_schema='public' and table_name='profiles' and column_name='role')",
+  "0008": "select to_regprocedure('public.room_energy(uuid)') is not null",
   "0007": "select position('row_number' in pg_get_functiondef('public.weekly_board(text,timestamptz)'::regprocedure)) > 0",
 };
 

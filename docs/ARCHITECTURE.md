@@ -35,3 +35,10 @@ vouchers         id, user_id, reward_id, code, status(active|used), created_at, 
 - QR başına kullanıcı bazlı cooldown + günlük limit (`activity_types`).
 - QR içeriği sabit değil, imzalı/dönen token olabilir (zaman kalırsa).
 - Fiş kodu tek kullanımlık; kullanıcı uygulamada "Kullanıldı" işaretler (işletme entegrasyonu yok).
+
+### Oda elektriği
+0008_room_energy.sql sonrası yetkili aktarım, ayın ilk günüyle birlikte doğrulanmış öğrenci listesini ve kümülatif kWh değerlerini tek işlemde kaydeder. Örnek parametreli SQL çağrısı
+
+    select public.close_room_month($1::uuid, '204', date '2026-11-01', $2::uuid[], 1240, 1312, 100, 50);
+
+$1 yurt kimliği, $2 odanın tam öğrenci listesidir. Öğrencilerin profilindeki yurt eşleşmelidir. Aynı ay bir öğrenci yalnızca bir odada bulunabilir. Tekrarlı aktarım reddedilir. Puanlar point_ledger tablosuna bonus olarak yazılır. Otomatik sayaç bağlantısı yoktur.

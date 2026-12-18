@@ -5,8 +5,8 @@ import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { Text, translate, useLang } from "../../src/i18n";
 import { api } from "../../src/api/endpoints";
-import { taskImages } from "../../src/components/illustrations";
-import { Button, Card, Empty, ErrorText, Heading, Input, Label, Loading, Page, row, Tile } from "../../src/components/ui";
+import { ActivityTile, DemoTaskTile } from "../../src/components/CatalogTiles";
+import { Button, Card, Empty, ErrorText, Heading, Input, Label, Loading, Page, row } from "../../src/components/ui";
 import { USE_MOCKS } from "../../src/config";
 import { colors, spacing } from "../../src/theme";
 
@@ -68,7 +68,7 @@ export default function Activities() {
       {catalog.filter(a => a.verification !== "report").map((activity) => (
         <Card key={activity.code}>
           <View style={row}>
-            <Tile name="sprout" image={taskImages[activity.code]} />
+            <ActivityTile {...activity} />
             <View style={{ flex: 1 }}>
               <Label weight="heavy">{activity.title}</Label>
               <Label color={colors.primary}>+{activity.points} EcoPoints</Label>
@@ -83,7 +83,7 @@ export default function Activities() {
       {catalog.filter(a => a.verification === "report").map(activity => (
         <Card key={activity.code}>
           <View style={{ ...row, marginBottom: spacing.sm }}>
-            <Tile name="water-outline" tint="blue" image={taskImages[activity.code]} />
+            <ActivityTile {...activity} />
             <Label weight="heavy" style={{ flex: 1 }}>{activity.title} · Onay sonrası {activity.points} EcoPoints</Label>
           </View>
           <Input placeholder="Konum" value={location} onChangeText={setLocation} maxLength={120} />
@@ -109,7 +109,7 @@ export default function Activities() {
           {demoTasks.map(({ code, title, points, prompt, status, submittedNote }) => (
             <Card key={code}>
               <View style={{ ...row, marginBottom: spacing.sm }}>
-                <Tile name="clipboard-check-outline" tint="blue" image={taskImages[code]} />
+                <DemoTaskTile code={code} />
                 <Label weight="heavy" style={{ flex: 1 }}>{title} · {points} EcoPoints</Label>
               </View>
               {status === "approved" ? (

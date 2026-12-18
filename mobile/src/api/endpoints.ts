@@ -10,17 +10,15 @@ import type {
   VoucherPreview,
   EventInput,
 } from "./types";
-import { USE_MOCKS } from "../config";
+import { JURY, USE_MOCKS } from "../config";
 import { createMockApi } from "../mocks/api";
 import { ApiError, request } from "./client";
 import type {
-  Contribution,
   Dorm,
   EcoProgress,
   Lottery,
   LotteryEntry,
   RepairReport,
-  SponsorGoal,
   Activity,
   AuthResult,
   HistoryItem,
@@ -31,7 +29,7 @@ import type {
   Voucher,
 } from "./types";
 
-const demo = createMockApi();
+let demo = createMockApi(Date.now, JURY);
 
 function demoOnly() {
   if (!USE_MOCKS) throw new Error("Bu işlem yalnızca demo modunda kullanılabilir.");
@@ -39,6 +37,10 @@ function demoOnly() {
 }
 
 export const api = {
+  resetJury() {
+    if (!JURY || !USE_MOCKS) throw new Error("Jüri modu kapalı.");
+    demo = createMockApi(Date.now, true);
+  },
   login(email: string, password: string): Promise<AuthResult> {
     if (USE_MOCKS) return demo.login(email);
     return request("POST", "/auth/login", { email, password });
@@ -47,6 +49,10 @@ export const api = {
     if (USE_MOCKS) return demo.register(email, name);
     return request("POST", "/auth/register", { email, password, name });
   },
+  energy(): Promise<import("./types").Energy> {
+    return USE_MOCKS ? demo.energy() : request("GET", "/me/energy");
+  },
+  closeDemoMonth: () => demoOnly().closeMonth(),
   me(): Promise<Me> {
     return USE_MOCKS ? demo.me() : request("GET", "/me");
   },
@@ -130,28 +136,19 @@ export const api = {
       return {
         balance: data.balance,
         ownDorm: data.ownDorm,
-        goals: data.goals.map((g) => ({ ...g, raised: g.collected })),
         lotteries: [
           { ...data.lottery, id: "90000000-0000-4000-8000-000000000005", status: "open", won: false },
         ],
         standings: data.standings,
       };
     }
-    const [{ balance }, { dorm }, goals, lotteries, standings] = await Promise.all([
+    const [{ balance }, { dorm }, lotteries, standings] = await Promise.all([
       request<{ balance: number }>("GET", "/points/balance"),
       request<EcoProgress>("GET", "/progress"),
-      request<SponsorGoal[]>("GET", "/sponsors"),
       request<Lottery[]>("GET", "/lotteries"),
       request<Dorm[]>("GET", "/dorms"),
     ]);
-    return { balance, ownDorm: dorm, goals, lotteries, standings };
-  },
-  async contribute(id: string, points: number, requestId: string) {
-    if (USE_MOCKS) return demo.contributeToDemoGoal(id, points);
-    return request<Contribution>("POST", `/sponsors/${encodeURIComponent(id)}/contribute`, {
-      points,
-      requestId,
-    });
+    return { balance, ownDorm: dorm, lotteries, standings };
   },
   async enterLottery(id: string) {
     if (USE_MOCKS) return demo.enterDemoLottery();
@@ -159,9 +156,6 @@ export const api = {
   },
   demoCommunity() {
     return demoOnly().demoCommunity();
-  },
-  contributeToDemoGoal(goalId: string, amount: number) {
-    return demoOnly().contributeToDemoGoal(goalId, amount);
   },
   enterDemoLottery() {
     return demoOnly().enterDemoLottery();

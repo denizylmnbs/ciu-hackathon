@@ -91,3 +91,8 @@ export type EventNotice = Pick<CampusEvent, "title" | "startsAt" | "endsAt"> & {
   read: boolean;
 };
 export type Inbox = { unreadCount: number; items: EventNotice[] };
+
+export type Energy = { room: null | {
+  dorm: string; number: string; month: string; start: number; end: number;
+  used: number; threshold: number; residents: number; points: number; awarded: number;
+} };

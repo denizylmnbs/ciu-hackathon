@@ -39,7 +39,10 @@ function status(e: { startsAt: string; endsAt: string }) {
       : "Geçerli";
 }
 
+import { Handoff, useGuide } from "../../src/jury/Jury";
 function Organizer() {
+  const { live, jury, t } = useGuide();
+  const guiding = live?.stage === "create";
   const [creating, setCreating] = useState(false);
   const [selected, setSelected] = useState<string>();
   const [focused, focus] = useState(false);
@@ -88,6 +91,7 @@ function Organizer() {
       busy.current = false;
     },
     onSuccess: (event) => {
+      if (guiding) jury?.setLive({ stage: "create", event });
       setCreating(false);
       setSelected(event.id);
       select("");
@@ -137,6 +141,7 @@ function Organizer() {
         {active && status(detail) === "Geçerli" && (
           <>
             <VoucherQr code={detail.qr} event />
+            {guiding && live.event?.id === detail.id && <Handoff role="student" />}
             <Label style={{ textAlign: "center" }}>Öğrenciler QR Tara ile okutabilir.</Label>
             <Text selectable>{detail.qr}</Text>
           </>
@@ -160,9 +165,10 @@ function Organizer() {
           {activities.isPending && <Skeleton />}
           {activities.error && <Failure error={activities.error} />}
           {choices?.length === 0 && <Empty text="Uygun aktivite yok." />}
-          {choices?.map((a) => (
+          {choices?.filter(a => !guiding || a.code === "cleanup").map((a) => (
             <Button
               key={a.code}
+              hint={guiding && !code ? t("Select the campus cleanup.", "Kampüs temizliğini seç.") : undefined}
               variant={code === a.code ? undefined : "ghost"}
               title={(code === a.code ? "Seçildi · " : "") + a.title}
               onPress={() => select(a.code)}
@@ -190,6 +196,7 @@ function Organizer() {
             />
           )}
           <Button
+            hint={guiding && choice ? t("The times are ready. Publish the QR.", "Saatler hazır. QR kodunu yayınla.") : undefined}
             title={create.isPending ? "Oluşturuluyor…" : "Oluştur ve QR göster"}
             disabled={
               !choice || create.isPending || (create.error instanceof ApiError && create.error.uncertain)
@@ -215,10 +222,12 @@ function Organizer() {
       <Heading title="Organizatör paneli" />
       <Label>Kıbrıs saati</Label>
       <Button
+        hint={guiding && !live.event ? t("Tap here to organize a campus cleanup.", "Kampüs temizliği düzenlemek için buraya dokun.") : undefined}
         title="Etkinlik oluştur"
         icon="plus"
         onPress={() => {
           create.reset();
+          if (guiding) select("");
           setStart(localInput(Date.now()));
           setEnd(localInput(Date.now() + 3600000));
           setCreating(true);
@@ -240,6 +249,7 @@ function Organizer() {
             <Button
               variant="ghost"
               title={status(e) === "Geçerli" ? "QR göster" : "Ayrıntılar"}
+              hint={guiding && live.event?.id === e.id ? t("Open your event QR.", "Etkinliğinin QR kodunu aç.") : undefined}
               onPress={() => setSelected(e.id)}
             />
           </Card>

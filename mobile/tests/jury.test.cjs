@@ -1,0 +1,45 @@
+const {test} = require("node:test");
+const assert = require("node:assert/strict");
+process.env.EXPO_PUBLIC_JURY = "1";
+const {api} = require("../node_modules/.cache/ecocampus-test/api/endpoints.js");
+const {start, advance, resume, switchRole} = require("../node_modules/.cache/ecocampus-test/jury/tour.js");
+const signIn = async () => {};
+
+test("jury uses one event and a single-use meal voucher across roles", async () => {
+  let t = await start(signIn);
+  const next = async () => { t = await advance(t, signIn); };
+  assert.equal((await api.me()).user.role, "organizer");
+  await next();
+  await next();
+  assert.equal(t.balance, 70);
+  await next();
+  assert.equal(t.balance, 100);
+  await assert.rejects(api.scan(t.event.qr), {error: "already_scanned"});
+  await next();
+  assert.equal(t.balance, 0);
+  await next();
+  assert.equal((await api.me()).user.role, "staff");
+  await next();
+  await assert.rejects(api.confirm(t.code), {error: "already_used"});
+  await next();
+  assert.equal(t.stage, "done");
+  assert.equal((await api.vouchers())[0].status, "used");
+  assert.deepEqual((await api.history()).map(h => h.delta), [-100,30,70]);
+  await start(signIn);
+  assert.deepEqual(await api.events(), []);
+  await switchRole("student", signIn);
+  assert.equal((await api.me()).balance, 70);
+  assert.deepEqual(await api.vouchers(), []);
+  await assert.rejects(api.reports(), {error: "demo_only"});
+});
+test("resuming after free exploration respects completed actions", async () => {
+  const live = await advance(await start(signIn), signIn);
+  await switchRole("student", signIn);
+  await api.scan(live.event.qr);
+  assert.equal((await resume(live, signIn)).stage, "earn");
+  const {voucher} = await api.redeem(live.rewardId);
+  assert.equal((await resume(live, signIn)).code, voucher.code);
+  await switchRole("staff", signIn);
+  await api.confirm(voucher.code);
+  assert.equal((await resume(live, signIn)).stage, "done");
+});

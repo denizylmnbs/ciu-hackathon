@@ -109,3 +109,6 @@ mobil kök ekranı buna göre seçer. Rol sadece operatör komutuyla verilir: `n
 | 409 | `dorm_locked`, `goal_limit`, `request_conflict` | yurt seçilmiş, hedef aşımı veya farklı içerikle tekrarlanan istek |
 | 409 | `already_entered`, `lottery_closed` | tekrar katılım veya süre bitti |
 | 409 | `duplicate_report` | aynı konum ve açıklamada bekleyen bildirim |
+
+## Oda elektriği
+GET /me/energy (Bearer) → {room: null | {dorm: string, number: string, month: string (YYYY-MM-DD), start: number, end: number, used: number, threshold: number, residents: number, points: number, awarded: number}}. Son kapanan kayıt, kWh. Oda ve sayaç verileri sadece yetkili SQL aktarımıyla girilir. Puan otomatik işlenir.

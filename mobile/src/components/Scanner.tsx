@@ -39,7 +39,10 @@ const messages: Record<string, string> = {
 function feedback(e: unknown) {
   return e instanceof ApiError ? (messages[e.error] ?? e.message) : (e as Error).message;
 }
+import { Handoff, useGuide } from "../jury/Jury";
 export function Scanner({ staff = false }: { staff?: boolean }) {
+  const { live, jury, t } = useGuide();
+  const guidedCode = staff && live?.stage === "staff" ? live.code : !staff && live?.stage === "join" ? live.event?.qr : undefined;
   const [preview, setPreview] = useState<{ title: string; type: string; code: string }>();
   const me = useQuery({ queryKey: ["me"], queryFn: api.me });
   const participation = useQuery({
@@ -58,7 +61,7 @@ export function Scanner({ staff = false }: { staff?: boolean }) {
   const [, requestPermission, getPermission] = useCameraPermissions();
   const [cameraOpen, setCameraOpen] = useState(false);
   const [pending, setPending] = useState(false);
-  const [demoQr, setDemoQr] = useState("");
+  const [demoQr, setDemoQr] = useState(guidedCode ?? "");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const locked = useRef(false);
@@ -112,6 +115,7 @@ export function Scanner({ staff = false }: { staff?: boolean }) {
     setError("");
     try {
       await api.confirmWithCheck(preview.code);
+      if (live && preview.code === guidedCode) jury?.setLive({ ...live, stage: "used" });
       if (active.current) setMessage("Fiş kullanımı onaylandı.");
       await client.invalidateQueries({ queryKey: ["vouchers"] });
     } catch (cause) {
@@ -163,6 +167,7 @@ export function Scanner({ staff = false }: { staff?: boolean }) {
         return;
       }
       const result = await api.scan(data);
+      if (live && data === guidedCode) jury?.setLive({ ...live, stage: "reward" });
       if (active.current) {
         setAward(result);
         setMessage("Katılımın doğrulandı");
@@ -224,6 +229,7 @@ export function Scanner({ staff = false }: { staff?: boolean }) {
             text={staff ? (cancelled ? "Fiş kullanılmadı." : "Ödülü verebilirsin.") : undefined}
           />
         )}
+        {staff && live?.stage === "used" && <Handoff role="finish" />}
         {award && (
           <>
             <Label weight="black" size={36} color={colors.primary} style={{ textAlign: "center" }}>
@@ -304,7 +310,7 @@ export function Scanner({ staff = false }: { staff?: boolean }) {
   return (
     <Page narrow>
       <Heading title={staff ? "Fiş doğrula" : "QR tara"} />
-      {jackpot && !preview && !cameraOpen && (
+      {jackpot && !guidedCode && !preview && !cameraOpen && (
         <View style={{ ...row, backgroundColor: "#efe9ff", borderRadius: 20, padding: 14 }}>
           <Image source={jackpotImage} accessible={false} resizeMode="contain" style={{ width: 52, height: 52 }} />
           <View style={{ flex: 1, gap: 2 }}>
@@ -329,6 +335,7 @@ export function Scanner({ staff = false }: { staff?: boolean }) {
           <Button
             title={pending ? "Onaylanıyor…" : "Onayla"}
             disabled={pending}
+            hint={guidedCode ? t("Confirm once to mark this voucher as used.", "Fişi kullanıldı olarak işaretlemek için onayla.") : undefined}
             onPress={() => void confirm()}
           />
           <Button
@@ -417,7 +424,8 @@ export function Scanner({ staff = false }: { staff?: boolean }) {
             </Label>
             <Input
               placeholder={staff ? "Fiş kodu" : "QR kodunu gir"}
-              value={demoQr}
+              value={guidedCode ?? demoQr}
+              editable={!guidedCode}
               onChangeText={setDemoQr}
               autoCapitalize="none"
               autoCorrect={false}
@@ -427,8 +435,9 @@ export function Scanner({ staff = false }: { staff?: boolean }) {
             />
             <Button
               title={pending ? "QR doğrulanıyor…" : "Kodu doğrula"}
-              disabled={pending || !demoQr.trim()}
-              onPress={() => void scan(manualCode(demoQr))}
+              disabled={pending || !(guidedCode ?? demoQr).trim()}
+              hint={guidedCode ? staff ? t("Check the student’s voucher code.", "Öğrencinin fiş kodunu kontrol et.") : t("The event code is filled in. Verify to earn points.", "Etkinlik kodu hazır. Puan kazanmak için doğrula.") : undefined}
+              onPress={() => void scan(manualCode(guidedCode ?? demoQr))}
             />
           </View>
         </Card>

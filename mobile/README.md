@@ -1,5 +1,19 @@
 # EcoCampus mobil (Alp)
 
+## Jüri provası
+
+PowerShell'de `mobile` klasöründen çalıştırın. Wi-Fi IPv4 adresini bilgisayarın güncel adresiyle değiştirin. Port zaten açıksa yeni bir port seçin.
+
+```powershell
+$env:JURY_HOST = "172.16.133.170"
+$env:JURY_PORT = "8097"
+npm.cmd run jury
+```
+
+Aynı Wi-Fi'daki telefonda terminalin gösterdiği adresi açın. **Try as a judge** ile uygulama içinde sarı çerçeveleri izleyin. **See the tutorial first** kısa tanıtımı açar. Rehberi başlatmak örnek verileri sıfırlar. Üst menüden rehberden çıkıp rol değiştirebilirsiniz. Her tarayıcı sekmesi bağımsızdır ve sayfa yenilemesi oturumu bitirir.
+
+Jüri derlemesi yalnız yerel örnek veriler kullanır. Kamera yerine etkinlik ve fiş kodları otomatik taşınır. Wi-Fi istemci izolasyonu varsa ortak bir mobil erişim noktası kullanıp IPv4 adresini güncelleyin. Normal derlemede `EXPO_PUBLIC_JURY` tanımlamayın.
+
 Expo, React Native ve TypeScript. Çalışma sırası ile doğrulama sonuçları [HEDEFLER.md](HEDEFLER.md) dosyasında.
 
 ```bash

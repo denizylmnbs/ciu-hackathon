@@ -10,6 +10,7 @@ import { NunitoSans_900Black } from "@expo-google-fonts/nunito-sans/900Black";
 import { AuthProvider, useAuth } from "../src/auth/AuthContext";
 import { Loading } from "../src/components/ui";
 import { fonts } from "../src/theme";
+import { JuryProvider } from "../src/jury/Jury";
 
 import { AppState } from "react-native";
 import { useEffect } from "react";
@@ -59,7 +60,7 @@ export default function RootLayout() {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <StatusBar style="dark" />
-        <Gate />
+        <JuryProvider><Gate /></JuryProvider>
       </AuthProvider>
     </QueryClientProvider>
   );

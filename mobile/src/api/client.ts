@@ -1,4 +1,4 @@
-import { API_URL } from "../config";
+import { API_URL, JURY } from "../config";
 
 export class ApiError extends Error {
   constructor(
@@ -30,6 +30,7 @@ export function setUnauthorizedHandler(handler: (() => void) | null) {
 }
 
 export async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  if (JURY) throw new ApiError("demo_only", "Bu işlem jüri demosunda kapalı.");
   const sentToken = token;
   const sentSession = session;
   function checkSession() {

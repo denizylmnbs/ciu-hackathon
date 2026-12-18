@@ -32,6 +32,8 @@ type Params = { id: string };
 export async function v1Routes(app: FastifyInstance) {
   app.addHook("preHandler", requireAuth);
 
+  app.get("/me/energy", (req) => rpc("room_energy", { p_user: req.userId }));
+
   // GET /competition?scope=global|faculty -> {weekEndsAt, top, me, dorm, contribution, previousWinners}
   app.get("/competition", (req) =>
     rpc("competition", { p_user: req.userId, p_faculty_scope: (req.query as { scope?: string }).scope === "faculty" }));

@@ -26,6 +26,29 @@ function Star({ x, y, s = 1, color = "#ffe673" }: { x: number; y: number; s?: nu
   );
 }
 
+export function ProfileLandscape() {
+  return (
+    <Svg width="100%" height={94} viewBox="0 0 320 94" preserveAspectRatio="none">
+      <Path fill="#087950" d="M0 0H320V94H0Z" />
+      <Circle cx="56" cy="39" r="28" fill="#ffffff" opacity={0.08} />
+      <Circle cx="56" cy="39" r="18" fill="#ffda65" />
+      <Path fill="#bff5ce" opacity={0.6}
+        d="M5 46Q8 36 19 38C23 23 43 24 46 39Q60 37 63 46ZM199 28Q201 20 211 21C215 9 232 11 234 22Q243 20 246 28Z" />
+      <G fill="#c4f5d2">
+        <Path d="M268 73L272 35H275L279 73ZM273 35Q267 23 277 5Q279 23 273 35M273 35Q288 33 300 51Q283 47 273 35M273 35Q265 47 243 44Q260 34 273 35" />
+        <Circle cx="273" cy="35" r="3" />
+      </G>
+      <Star x={101} y={27} s={0.7} />
+      <Star x={222} y={51} s={0.55} />
+      <Star x={80} y={42} s={0.35} color="#fff" />
+      <Path fill="#33ae77" d="M0 60Q45 42 142 79Q254 42 320 62V94H0Z" />
+      <Path fill="#91d966" d="M0 55Q88 58 161 94Q264 70 320 48V94H0Z" />
+      <Path fill="#55bd66" d="M0 86Q80 58 160 90Q230 57 320 85V94H0Z" />
+      <Path fill="#076847" d="M22 94Q1 86 0 67Q19 72 22 94Q17 61 32 49Q44 70 22 94Q35 72 52 76Q48 90 30 94ZM285 94Q260 91 258 75Q276 73 285 94Q275 70 290 58Q302 74 285 94Q300 70 320 70Q317 86 298 94Z" />
+    </Svg>
+  );
+}
+
 // Sağ kenara sabitlenen kampüs manzarası
 export function CampusArt() {
   return (

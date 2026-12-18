@@ -13,7 +13,6 @@ test("mobil uygulama gerçek API kipinde sözleşmedeki yolları ve Bearer oturu
     [200, { earned: 120, streakDays: 4, nextLevel: "Silver", nextAt: 200 }],
     [200, { dormId: "dorm" }],
     [200, { status: "pending" }],
-    [200, { raised: 55, newBalance: 10 }],
     [200, { entered: true, newBalance: 0 }],
     [409, { error: "cooldown", message: "Biraz sonra tekrar dene." }],
     [401, { error: "unauthorized", message: "Oturum süresi doldu." }],
@@ -55,7 +54,6 @@ test("mobil uygulama gerçek API kipinde sözleşmedeki yolları ve Bearer oturu
   assert.equal(progress.nextLevel.threshold, 200);
   await api.chooseDorm("dorm");
   await api.report({ location: "A", description: "Sızıntı" });
-  await api.contribute("goal", 5, "request-id");
   await api.enterLottery("draw");
   await assert.rejects(api.scan("ECO-SISE"), /Biraz sonra/);
   assert.equal(expired, false);
@@ -70,7 +68,6 @@ test("mobil uygulama gerçek API kipinde sözleşmedeki yolları ve Bearer oturu
     ["GET", "/api/progress", "Bearer fixture-token", null],
     ["PUT", "/api/me/dorm", "Bearer fixture-token", { dormId: "dorm" }],
     ["POST", "/api/reports", "Bearer fixture-token", { location: "A", description: "Sızıntı" }],
-    ["POST", "/api/sponsors/goal/contribute", "Bearer fixture-token", { points: 5, requestId: "request-id" }],
     ["POST", "/api/lotteries/draw/enter", "Bearer fixture-token", null],
     ["POST", "/api/activities/scan", "Bearer fixture-token", { qr: "ECO-SISE" }],
     ["GET", "/api/me", "Bearer fixture-token", null],
