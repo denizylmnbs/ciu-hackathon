@@ -24,17 +24,13 @@ Base URL: `http://<host>:3000/api` · Auth: `Authorization: Bearer <jwt>` · JSO
 | GET | `/activities` | – | `[{code, title, points}]` |
 | POST | `/activities/scan` | `{qr: string}` | `{awarded, newBalance, activity}` veya `409 cooldown` |
 
-## Ödüller (Deniz)
+## Fişler (Deniz)
 | Metod | Yol | Body | Dönen |
 |-------|-----|------|-------|
-| GET | `/rewards` | – | `[{id, partner, title, cost, stock}]` |
-| POST | `/rewards/:id/redeem` | – | `{redemption:{id, code}, newBalance}` veya `402 insufficient` |
-| GET | `/redemptions` | – | `[{id, reward, code, status}]` |
-
-## İşletme (Deniz)
-| Metod | Yol | Body | Dönen |
-|-------|-----|------|-------|
-| POST | `/partner/verify` | `{code}` | `{valid, reward}` ve kuponu `used` yapar |
+| GET | `/rewards` | – | `[{id, title, type, cost, stock}]` |
+| POST | `/rewards/:id/redeem` | – | `{voucher:{id, code}, newBalance}` veya `402 insufficient` |
+| GET | `/vouchers` | – | `[{id, reward, code, status}]` |
+| POST | `/vouchers/:id/use` | – | `{status:"used"}` |
 
 ## Hata formatı
 `{ "error": "kod", "message": "okunur mesaj" }`

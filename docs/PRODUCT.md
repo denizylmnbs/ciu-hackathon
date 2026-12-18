@@ -1,34 +1,31 @@
 # Ürün
 
 ## Fikir
-Kampüste sürdürülebilir davranış → EcoPoint → kampüs işletmelerinde harcama.
+Kampüste sürdürülebilir davranış → EcoPoint → fiş (yemek, çamaşırhane vb.).
+İşletmelerle entegrasyon yok: fişler uygulama içinde üretilir ve gösterilir.
 
 ## EcoPoint kazanma alanları
-> TODO (Deniz/Ali): kağıttaki listeyi buraya aynen aktarın. Aşağıdakiler örnek.
+> **Henüz belirlenmedi.** Karar çıkınca buraya yazılacak. Kod, aktivite tiplerini
+> `activity_types` tablosundan okuduğu için liste sonradan değişse de kod değişmez.
 
-| Aktivite | Puan | Doğrulama yöntemi |
-|----------|------|-------------------|
-| Geri dönüşüm kutusuna atık (plastik/cam/kağıt) | ? | Kutudaki QR kodunu okut |
-| Kendi bardağınla kahve | ? | Kafe kasasında QR / personel onayı |
-| Bisiklet / yürüyerek geliş | ? | Check-in noktasında QR |
-| Etkinlik / temizlik gönüllülüğü | ? | Organizatör QR'ı |
-| Çamaşırhanede eko program | ? | Makine QR'ı |
+| Aktivite | Puan | Doğrulama |
+|----------|------|-----------|
+| _TBD_ | | QR okut (varsayılan) |
 
-## Harcama (ödüller)
-- Kampüs kafe/kantin indirim kuponu
+## Harcama (fişler)
 - Yemek fişi
 - Çamaşırhane fişi
-- Kırtasiye / kopyacı indirimi
+- (İsteğe bağlı) kafe/kırtasiye fişi
 
-## MVP (15:30'a kadar kesin olacaklar)
-1. Giriş / kayıt (okul maili)
+## MVP (15:15'e kadar kesin olacaklar)
+1. Giriş / kayıt
 2. Ana ekran: EcoPoint bakiyesi + son hareketler
-3. QR okut → puan kazan (en az 2-3 aktivite tipi)
-4. Ödül kataloğu → puanla satın al → kupon QR'ı göster
-5. İşletme tarafı: kupon QR'ı doğrulama (basit web sayfası veya app içi mod)
+3. QR okut → puan kazan
+4. Fiş kataloğu → puanla al → fiş kodu/QR göster ("Kullanıldı" işaretle)
+5. Sunum (slaytlar + demo senaryosu)
 
 ## Gamify (zaman kalırsa)
-Seviye/rozet, haftalık seri (streak), liderlik tablosu (bölüm/fakülte bazlı).
+Seviye/rozet, haftalık seri, liderlik tablosu.
 
 ## Kapsam dışı
-Gerçek ödeme, push bildirim, çoklu kampüs.
+İşletme paneli, gerçek ödeme, push bildirim, çoklu kampüs.

@@ -13,9 +13,10 @@ Tek kodla Android + iOS çıkarmak şart.
 > Ali Flutter'a çok daha hakimse karar değişebilir, ama bunu **bugün ilk 15 dakikada** netleştirin.
 
 ## Backend
-- Önerilen: **Node.js + TypeScript (Fastify veya Express) + SQLite/PostgreSQL**.
-- Hızlı alternatif: **Supabase** (hazır auth + Postgres + REST). Sadece QR doğrulama ve
-  puan mantığı için ince bir API katmanı yazılır.
+- **Node.js + TypeScript (Fastify veya Express) + SQLite.** Kurulum gerektirmez, tek dosya DB.
+- **Hosting lokal:** API bilgisayarda `0.0.0.0:3000` üzerinde çalışır. Telefonlar ve bilgisayar
+  **aynı Wi-Fi'da** olur, mobil uygulama `http://<bilgisayar-IP>:3000/api` adresine bağlanır.
+  IP'yi `.env` / app config'den değiştirilebilir yap. Sorun çıkarsa telefonun hotspot'una bağlanın.
 - JWT ile auth. Puan işlemleri **sadece sunucuda** yapılır (istemciye güvenme).
 
 ## Veri modeli (taslak)
@@ -25,12 +26,11 @@ users            id, email, name, faculty, created_at
 activity_types   id, code, title, points, cooldown_sec, daily_limit
 qr_codes         id, activity_type_id, location, secret, is_active
 point_ledger     id, user_id, delta, reason, ref_id, created_at   -- bakiye = SUM(delta)
-partners         id, name, category, location
-rewards          id, partner_id, title, cost, stock, is_active
-redemptions      id, user_id, reward_id, code, status(active|used|expired), created_at, used_at
+rewards          id, title, type(yemek|camasirhane|...), cost, stock, is_active
+vouchers         id, user_id, reward_id, code, status(active|used), created_at, used_at
 ```
 
 ## Kötüye kullanım önlemi (kısa)
 - QR başına kullanıcı bazlı cooldown + günlük limit (`activity_types`).
 - QR içeriği sabit değil, imzalı/dönen token olabilir (zaman kalırsa).
-- Kupon kodu tek kullanımlık, işletme tarafında `used` işaretlenir.
+- Fiş kodu tek kullanımlık; kullanıcı uygulamada "Kullanıldı" işaretler (işletme entegrasyonu yok).
